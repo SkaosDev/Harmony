@@ -11,17 +11,17 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 PageTitle("Settings")
                 VStack(spacing: 10) {
-                    page(Theme.accent, "Spotify account") { SpotifyAccountView() }
-                    page(Theme.stress, "Health data") { HealthDataView() }
-                    page(Situation.windDown.color, CheckInTexts.questions) { QuestionsView() }
-                    page(Theme.blue, "My data") { MyDataView() }
-                    page(Theme.wakeUp, "About & privacy") { AboutView() }
-                    TileRow(color: Situation.lowEnergy.color, title: "Demo mode", detail: "Recorded data, no watch needed.") {
+                    page(Theme.accent, "person.fill", "Spotify account") { SpotifyAccountView() }
+                    page(Theme.stress, "heart.fill", "Health data") { HealthDataView() }
+                    page(Situation.windDown.color, "questionmark.bubble.fill", CheckInTexts.questions) { QuestionsView() }
+                    page(Theme.blue, "tray.full.fill", "My data") { MyDataView() }
+                    page(Theme.wakeUp, "lock.fill", "About & privacy") { AboutView() }
+                    TileRow(color: Situation.lowEnergy.color, icon: "recordingtape", title: "Demo mode", detail: "Recorded data, no watch needed.") {
                         DesignSwitch(isOn: $demoMode, label: "Demo mode")
                     }
                     #if DEBUG
                     // The Debug screen is not in the design.
-                    page(Theme.neutralTile, "Debug") { DebugView() }
+                    page(Theme.neutralTile, "ladybug.fill", "Debug") { DebugView() }
                     #endif
                 }
             }
@@ -33,10 +33,10 @@ struct SettingsView: View {
         }
     }
 
-    /// A row of the design: coloured tile, title, chevron (22 pt, `#B3B3B3`).
-    private func page(_ color: Color, _ title: String, @ViewBuilder destination: @escaping () -> some View) -> some View {
+    /// A row of the design: coloured tile with its icon, title, chevron (22 pt, `#B3B3B3`).
+    private func page(_ color: Color, _ icon: String, _ title: String, @ViewBuilder destination: @escaping () -> some View) -> some View {
         NavigationLink(destination: destination) {
-            TileRow(color: color, title: title) {
+            TileRow(color: color, icon: icon, title: title) {
                 StrokeIcon(lines: [[(9, 5), (16, 12), (9, 19)]])
                     .stroke(Theme.textSecondary, style: StrokeIcon.style(2, size: 22))
                     .frame(width: 22, height: 22)
