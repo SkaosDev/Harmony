@@ -62,9 +62,7 @@ struct HomeView: View {
                     .foregroundStyle(Theme.textPrimary)
             }
             if PersonalMode.current == .active {
-                EnergyRow(answersThisWeek: checkIns.filter { $0.answeredAt > .now - 7 * 86400 }.count) {
-                    asksEnergy = true
-                }
+                EnergyRow { asksEnergy = true }
             }
             VStack(alignment: .leading, spacing: 12) {
                 Text("Pick a situation")

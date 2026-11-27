@@ -7,10 +7,6 @@ import Foundation
 enum CheckInTexts {
     // MARK: Home (`V2-AccueilEnergie`)
     static let rowTitle = "Energy right now?"
-    static let rowDetail = "Optional. Helps Harmony learn your usual."
-    static func learning(answersThisWeek count: Int) -> String {
-        "Harmony is learning your usual — \(count) \(count == 1 ? "answer" : "answers") this week"
-    }
 
     // MARK: Sheet (`V2-CheckIn`)
     static let sheetTitle = "Energy right now"
@@ -82,7 +78,7 @@ enum CheckInTexts {
 
     /// Every text above, for the forbidden-word test; `pleasantness` holds the D2 exceptions.
     static var all: [String] {
-        [rowTitle, rowDetail, learning(answersThisWeek: 1), learning(answersThisWeek: 4), sheetTitle, sheetText, last,
+        [rowTitle, sheetTitle, sheetText, last,
          low, high, optional, save, notNow, notification, medium, onboardingTitle, onboardingText, onboardingNote,
          allowNotifications, questions, questionsText, questionsSwitch, askBetween, change, windowsText, resetText,
          reset, windowRule, resetQuestion, resetButton, checkIns, checkInsKept, answersLabel, answersTune, answersFade,
