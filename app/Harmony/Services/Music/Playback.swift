@@ -24,6 +24,8 @@ protocol Playback: AnyObject {
     func pause() async throws
     func resume() async throws
     func skipToNext() async throws
+    /// Plays a song of the queue now, from its start (a tap on it in "Up next").
+    func skip(to spotifyId: String) async throws
     /// The app is back in the foreground: connects again (TODO 3.12).
     func reconnect() async
     /// The app goes to the background.

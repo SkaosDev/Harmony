@@ -237,6 +237,15 @@ struct UpNextView: View {
                         }
                     }
                     .lineLimit(1)
+                    // A tap on a song plays it now (Clément's request, 27 Nov.); the Remove
+                    // button keeps its own tap.
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard index != current else { return }
+                        Task { await player.jump(to: entry.song.spotifyId) }
+                    }
+                    .accessibilityAddTraits(index == current ? [] : .isButton)
+                    .accessibilityHint(index == current ? "" : "Plays this song")
                 }
             }
         }
