@@ -1647,6 +1647,14 @@ suggéré automatiquement (modèle trop faible sur le stress).
   l'enseignant), consentement révisé accepté ; build installé sur l'iPhone 16 le jour même, par-dessus
   l'app, données gardées.
 
+- *Retouches visuelles, 27 nov. 2026 (demande de Clément, branche `ui/retouches-visuelles`)* :
+  écarts voulus au design, listés dans `docs/design/README.md` (« Écarts voulus dans l'app ») :
+  badge de la montre centré sur « Harmony » ; ligne « Energy right now? » réduite à la question,
+  sans le compteur ; lecteur qui monte du bas et se ferme d'un glissement vers le bas (chevron
+  bas au lieu de Back et Change), logo Spotify cliquable à la place de « Play on Spotify », icône
+  de file sous Next ; un tap sur un morceau de « Up next » le joue (`Playback.skip(to:)`) ;
+  icônes dans les vignettes de couleur vides. Tests sur simulateur verts (290).
+
 **Pas encore fait**
 - Démos au customer (1.41, 2.36, 3.24).
 - Pilote lui-même (26 nov.–2 déc.) : point à mi-pilote (4.6), chiffres de 4.7–4.9 et 6.15, résultats dans le rapport (4.12) ; passage de la
