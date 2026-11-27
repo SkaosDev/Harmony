@@ -116,7 +116,8 @@ struct HomeView: View {
     }
 
     /// "Harmony" and the watch badge: up to date when the estimate uses the watch (heart rate in
-    /// the last 30 minutes), else "Watch not synced".
+    /// the last 30 minutes), else "Watch not synced". The badge is centred on the capitals of
+    /// "Harmony", as in the design (iOS sets the text lower than CSS in its 27 pt line).
     private var header: some View {
         HStack(spacing: 12) {
             Text("Harmony")
@@ -124,6 +125,9 @@ struct HomeView: View {
                 .tracking(-1)
                 .designLineHeight(27)
                 .foregroundStyle(Theme.textPrimary)
+                .alignmentGuide(VerticalAlignment.center) {
+                    $0[.firstTextBaseline] - (UIFont(name: "HelveticaNeue-Bold", size: 27)?.capHeight ?? 19) / 2
+                }
             Spacer(minLength: 0)
             if state?.estimate.mode == .body {
                 Badge("Watch up to date", background: Theme.accent, foreground: .black)
