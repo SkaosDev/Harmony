@@ -40,12 +40,19 @@ struct RootView: View {
         }
         .onChange(of: demoMode) { updateHealth() }
         // The player once a queue starts (TODO 3.18), and "Did it fit?" at the end of every
-        // queue, whatever the screen (TODO 3.15).
-        .fullScreenCover(isPresented: Binding(get: { player.isPresented || player.phase == .ended },
-                                              set: { if !$0 { player.isPresented = false } })) {
-            PlayerView()
-                .environment(player)
+        // queue, whatever the screen (TODO 3.15). It comes up from the bottom over the tabs and
+        // a swipe down closes it, as in Spotify (Clément's request, 27 Nov.).
+        .overlay {
+            if showsPlayer {
+                PlayerView()
+                    .transition(.move(edge: .bottom))
+            }
         }
+        .animation(.spring(duration: 0.35, bounce: 0), value: showsPlayer)
+    }
+
+    private var showsPlayer: Bool {
+        player.isPresented || player.phase == .ended
     }
 
     private var tabs: some View {

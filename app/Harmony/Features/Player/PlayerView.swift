@@ -6,6 +6,8 @@ import SwiftUI
 struct PlayerView: View {
     @Environment(PlayerController.self) private var player
     @State private var showsQueue = false
+    /// How far "Now playing" is pulled down.
+    @State private var drag: CGFloat = 0
 
     var body: some View {
         Group {
@@ -22,11 +24,37 @@ struct PlayerView: View {
                 }
             }
         }
+        .offset(y: drag)
+        .gesture(closeGesture, including: canClose ? .all : .subviews)
         .preferredColorScheme(.dark)
+        .accessibilityAddTraits(.isModal)
+    }
+
+    /// Only "Now playing" closes with a swipe: "Did it fit?" and "Can't play this" wait for an
+    /// answer, and "Up next" goes back to the player.
+    private var canClose: Bool {
+        (player.phase == .playing || player.phase == .starting) && !showsQueue
+    }
+
+    /// Pulled down far enough, or thrown down, the player closes (the music goes on); else it
+    /// springs back.
+    private var closeGesture: some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { drag = max(0, $0.translation.height) }
+            .onEnded { value in
+                if value.translation.height > 120 || value.predictedEndTranslation.height > 400 {
+                    player.isPresented = false
+                } else {
+                    withAnimation(.spring(duration: 0.3, bounce: 0)) { drag = 0 }
+                }
+            }
     }
 }
 
 /// `V2-Lecture`: margins 56 / 16 / 24 on `#191414`; header, cover and song, then the controls.
+/// Changed at Clément's request (27 Nov.), after Spotify: a chevron down instead of Back and
+/// "Change" (a swipe down also closes), the Spotify logo by the song opens Spotify instead of
+/// "Play on Spotify", and "Up next" is a queue icon under Next, by the reason.
 struct NowPlayingView: View {
     let onShowQueue: () -> Void
     @Environment(PlayerController.self) private var player
@@ -34,18 +62,8 @@ struct NowPlayingView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                BackButton { player.isPresented = false }
+                CloseButton { player.isPresented = false }
                 PageTitle(player.queue?.situation.title ?? "")
-                Button { player.isPresented = false } label: {
-                    Text("Change")
-                        .font(Theme.font(size: 13, bold: true))
-                        .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 16)
-                        .frame(height: 36)
-                        .overlay(Capsule().strokeBorder(Theme.outline, lineWidth: 1))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
             }
             Spacer(minLength: 16)
             VStack(alignment: .leading, spacing: 16) {
@@ -62,7 +80,13 @@ struct NowPlayingView: View {
                     }
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    SpotifyLogo()
+                    Button { player.openInSpotify() } label: {
+                        SpotifyLogo()
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Open in Spotify")
                 }
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     ProgressTrack(fraction: fraction(at: context.date))
@@ -71,28 +95,16 @@ struct NowPlayingView: View {
             Spacer(minLength: 16)
             VStack(alignment: .leading, spacing: 14) {
                 controls
-                PillButton("Play on Spotify", style: .outline, spotifyIcon: true) { player.openInSpotify() }
-                Button(action: onShowQueue) {
-                    HStack(spacing: 12) {
-                        Text("Up next")
-                            .font(Theme.font(size: 14, bold: true))
-                            .foregroundStyle(Theme.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Badge(counter)
-                        StrokeIcon(lines: [[(9, 5), (16, 12), (9, 19)]])
-                            .stroke(Theme.textSecondary, style: StrokeIcon.style(2, size: 20))
-                            .frame(width: 20, height: 20)
+                HStack(spacing: 12) {
+                    Text(player.queue?.reason ?? "")
+                        .font(Theme.font(size: 13))
+                        .designLineHeight(13 * 1.4)
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    IconButton("Up next", action: onShowQueue) {
+                        QueueIcon().stroke(Theme.textPrimary, style: StrokeIcon.style(2.2, size: 26))
                     }
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 14)
-                    .background(Theme.tile, in: RoundedRectangle(cornerRadius: 8))
-                    .contentShape(RoundedRectangle(cornerRadius: 8))
                 }
-                .buttonStyle(.plain)
-                Text(player.queue?.reason ?? "")
-                    .font(Theme.font(size: 13))
-                    .designLineHeight(13 * 1.4)
-                    .foregroundStyle(Theme.textSecondary)
             }
         }
         .padding(EdgeInsets(top: 56, leading: 16, bottom: 24, trailing: 16))
@@ -102,13 +114,6 @@ struct NowPlayingView: View {
     }
 
     private var song: TrackInfo? { player.currentSong }
-
-    /// "2 / 5": place of the playing song among the songs still in the queue.
-    private var counter: String {
-        let ids = player.activeIds
-        let place = player.state?.spotifyId.flatMap(ids.firstIndex(of:)) ?? 0
-        return "\(place + 1) / \(ids.count)"
-    }
 
     /// Spotify's cover, unmodified and uncropped (NFR6), on the design's `#282828` box, 342 pt high.
     private var cover: some View {
@@ -364,6 +369,34 @@ private struct IconButton<Icon: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Closes the player: a 26 pt chevron down in the frame of `BackButton`.
+private struct CloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            StrokeIcon(lines: [[(5, 9), (12, 16), (19, 9)]])
+                .stroke(Theme.textPrimary, style: StrokeIcon.style(2.2, size: 26))
+                .frame(width: 26, height: 26)
+                .frame(width: 32, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close the player")
+        .padding(.leading, -8)
+    }
+}
+
+/// Spotify's queue icon: a play triangle before the first line, two lines under it, in a
+/// 24 × 24 box.
+private nonisolated struct QueueIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        StrokeIcon(lines: [[(3, 3), (9, 6.5), (3, 10), (3, 3)], [(13, 6.5), (21, 6.5)], [(3, 13), (21, 13)],
+                           [(3, 19.5), (21, 19.5)]])
+            .path(in: rect)
     }
 }
 
