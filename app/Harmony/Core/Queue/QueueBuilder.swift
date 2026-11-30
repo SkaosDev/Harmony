@@ -57,9 +57,11 @@ enum QueueBuilder {
     ///   - maxSuggestions: 2, except for the MuSe-only queue.
     ///   - v0: pleasantness from the answers (active mode); nil = the fixed positivity penalty.
     ///   - strategy: how the targets reach the goal (S1 but in active mode, TODO 6.12b).
+    ///   - preference: what the user did with each song in this situation (active mode, TODO 7.13).
     ///   - check: the music service's view of a suggestion, nil if it must be left out (TODO 3.6).
     static func build(situation: Situation, e0: Double, v0: Double? = nil, strategy: QueueStrategy = .s1, library: [QueueCandidate], exclusions: QueueExclusions,
                       suggestions: SuggestionSource?, maxSuggestions: Int = maxSuggestions,
+                      preference: SongPreference = .none,
                       check: (QueueCandidate) async -> TrackInfo?) async -> [QueueEntry] {
         let libraryIds = Set(library.map(\.spotifyId))
         let eligible = library.filter { !exclusions.songs.contains($0.spotifyId) }
@@ -74,13 +76,14 @@ enum QueueBuilder {
 
         func cost(_ song: QueueCandidate, _ target: Double) -> Double {
             TrackPicker.cost(song, target: target, situation: situation, artistsInQueue: artists,
-                             positivityTarget: positivityTarget)
+                             positivityTarget: positivityTarget, preference: preference)
         }
 
         for (position, target) in targets.enumerated() {
             positivityTarget = positivity?[position]
             let best = TrackPicker.pick(target: target, situation: situation, from: eligible,
-                                        usedIds: used, artistsInQueue: artists, positivityTarget: positivityTarget)
+                                        usedIds: used, artistsInQueue: artists, positivityTarget: positivityTarget,
+                                        preference: preference)
             var chosen = best.map { QueueEntry(song: $0, target: target, info: nil) }
 
             let closeSongLeft = eligible.contains {

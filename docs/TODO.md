@@ -342,7 +342,7 @@
 - [ ] **7.12** (P1) E3 : notes par embeddings (`NLEmbedding` + kNN MuSe) contre LLM et combinaison. — ✔ Spearman et MAE sur le jeu de `llm_check.py` notés ; critère appliqué ; figure.
 
 ### 7.MUSIC — Musique et file
-- [ ] **7.13** (P1) A1 : préférence par morceau et par situation dans `TrackPicker.cost`. — ✔ tests (like, skip, oubli, autre situation).
+- [x] **7.13** (P1) A1 : préférence par morceau et par situation dans `TrackPicker.cost`. — ✔ tests (like, skip, oubli, autre situation).
 - [ ] **7.14** (P2) A2 : file ajustée après 2 skips de suite. — ✔ tests (monotone, 1 skip sans effet, Wind-down ne remonte pas) ; migration vérifiée si le schéma change.
 - [ ] **7.15** (P2) A3 : ancres MuSe envoyées au Worker. — ✔ Spearman avant et après noté ; tests Worker verts ; déploiement seulement si meilleur.
 - [ ] **7.16** (P1) A4 : renotation automatique une fois par jour, erreur du Worker visible dans Library. — ✔ tests (une fois par jour, échec sans perte).

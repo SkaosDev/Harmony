@@ -1445,6 +1445,12 @@ Stress jamais suggéré.)*
 - **Coût** = |énergie − cible| + 0,2 + 0,3 (pénalités ci-dessus ; « artiste » = premier artiste
   normalisé). Un morceau n'apparaît qu'une fois par file. Les scores `neutral` ne servent que si
   aucun morceau MuSe/LLM n'est éligible (« utilisé en dernier », §7). Égalité : plus petit ID.
+- **Préférence par morceau** (TODO 7.13, A1, 30 nov. 2026 ; mode actif seulement, comme la couche
+  personnelle) : on ajoute au coût, pour chaque morceau, la somme de ce qui s'est passé dans les
+  files de la même situation : like −0,10, écoute complète −0,05, passé (< 30 s) +0,15, chaque
+  événement pondéré par `exp(−âge / 14 j)`, total borné à ±0,3 ; « Did it fit? » ne compte pas.
+  **Constantes provisoires**, choisies sans données (aucune simulation ne les fixe) ; le pilote les
+  verra quelques jours seulement. Code `Core/Queue/SongPreference.swift`.
 - **Exclusions** : morceaux d'une file lancée dans les 72 h ; morceaux passés (< 30 s) 2 fois dans
   des files de la même situation ; une suggestion passée une fois n'est plus jamais suggérée (rapport).
 - **Repli MuSe** : déclenché si aucun morceau MuSe/LLM éligible n'est à moins de 0,15 de la cible

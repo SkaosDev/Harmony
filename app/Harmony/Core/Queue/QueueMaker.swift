@@ -89,9 +89,12 @@ struct QueueMaker {
             ? try QueueBandit.choose(for: situation, since: CheckInRecorder(context: context).resetAt, in: context, using: &rng)
             : QueueBandit.Choice(strategy: .s1, probability: 1)
         let exclusions = try QueueHistory.exclusions(for: situation, now: state.date, in: context)
+        // Like the personal layer, what was learned per song only acts in active mode (TODO 7.13).
+        let preference = mode == .active ? try SongPreference.load(for: situation, now: state.date, in: context) : .none
         let music = music
         let entries = await QueueBuilder.build(situation: situation, e0: e0, v0: start.v0, strategy: choice.strategy, library: library, exclusions: exclusions,
-                                               suggestions: suggestions, maxSuggestions: maxSuggestions) {
+                                               suggestions: suggestions, maxSuggestions: maxSuggestions,
+                                               preference: preference) {
             await SuggestionCheck.verify($0, using: music)
         }
         let context = Explainer.Context(date: state.date, mode: state.estimate.mode,
