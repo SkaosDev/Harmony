@@ -1112,6 +1112,25 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   (Swift contre Python à 1e-6). Effet dans l'app : la probabilité d'agrément personnelle, qui
   donne le départ `v0` des files en mode actif (`QueueStart`). Figures `docs/figures/m5-icc`,
   `docs/figures/m5-shrinkage`.
+- **M7 — calibration et confiance (TODO 7.7) : abstention adoptée.** `python
+  ml/phase7_calibration.py --out data/results/phase7-m7-cv.json` (≈ 7 min) puis `--confirm-d3`.
+  Probabilité jugée = celle de l'app (`σ(z_E + b_E)` dès 5 réponses étiquetées, sinon le rang `e0`),
+  `v` = 1/H de `b_E` (0 pour le rang), confiance `s = |p̃ − ½|`, `p̃ = σ(logit p / √(1 + πv/8))`.
+  Calibration (10 classes) : modèle commun hors pli ECE 0,012 (AUROC 0,571 sur `arousal_high`,
+  31 301 réponses) ; couche personnelle simulée ECE 0,012 à 3 niveaux, 0,052 à 7. Split conforme :
+  q = 60 % choisi dans les 5 plis (seuils 0,148–0,158) ; AUROC couvert poolé 0,828 contre 0,776 sur
+  toutes les réponses (**+0,052**, critère +0,02 → adopté) ; par pli couvert 0,822 / 0,821 / 0,836 /
+  0,809 / 0,828 contre 0,775 / 0,760 / 0,787 / 0,746 / 0,791. Couverture externe réelle 59,7 %
+  poolée (54 % et 55 % dans deux plis) : q = 60 % est le niveau nominal du pré-enregistrement, l'écart
+  vient d'un quantile pris sur d'autres personnes ; adopté sur décision de Clément (30 nov.). Courbe
+  sélective : AUROC maximal 0,852 vers 25–30 % de couverture. Série secondaire à 7 niveaux (sans
+  décider) : 0,688 contre 0,650. D-3 ouverte une fois (rapportée, ne décide pas ; preuve
+  `data/results/phase7-m7.json`) : 106 personnes, seuil de l'app 0,1524, couverture 55,8 %, AUROC
+  couvert 0,805 contre 0,749 (+0,055). Seuil de l'app : même règle sur tout D-1 + D-2, q = 60 %,
+  `s` ≥ 0,1524. Portage : `PersonalLayer.Estimate.variance` (1/H au `b` final) et
+  `PersonalLayer.confidence`, comme `posterior_variance` et `confidence` de `ml/personal_layer.py`
+  (fixtures à 1e-6) ; `QueueStart.isConfident` ; `SituationSuggester` (§8). Figures
+  `docs/figures/m7-reliability`, `docs/figures/m7-coverage`.
 
 ---
 
@@ -1392,7 +1411,8 @@ Suggestion de situation (FR5 ; TODO 6.18, 30 nov. 2026 : depuis l'état détect�
 Wake-up dans les 2 h après la fin du sommeil mesurée ; sinon Stress si le rang du stress ≥ 0,7 et
 l'agrément (`v0`, sinon rang de la valence) ≤ 0,5 ; sinon Wind-down après 14 h d'éveil si
 `e0` < 0,6 ; sinon Low energy si `e0` < 0,4 ; sinon aucune suggestion. Une valeur inconnue ne
-déclenche aucune règle. *(Avant le 30 nov. : Wind-down après 21 h, Low energy entre 13 h et 17 h,
+déclenche aucune règle. Wind-down et Low energy, qui lisent `e0`, se taisent quand la confiance de
+`e0` est sous 0,1524 (TODO 7.7, M7, §6.9) ; Wake-up et Stress ne changent pas. *(Avant le 30 nov. : Wind-down après 21 h, Low energy entre 13 h et 17 h,
 Stress jamais suggéré.)*
 
 **Règles précisées à l'implémentation (TODO 3.1–3.8, 23 nov. 2026 ; `app/Harmony/Core/Queue/`)** :

@@ -35,6 +35,16 @@ struct QueueStart: Equatable {
     let pPersonal: Double
     /// b_E when it chose `e0`, for the queue reason; nil otherwise.
     let energyOffset: Double?
+    /// Variance of b_E when it chose `e0` (TODO 7.7); 0 for the rank or the raw probability.
+    let e0Variance: Double
+
+    /// TODO 7.7 (M7, PROJECT.md §6.9): below this confidence of `e0` the "For you" does not use it.
+    /// The split-conformal threshold of a 60 % coverage on all of D-1 + D-2.
+    static let confidenceThreshold = 0.1524
+
+    /// How sure `e0` is (`PersonalLayer.confidence`).
+    var confidence: Double { PersonalLayer.confidence(probability: e0, variance: e0Variance) }
+    var isConfident: Bool { confidence >= Self.confidenceThreshold }
 
     /// - shadow: the rank, or the raw probability with fewer than 32 grid points;
     /// - active: σ(z_E + b_E) with at least 5 labelled energy answers in the 14 days, else as
@@ -49,7 +59,8 @@ struct QueueStart: Equatable {
                 ? personal.pleasantness.probability : nil,
             pCommon: state.estimate.value,
             pPersonal: personal.energy.probability,
-            energyOffset: usesAnswers ? personal.energy.offset : nil)
+            energyOffset: usesAnswers ? personal.energy.offset : nil,
+            e0Variance: usesAnswers ? personal.energy.variance : 0)
     }
 
     /// `choose` with the answers stored on the phone.

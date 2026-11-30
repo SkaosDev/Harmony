@@ -22,6 +22,8 @@ struct PersonalLayerTests {
         let zEnergy: Double?
         let observations: [Observation]?
         let priorStd: Double?
+        let variance: Double?
+        let confidence: Double?
         let offset: Double?
         let probability: Double?
         let usableLabelledCount: Int?
@@ -70,7 +72,18 @@ struct PersonalLayerTests {
             expectClose(estimate.offset, item.offset, "\(item.name) offset")
             expectClose(estimate.probability, item.probability, "\(item.name) probability")
             #expect(estimate.count == item.usableLabelledCount, "\(item.name)")
+            expectClose(estimate.variance, item.variance, "\(item.name) variance")
+            expectClose(PersonalLayer.confidence(probability: estimate.probability, variance: estimate.variance),
+                        item.confidence, "\(item.name) confidence")
         }
+    }
+
+    /// TODO 7.7: no variance, the plain distance to ½; a larger variance, a smaller confidence.
+    @Test func confidenceShrinksWithTheVariance() {
+        #expect(abs(PersonalLayer.confidence(probability: 0.7, variance: 0) - 0.2) < 1e-12)
+        #expect(PersonalLayer.confidence(probability: 0.7, variance: 1) < 0.2)
+        #expect(PersonalLayer.confidence(probability: 0.7, variance: 4) < PersonalLayer.confidence(probability: 0.7, variance: 1))
+        #expect(PersonalLayer.confidence(probability: 1, variance: 0) < 0.5)
     }
 
     @Test func labelsMatchPython() throws {
@@ -87,6 +100,7 @@ struct PersonalLayerTests {
     @Test func noAnswerIsTheCommonModel() {
         let estimate = PersonalLayer.estimate(now: .now, z: -0.3, observations: [])
         #expect(estimate.offset == 0 && estimate.count == 0)
+        #expect(estimate.variance == 4)                      // the prior's, τ_E²
         #expect(estimate.probability == PersonalLayer.sigmoid(-0.3))
     }
 

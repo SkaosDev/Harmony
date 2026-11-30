@@ -14,7 +14,9 @@
       "observations": [],
       "offset": 0.0,
       "probability": 0.5621765008857981,
-      "usable_labelled_count": 0
+      "usable_labelled_count": 0,
+      "variance": 4.0,
+      "confidence": 0.038901608954383105
     },
     {
       "name": "recent_high",
@@ -66,7 +68,9 @@
       ],
       "offset": 0.20770741492053157,
       "probability": 0.526900852610526,
-      "usable_labelled_count": 6
+      "usable_labelled_count": 6,
+      "variance": 0.8453045524968347,
+      "confidence": 0.023314523467817483
     },
     {
       "name": "old_answers_decay",
@@ -118,7 +122,9 @@
       ],
       "offset": 0.034697077261065364,
       "probability": 0.5829018072665434,
-      "usable_labelled_count": 6
+      "usable_labelled_count": 6,
+      "variance": 3.4697948841428765,
+      "confidence": 0.05422341988620005
     },
     {
       "name": "unusable_is_ignored",
@@ -177,7 +183,9 @@
       ],
       "offset": 0.20770741492053157,
       "probability": 0.526900852610526,
-      "usable_labelled_count": 6
+      "usable_labelled_count": 6,
+      "variance": 0.8453045524968347,
+      "confidence": 0.023314523467817483
     },
     {
       "name": "window_boundaries",
@@ -236,7 +244,9 @@
       ],
       "offset": 1.032836668365593,
       "probability": 0.7563620162007494,
-      "usable_labelled_count": 3
+      "usable_labelled_count": 3,
+      "variance": 2.261922797327449,
+      "confidence": 0.19516913372846656
     },
     {
       "name": "pleasantness_prior",
@@ -289,7 +299,9 @@
       "prior_std": 1.32,
       "offset": 0.16312691681563515,
       "probability": 0.5157764904322835,
-      "usable_labelled_count": 6
+      "usable_labelled_count": 6,
+      "variance": 0.6616724668211286,
+      "confidence": 0.014056679742754374
     },
     {
       "name": "past_label",

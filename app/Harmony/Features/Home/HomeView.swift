@@ -146,7 +146,7 @@ struct HomeView: View {
         guard let state, let queueStart else { return nil }
         return SituationSuggester.suggestion(hoursSinceWake: state.features["hours_since_wake"] ?? nil,
                                              energy: queueStart.e0, pleasantness: queueStart.v0 ?? state.valenceRank,
-                                             stress: state.stressRank)
+                                             stress: state.stressRank, energyIsConfident: queueStart.isConfident)
     }
 
     private func computeState() async {

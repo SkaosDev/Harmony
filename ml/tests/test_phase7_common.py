@@ -12,7 +12,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import features as F
 import phase7_common as P
-from personal_layer import Observation, estimate, past_label
+from personal_layer import Observation, estimate, past_label, posterior_variance
 from simulate_wp_b0 import chronological
 
 
@@ -69,6 +69,9 @@ class Phase7CommonTests(unittest.TestCase):
         index = len(moments) - 1
         offset, _, _ = estimate(moments[index], 0.0, observations[:index])
         self.assertAlmostEqual(logit[index] - z[index], offset, places=9)
+        # And the same posterior variance (the app's, TODO 7.7).
+        self.assertAlmostEqual(variance[index], posterior_variance(moments[index], offset, observations[:index]),
+                               places=7)
 
     def test_run_keeps_people_apart_and_counts_days_from_the_first_answer(self):
         table = synthetic_table()
@@ -80,6 +83,14 @@ class Phase7CommonTests(unittest.TestCase):
         # Two answers a day for each person, seed and day.
         self.assertEqual(rows.groupby(["participant", "seed", "day"]).size().max(), 2)
         self.assertTrue(rows.label.isna().any() and rows.label.notna().any())
+
+    def test_held_out_simulates_another_wave_with_models_of_the_first(self):
+        train, test = synthetic_table(people=8, seed=1), synthetic_table(people=3, seed=2)
+        test["participant"] = test.participant.str.replace("D1_", "D3_")
+        rows = P.held_out(train, test, energy_prepare, energy_score)
+        self.assertEqual(sorted(rows.participant.unique()), sorted(test.participant.unique()))
+        self.assertEqual((set(rows.fold), sorted(rows.seed.unique()), rows.day.min()), ({0}, [0, 1, 2], 1))
+        self.assertEqual(rows.groupby(["participant", "seed", "day"]).size().max(), 2)
 
     def test_common_logits_refuse_overlapping_people(self):
         table = synthetic_table(people=6)

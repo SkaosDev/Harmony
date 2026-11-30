@@ -38,8 +38,8 @@ BINS = {"1–3": (1, 3), "4–7": (4, 7), "4–14": (4, 14), "8–14": (8, 14), 
 
 __all__ = ["BINS", "DECAY", "EMOPHONE", "RATE", "RESULTS", "SEEDS", "TAU_E", "TAU_V", "TIME",
            "auroc", "auroc_by_bin", "auroc_by_fold", "chronological", "chronological_laplace",
-           "common_logits", "criterion", "grid_ranks", "load_waves", "log_loss", "quantized", "run",
-           "sigmoid", "write_json", "write_proof"]
+           "common_logits", "criterion", "grid_ranks", "held_out", "load_waves", "log_loss",
+           "person_ranks", "quantized", "run", "sigmoid", "write_json", "write_proof"]
 
 
 def sigmoid(z):
@@ -81,32 +81,55 @@ def grid_ranks(person: pd.DataFrame, data: Path, models, columns, z_col: str, ti
     return np.array(list(rank_rows(renamed, data, models, columns))).reshape(-1, 2).T
 
 
+def person_ranks(test: pd.DataFrame, models, z_col: str, data: Path = EMOPHONE) -> np.ndarray:
+    """App rank of `z_col` for every row of `test`, person by person (`grid_ranks`: among the
+    person's grid predictions of `models`, at least 32 points, else the probability)."""
+    test = test.assign(_time_z=models[1].decision_function(test[list(TIME)].to_numpy()))
+    out = pd.Series(np.nan, index=test.index)
+    for _, person in test.groupby("participant", sort=True):
+        person = person.sort_values("t", kind="stable")
+        out.loc[person.index] = grid_ranks(person, data, models, F.FEATURES_V2, z_col, "_time_z")[0]
+    return out.to_numpy()
+
+
 def run(table: pd.DataFrame, prepare: Callable, score: Callable, *, seeds=SEEDS, rate=RATE,
         on_fold: Callable | None = None) -> pd.DataFrame:
     """Chronological simulation over the participant folds of `table` (see the module doc)."""
     frames = []
     for fold, (train, test) in enumerate(folds(table.participant), start=1):
         train, test = table.iloc[train], table.iloc[test]
-        prepared = prepare(train, test.copy())
-        for participant, person in prepared.groupby("participant", sort=True):
-            person = person.sort_values("t", kind="stable")
-            days = F.local_minute(person.t.to_numpy()) // 1440
-            for seed in seeds:
-                take = sample(days, rate, np.random.default_rng(seed))
-                columns = score(person, take)
-                if "label" not in columns:
-                    raise ValueError("score() must return a 'label' array")
-                frame = pd.DataFrame(columns)
-                if len(frame) != len(take):
-                    raise ValueError("score() must return one value per sampled answer")
-                frame.insert(0, "day", days[take] - days.min() + 1)
-                frame.insert(0, "participant", participant)
-                frame.insert(0, "seed", seed)
-                frame.insert(0, "fold", fold)
-                frames.append(frame)
+        frames += _people(prepare(train, test.copy()), score, seeds, rate, fold)
         if on_fold:
             on_fold(fold)
     return pd.concat(frames, ignore_index=True)
+
+
+def held_out(train: pd.DataFrame, test: pd.DataFrame, prepare: Callable, score: Callable, *, seeds=SEEDS,
+             rate=RATE) -> pd.DataFrame:
+    """`run` on another wave: models from `train` only, the people of `test` simulated as in a fold
+    (fold 0). For the single D-3 check of a final candidate."""
+    return pd.concat(_people(prepare(train, test.copy()), score, seeds, rate, 0), ignore_index=True)
+
+
+def _people(prepared: pd.DataFrame, score: Callable, seeds, rate, fold: int) -> list:
+    frames = []
+    for participant, person in prepared.groupby("participant", sort=True):
+        person = person.sort_values("t", kind="stable")
+        days = F.local_minute(person.t.to_numpy()) // 1440
+        for seed in seeds:
+            take = sample(days, rate, np.random.default_rng(seed))
+            columns = score(person, take)
+            if "label" not in columns:
+                raise ValueError("score() must return a 'label' array")
+            frame = pd.DataFrame(columns)
+            if len(frame) != len(take):
+                raise ValueError("score() must return one value per sampled answer")
+            frame.insert(0, "day", days[take] - days.min() + 1)
+            frame.insert(0, "participant", participant)
+            frame.insert(0, "seed", seed)
+            frame.insert(0, "fold", fold)
+            frames.append(frame)
+    return frames
 
 
 def _days(rows: pd.DataFrame, lo: int, hi: int | None) -> pd.DataFrame:

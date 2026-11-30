@@ -38,6 +38,18 @@ class PersonalLayerTests(unittest.TestCase):
             self.assertAlmostEqual(offset, case["offset"], places=12, msg=case["name"])
             self.assertAlmostEqual(probability, case["probability"], places=12, msg=case["name"])
             self.assertEqual(count, case["usable_labelled_count"], case["name"])
+            variance = P.posterior_variance(self.date(case["now"]), offset,
+                                            [self.observation(x) for x in case["observations"]],
+                                            case.get("prior_std", P.ENERGY_PRIOR_STD))
+            self.assertAlmostEqual(variance, case["variance"], places=12, msg=case["name"])
+            self.assertAlmostEqual(P.confidence(probability, variance), case["confidence"], places=12)
+
+    def test_confidence_is_the_simulation_rule(self):
+        # TODO 7.7: the same |p~ - 1/2| as ml/phase7_calibration.py.
+        import phase7_calibration as C
+        for p, v in ((0.7, 0.0), (0.7, 1.2), (0.2, 4.0), (1.0, 0.5), (0.5, 2.0)):
+            self.assertAlmostEqual(P.confidence(p, v), float(C.confidence(p, v)), places=12)
+        self.assertAlmostEqual(P.confidence(0.7, 0.0), 0.2)
 
     def test_past_label_fixture(self):
         for case in (c for c in self.cases if "prior_responses" in c):

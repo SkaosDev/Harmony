@@ -15,8 +15,8 @@ struct QueueStartTests {
     }
 
     private func personal(energy: Int, pleasantness: Int = 0) -> PersonalState {
-        PersonalState(energy: .init(offset: 0.8, probability: 0.64, count: energy),
-                      pleasantness: .init(offset: -0.2, probability: 0.52, count: pleasantness))
+        PersonalState(energy: .init(offset: 0.8, probability: 0.64, count: energy, variance: 0.5),
+                      pleasantness: .init(offset: -0.2, probability: 0.52, count: pleasantness, variance: 0.6))
     }
 
     @Test func shadowStartsFromTheRankWhateverTheAnswers() {
@@ -41,6 +41,22 @@ struct QueueStartTests {
         #expect(five.v0 == nil)
         let both = QueueStart.choose(state: state(), personal: personal(energy: 5, pleasantness: 5), mode: .active)
         #expect(both.v0 == 0.52)
+    }
+
+    /// TODO 7.7 (M7): the variance of b_E counts only when the answers chose `e0`.
+    @Test func confidenceOfTheStart() {
+        let rank = QueueStart.choose(state: state(), personal: personal(energy: 4), mode: .active)
+        #expect(rank.e0Variance == 0 && abs(rank.confidence - abs(16.0 / 40 - 0.5)) < 1e-12)
+        #expect(!rank.isConfident)                           // 0.10 < 0.1524
+        let answers = QueueStart.choose(state: state(), personal: personal(energy: 5), mode: .active)
+        #expect(answers.e0Variance == 0.5)
+        #expect(answers.confidence == PersonalLayer.confidence(probability: 0.64, variance: 0.5))
+        #expect(answers.confidence < 0.14)
+        let near = QueueStart.choose(state: state(gridPoints: 31), personal: personal(energy: 0), mode: .active)
+        #expect(near.e0 == 0.45 && !near.isConfident)
+        let far = CurrentState(date: now, features: [:], estimate: StateEstimate(value: 0.2, mode: .body),
+                               gridProbabilities: [])
+        #expect(QueueStart.choose(state: far, personal: personal(energy: 0), mode: .active).isConfident)
     }
 
     /// Design v2 §8 S6: without answers, the active queue is the queue of rule A.
