@@ -55,7 +55,8 @@ struct PlayerView: View {
     }
 }
 
-/// `V2-Lecture`: margins 56 / 16 / 24 on `#191414`; header, cover and song, then the controls.
+/// `V2-Lecture`: margins 56 / 16 / 24 on `#191414`; header, cover and song, the queue curve
+/// (`V2-LectureCourbe`, TODO 7.18), then the controls.
 /// Changed at Clément's request (27 Nov.), after Spotify: a chevron down instead of Back and
 /// "Change" (a swipe down also closes), the Spotify logo by the song opens Spotify instead of
 /// "Play on Spotify", and "Up next" is a queue icon under Next, by the reason.
@@ -96,6 +97,10 @@ struct NowPlayingView: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     ProgressTrack(fraction: fraction(at: context.date))
                 }
+            }
+            if let entries = player.queue?.entries, !entries.isEmpty {
+                Spacer(minLength: 16)
+                QueueCurveView(points: entries.map { ($0.target, $0.song.energy) }, current: player.currentIndex ?? 0)
             }
             Spacer(minLength: 16)
             VStack(alignment: .leading, spacing: 14) {

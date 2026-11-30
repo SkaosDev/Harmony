@@ -349,7 +349,7 @@
 - [x] **7.17** (P2) R1 : bandit contextuel (Thompson linéaire), regret simulé (illustratif). — ✔ figure de regret ; critère appliqué ; tests `QueueBandit` verts.
 
 ### 7.SHOW — Vitrine
-- [ ] **7.18** (P0) B1 : courbe de la file dans le lecteur (Swift Charts). — ✔ capture conforme à la maquette.
+- [x] **7.18** (P0) B1 : courbe de la file dans le lecteur (Swift Charts). — ✔ capture conforme à la maquette.
 - [ ] **7.19** (P0) B2 : écran « Your week » (`WeekSummary` testé). — ✔ tests (jours vides, nuits inconnues) ; capture conforme.
 - [ ] **7.20** (P1) D1 : Apple Intelligence sur le téléphone (raison reformulée, résumé de la semaine), repli sur les phrases fixes. — ✔ tests (filtre, repli, prompt sans valeur brute) ; vérifié sur l'iPhone 16 et en repli sur le simulateur.
 

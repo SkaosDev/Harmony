@@ -1657,6 +1657,12 @@ Stress jamais suggéré.)*
   un check-in), puis build `3d3aeac` installé par-dessus en mise à jour : lignes et valeurs gardées,
   champs nouveaux vides (`banditValence`, `banditStress`, `adjustedAt`, `adjustedFrom`, et ceux de M2
   sur `CheckIn`).
+- **Courbe de la file dans le lecteur** (TODO 7.18, B1, 1er déc. 2026 ; maquette 4.1b
+  `V2-LectureCourbe`) : sous la barre de progression, la cible de chaque place en pointillé
+  (`#727272`) et l'énergie de chaque morceau choisi en point — joués en gris, celui qui joue en vert,
+  les suivants cerclés de blanc —, 80 pt de haut, échelle 0…1, légende « Plan / Songs / Now ». Swift
+  Charts (`Features/Player/QueueCurveView.swift`) ; après un ajustement A2, la courbe montre les
+  nouvelles cibles. Aucune valeur de santé : seulement des cibles et des notes de morceaux.
 - **Exclusions** : morceaux d'une file lancée dans les 72 h ; morceaux passés (< 30 s) 2 fois dans
   des files de la même situation ; une suggestion passée une fois n'est plus jamais suggérée (rapport).
 - **Repli MuSe** : déclenché si aucun morceau MuSe/LLM éligible n'est à moins de 0,15 de la cible
