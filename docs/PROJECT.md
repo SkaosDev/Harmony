@@ -1182,6 +1182,31 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   priori) reste l'estimation personnelle. Selon la spec, le modèle updatable doit tourner **en ombre**
   sur le téléphone (calculé, journalisé, visible dans Debug, jamais utilisé) : pas encore fait, 7.8
   reste ouverte. Figure `docs/figures/m8-sgd`.
+- **M4 — séquence de FC minute par minute (TODO 7.4) : non adopté, D-3 non ouverte.** `python
+  ml/phase7_sequence.py --out data/results/phase7-m4-cv.json` (séquences 18 s, puis CV, importances
+  et figures ≈ 6 min ; `--figures-only` redessine ; cache `data/features/seq_D*.npz`). D-1 + D-2,
+  31 301 réponses de 191 personnes ; 22 729 avec FC récente (score par le modèle de séquence),
+  8 572 en repli heure seule (logit heure seule de la LR v3 dans tous les modèles). Par réponse, les
+  60 min de (t − 60 min, t] : FC par minute (moyenne des relevés Fitbit de la minute) z-scorée par la
+  référence de `z_hr_30` (même référence : connue exactement quand `z_hr_30` l'est ; moyenne des 30
+  dernières minutes contre `z_hr_30` : r = 0,976), log des pas par minute (0 si la montre est portée
+  sans pas, inconnu sinon), masques ; une valeur inconnue est remplie par 0 (le niveau habituel après
+  z-score) et son masque reste en entrée. En moyenne 40,2 minutes de FC connues sur 60. (i) MLP
+  (couche 16 ou 32, α ∈ {1e-3, 1e-2, 1e-1}, 200 itérations, sans arrêt précoce, qui demanderait un
+  tirage de lignes) ; (ii) filtres fixes : moyenne, pente, écart et couverture sur des fenêtres de 5,
+  15 et 30 min au pas de 5 min (29 fenêtres, 235 entrées avec l'heure), puis LR (C ∈ {0,01 ; 0,1 ;
+  1}) ; choix par plis internes par personnes. AUROC par pli, LR v3 / MLP / filtres : 0,576 / 0,523 /
+  0,560 ; 0,599 / 0,537 / 0,573 ; 0,544 / 0,530 / 0,558 ; 0,563 / 0,531 / 0,571 ; 0,575 / 0,548 /
+  0,576 (moyennes 0,572 / 0,534 / 0,567). Candidate : les filtres ; Δ contre la LR v3 −0,017 /
+  −0,026 / +0,014 / +0,008 / +0,000 → 1/5 plis ≥ +0,01, critère (≥ 4/5) **non atteint** ; D-3 reste
+  fermée (`--confirm-d3` refuse sans critère CV atteint). C = 0,01, le bas de la grille, est choisi
+  dans les 5 plis (grille fixée d'avance, non étendue). Secondaire, sans décider : sur les seules
+  réponses avec référence FC, les filtres gagnent dans les plis 3–5 (+0,024 / +0,026 / +0,004) et
+  perdent dans 1–2. Importance par permutation (filtres, blocs de 5 min) : les 5 dernières minutes
+  avant la réponse pèsent le plus (baisse d'AUROC 0,030), puis 40–20 min (≈ 0,010–0,014), 60–55 min
+  le moins (0,003). Réserve pour l'app : l'Apple Watch ne relève la FC qu'environ toutes les 4–5 min
+  (§6.4), donc ≈ 80 % des minutes y seraient inconnues ; cette CV est optimiste pour l'app. Figures
+  `docs/figures/m4-folds`, `docs/figures/m4-minutes`.
 
 ---
 
