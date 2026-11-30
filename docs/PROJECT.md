@@ -1576,7 +1576,11 @@ Stress jamais suggéré.)*
   chemin de chaque file). Rien ne change si les cibles restent les mêmes (2e skip sur le dernier
   morceau) ; si Spotify refuse, la file continue comme avant. `QueueRecord.adjustedAt` et
   `adjustedFrom` (facultatifs, export JSON) ; les `QueueItem` de ces places deviennent les morceaux
-  ajustés. Code `PlayerController.adjust`, `QueueMaker.adjusted`.
+  ajustés. Code `PlayerController.adjust`, `QueueMaker.adjusted`. Migration vérifiée le 30 nov.
+  (simulateur iOS 26.5) : store créé par le build du pilote (`1bff87b`, une file, 2 morceaux, un skip,
+  un check-in), puis build `3d3aeac` installé par-dessus en mise à jour : lignes et valeurs gardées,
+  champs nouveaux vides (`banditValence`, `banditStress`, `adjustedAt`, `adjustedFrom`, et ceux de M2
+  sur `CheckIn`).
 - **Exclusions** : morceaux d'une file lancée dans les 72 h ; morceaux passés (< 30 s) 2 fois dans
   des files de la même situation ; une suggestion passée une fois n'est plus jamais suggérée (rapport).
 - **Repli MuSe** : déclenché si aucun morceau MuSe/LLM éligible n'est à moins de 0,15 de la cible
