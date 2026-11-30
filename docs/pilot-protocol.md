@@ -288,3 +288,13 @@ Written on 30 Nov 2026, pilot day 5, before any export or analysis; decided by t
 - **Added as exploratory, marked as such in the analysis:** before against after each installation
   listed below (queues split by day and hour; check-ins by day of use).
 - **Installations** (time, content), filled in as they happen:
+  - **1 Dec 2026, 03:52 KST (day 6)**, build `6bf1aef`, an update over the pilot build (SwiftData
+    migration from the pilot build checked on the simulator, 30 Nov; no stored model has changed
+    since). Content: M2 stress offset and the optional stress question in the check-in sheet; M5
+    pleasantness prior 1.32; M7 abstention of "For you"; R1 contextual bandit; A1 song preference;
+    A2 queue planned again after two skips; A4 daily rescoring; E3 and A3 song scores; E1 "What
+    counts now"; B1 queue curve; B2 "Your week" with M9 and E2; D1 rephrased reason and summary; M8
+    shadow in Debug. Settings › My data before: songs 2464, health 549, queues 73, feedback 28,
+    check-ins 20; after: the same five counts. Checked after the install: Debug › M8 "Train now"
+    (14 answers, 6 401 rows; shadow only) and the "Your week" summary rephrased by Apple
+    Intelligence.

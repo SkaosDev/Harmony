@@ -333,8 +333,8 @@
 - [x] **7.5** (P1) M5 : logistique hiérarchique (effet aléatoire par personne), ICC et τ appris. — ✔ ICC et τ notés ; critère de simulation appliqué ; figures ICC et rétrécissement.
 - [x] **7.6** (P1) M6 : couche personnelle ordinale (7 niveaux). — ✔ critère appliqué (≥ +0,01 sur les jours 4–7) ; figures ; si adopté, Swift = Python (fixtures).
 - [x] **7.7** (P0) M7 : calibration (fiabilité, ECE), variance a posteriori, conformal, courbe couverture / AUROC ; abstention du « For you ». — ✔ figures ; seuil choisi en simulation ou « pas de changement » noté ; tests du suggesteur.
-- [ ] **7.8** (P2) M8 : Core ML updatable (`MLUpdateTask`) affiné sur les réponses, en ombre sauf critère. — ✔ simulation contre décalage notée ; mise à jour sur l'appareil vérifiée dans Debug.
-- [ ] **7.9** (P0) M9 : « Harmony matched N of your last M answers » sur 14 jours, dès 6 réponses étiquetées. — ✔ tests (vide, < 6, purge) ; texte relu, sans mot interdit.
+- [x] **7.8** (P2) M8 : Core ML updatable (`MLUpdateTask`) affiné sur les réponses, en ombre sauf critère. — ✔ simulation contre décalage notée ; mise à jour sur l'appareil vérifiée dans Debug.
+- [x] **7.9** (P0) M9 : « Harmony matched N of your last M answers » sur 14 jours, dès 6 réponses étiquetées. — ✔ tests (vide, < 6, purge) ; texte relu, sans mot interdit.
 
 ### 7.EXPLAIN — IA explicable
 - [x] **7.10** (P0) E1 : contributions par groupe d'entrées (heure, FC, pas, sommeil, réponses) dans l'app, importances et effets dans le rapport. — ✔ somme des contributions = logit (1e-12) ; capture conforme à la maquette ; figures.
@@ -351,7 +351,7 @@
 ### 7.SHOW — Vitrine
 - [x] **7.18** (P0) B1 : courbe de la file dans le lecteur (Swift Charts). — ✔ capture conforme à la maquette.
 - [x] **7.19** (P0) B2 : écran « Your week » (`WeekSummary` testé). — ✔ tests (jours vides, nuits inconnues) ; capture conforme.
-- [ ] **7.20** (P1) D1 : Apple Intelligence sur le téléphone (raison reformulée, résumé de la semaine), repli sur les phrases fixes. — ✔ tests (filtre, repli, prompt sans valeur brute) ; vérifié sur l'iPhone 16 et en repli sur le simulateur.
+- [x] **7.20** (P1) D1 : Apple Intelligence sur le téléphone (raison reformulée, résumé de la semaine), repli sur les phrases fixes. — ✔ tests (filtre, repli, prompt sans valeur brute) ; vérifié sur l'iPhone 16 et en repli sur le simulateur.
 
 ### 7.REPORT — Pilote et rapport
 - [ ] **7.21** (P0) C1 : `ml/pilot_figures.py` (skip et fit avec intervalles, M1, stratégies, couverture). — ✔ figures régénérées depuis l'export, sans donnée brute dans Git.

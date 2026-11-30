@@ -1229,7 +1229,9 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   personnelle, `QueueStart` et les réponses ne changent pas. Tests : `.venv/bin/python -m unittest
   ml.tests.test_phase7_coreml`, `EnergyShadowTests`. Simulateur iOS 26.5, mode démo, 1er déc. :
   « Train now » → 23 réponses (4 324 lignes) en 1,04 s, p ombre 0,596, p personnel 0,461, p commun
-  0,255 (affiché dans Debug seulement). Reste à le vérifier sur l'iPhone (ligne ✔ de 7.8).
+  0,255 (affiché dans Debug seulement). iPhone 16, build `6bf1aef`, 1er déc. 03:54 (pilote, données
+  réelles) : 14 réponses (6 401 lignes), p ombre 0,304, p personnel 0,520, p commun 0,405 ; durée
+  lue « 0,405 ». L'ombre s'éloigne du décalage personnel, comme en simulation ; rien ne la lit.
 - **M4 — séquence de FC minute par minute (TODO 7.4) : non adopté, D-3 non ouverte.** `python
   ml/phase7_sequence.py --out data/results/phase7-m4-cv.json` (séquences 18 s, puis CV, importances
   et figures ≈ 6 min ; `--figures-only` redessine ; cache `data/features/seq_D*.npz`). D-1 + D-2,
@@ -1767,7 +1769,10 @@ Stress jamais suggéré.)*
   fréquente, tendance des passes), jamais de sommeil, d'heure ni de valeur de santé. `TextFilter` y
   accepte des chiffres seulement s'ils sont exactement l'un des comptes du prompt (« 05 », « 5:05 »
   refusés ; la raison n'en accepte toujours aucun) ; « Stress » dans la réponse est refusé par la
-  liste et la phrase fixe reste. Pas de file : rien n'est envoyé au modèle.
+  liste et la phrase fixe reste. Pas de file : rien n'est envoyé au modèle. Vérifié sur l'iPhone 16
+  (build `6bf1aef`, 1er déc.) : « This week's music queues: sixteen, with most for winding down. »
+  (accepté par le filtre : les comptes écrits en lettres ne sont pas des chiffres) ; repli (phrase
+  fixe) vu sur le simulateur, sans Apple Intelligence.
 - **Suggestion** (TODO 6.18) : `SituationSuggester` ne lit plus l'heure. Wake-up prioritaire
   (inconnu si la nuit l'est) ; Wind-down via `hours_since_wake` (inconnu si la nuit l'est) ; seuils
   appliqués au `e0` de la file (TODO 6.11), au rang du stress et à l'agrément de la file
