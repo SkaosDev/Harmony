@@ -28,16 +28,18 @@ struct EnergyRow: View {
     }
 }
 
-/// `V2-CheckIn` (TODO 6.9): energy on 7 steps (−3…+3) with the last answer marked, the optional
-/// pleasantness question, Save or Not now. The model's estimate is never shown before the answer.
+/// `V2-CheckIn` (TODO 6.9, 7.2): energy on 7 steps (−3…+3) with the last answer marked, the
+/// optional pleasantness and stress questions, Save or Not now. The model's estimate is never shown
+/// before the answer.
 struct CheckInSheet: View {
     /// The previous energy answer, −3…+3.
     let last: Int?
-    /// Save: energy, then pleasantness if given.
-    let onSave: (Int, Int?) -> Void
+    /// Save: energy, then pleasantness and stress if given.
+    let onSave: (Int, Int?, Int?) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var energy: Int?
     @State private var pleasantness: Int?
+    @State private var stress: Int?
     @State private var height: CGFloat = 560
 
     var body: some View {
@@ -57,21 +59,14 @@ struct CheckInSheet: View {
             Scale(label: CheckInTexts.sheetTitle, selection: $energy, low: CheckInTexts.low, high: CheckInTexts.high,
                   marked: last)
             CardDivider()
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(CheckInTexts.pleasantnessQuestion)
-                        .font(Theme.font(size: 16, bold: true))
-                        .designLineHeight(16 * 1.2)
-                        .foregroundStyle(Theme.textPrimary)
-                    Spacer(minLength: 0)
-                    CardLabel(text: CheckInTexts.optional)
-                }
-                Scale(label: CheckInTexts.pleasantnessQuestion, selection: $pleasantness,
-                      low: CheckInTexts.unpleasant, high: CheckInTexts.pleasant, marked: nil)
-            }
+            OptionalQuestion(question: CheckInTexts.pleasantnessQuestion, selection: $pleasantness,
+                             low: CheckInTexts.unpleasant, high: CheckInTexts.pleasant)
+            CardDivider()
+            OptionalQuestion(question: CheckInTexts.stressQuestion, selection: $stress,
+                             low: CheckInTexts.notAtAll, high: CheckInTexts.very)
             VStack(spacing: 12) {
                 PillButton(CheckInTexts.save) {
-                    if let energy { onSave(energy, pleasantness) }
+                    if let energy { onSave(energy, pleasantness, stress) }
                     dismiss()
                 }
                 .disabled(energy == nil)
@@ -86,6 +81,28 @@ struct CheckInSheet: View {
         .presentationCornerRadius(8)
         .presentationBackground(Theme.tile)
         .preferredColorScheme(.dark)
+    }
+}
+
+/// An optional question: its text and "Optional" on one line, then the scale.
+private struct OptionalQuestion: View {
+    let question: String
+    @Binding var selection: Int?
+    let low: String
+    let high: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(question)
+                    .font(Theme.font(size: 16, bold: true))
+                    .designLineHeight(16 * 1.2)
+                    .foregroundStyle(Theme.textPrimary)
+                Spacer(minLength: 0)
+                CardLabel(text: CheckInTexts.optional)
+            }
+            Scale(label: question, selection: $selection, low: low, high: high, marked: nil)
+        }
     }
 }
 
@@ -138,6 +155,6 @@ private struct Scale: View {
 
 #Preview {
     Color.black.sheet(isPresented: .constant(true)) {
-        CheckInSheet(last: 0) { _, _ in }
+        CheckInSheet(last: 0) { _, _, _ in }
     }
 }

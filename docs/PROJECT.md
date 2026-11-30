@@ -1177,7 +1177,8 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   106 personnes, jours 4–14, AUROC a 0,560, c 0,775 (+0,215), « rang puis personnel » 0,735
   (+0,175). Portage : question facultative « How stressed are you right now? » (Not at all … Very,
   7 crans) dans la feuille du check-in seulement, jamais dans la notification (maquette `V2-CheckIn`,
-  canvas v86) ; `CheckIn.stress`, `zStress`, `labelStress` (champs facultatifs, export JSON) ;
+  canvas v86 ; ajoutée à la feuille le 1er déc. après validation, seule exception « stressed » au
+  test des mots interdits, `CheckInTextsTests`) ; `CheckIn.stress`, `zStress`, `labelStress` (champs facultatifs, export JSON) ;
   `PersonalLayer.stressPriorStd` = 2 (= `STRESS_PRIOR_STD`, fixtures) ; `QueueStart.s0` remplace le
   rang du stress dans le « For you » dès 5 réponses de stress étiquetées (§8 ; seuil 0,7 gardé,
   provisoire : il n'a pas été choisi pour une probabilité). Figure `docs/figures/m2-stress`.

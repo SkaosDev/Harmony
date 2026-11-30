@@ -31,8 +31,8 @@ struct HomeView: View {
         .ignoresSafeArea(edges: .top)
         .task { await computeState() }
         .sheet(isPresented: $asksEnergy) {
-            CheckInSheet(last: checkIns.first?.energy) { energy, pleasantness in
-                Task { await saveCheckIn(energy: energy, pleasantness: pleasantness) }
+            CheckInSheet(last: checkIns.first?.energy) { energy, pleasantness, stress in
+                Task { await saveCheckIn(energy: energy, pleasantness: pleasantness, stress: stress) }
             }
         }
         .alert("Can't start the queue", isPresented: .constant(problem != nil)) {
@@ -186,10 +186,10 @@ struct HomeView: View {
 
     /// The answer before the music: stored at once, completed with the state at its time, and the
     /// suggestion follows it.
-    private func saveCheckIn(energy: Int, pleasantness: Int?) async {
+    private func saveCheckIn(energy: Int, pleasantness: Int?, stress: Int?) async {
         do {
-            try CheckInRecorder(context: context).record(energy: energy, pleasantness: pleasantness, channel: .sheet,
-                                                         at: .now, common: nil)
+            try CheckInRecorder(context: context).record(energy: energy, pleasantness: pleasantness, stress: stress,
+                                                         channel: .sheet, at: .now, common: nil)
             try await CheckInNotifications.shared.complete(context: context)
             if let state { queueStart = try QueueStart.make(state: state, context: context) }
         } catch {
