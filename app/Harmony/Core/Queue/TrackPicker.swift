@@ -26,8 +26,10 @@ nonisolated enum TrackPicker {
 
     /// No penalty for an LLM score (decision of 23 Nov 2026): any fixed one left only MuSe songs in
     /// the queues, a MuSe song being almost always within 0.01 of the target.
+    /// `preference`: what the user did with the song in this situation (TODO 7.13).
     static func cost(_ song: QueueCandidate, target: Double, situation: Situation,
-                     artistsInQueue: Set<String>, positivityTarget: Double? = nil) -> Double {
+                     artistsInQueue: Set<String>, positivityTarget: Double? = nil,
+                     preference: SongPreference = .none) -> Double {
         var cost = abs(song.energy - target)
         if situation.prefersPositive {
             if let positivityTarget {
@@ -37,7 +39,7 @@ nonisolated enum TrackPicker {
             }
         }
         if artistsInQueue.contains(song.artistKey) { cost += sameArtistPenalty }
-        return cost
+        return cost + preference.adjustment(song.spotifyId)
     }
 
     /// The candidate with the lowest cost, leaving out `usedIds`. Songs scored by MuSe or the LLM
@@ -45,15 +47,15 @@ nonisolated enum TrackPicker {
     /// (PROJECT.md §7). Ties go to the smaller Spotify ID, so the result does not depend on order.
     static func pick(target: Double, situation: Situation, from candidates: [QueueCandidate],
                      usedIds: Set<String>, artistsInQueue: Set<String>,
-                     positivityTarget: Double? = nil) -> QueueCandidate? {
+                     positivityTarget: Double? = nil, preference: SongPreference = .none) -> QueueCandidate? {
         let free = candidates.filter { !usedIds.contains($0.spotifyId) }
         let scored = free.filter { $0.origin != .neutral }
         let pool = scored.isEmpty ? free : scored
         return pool.min { a, b in
             let costA = cost(a, target: target, situation: situation, artistsInQueue: artistsInQueue,
-                             positivityTarget: positivityTarget)
+                             positivityTarget: positivityTarget, preference: preference)
             let costB = cost(b, target: target, situation: situation, artistsInQueue: artistsInQueue,
-                             positivityTarget: positivityTarget)
+                             positivityTarget: positivityTarget, preference: preference)
             return costA != costB ? costA < costB : a.spotifyId < b.spotifyId
         }
     }

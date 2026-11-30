@@ -17,6 +17,11 @@ struct PreparedQueue: Equatable {
     /// The targets' strategy and the probability it had of being chosen (TODO 6.12).
     var strategy: QueueStrategy = .s1
     var strategyProbability = 1.0
+    /// Pleasantness and stress the strategy was chosen from (R1, TODO 7.17), nil when unknown.
+    var banditValence: Double? = nil
+    var banditStress: Double? = nil
+    /// What moved the energy guess (E1, TODO 7.10): "What counts now", opened from the reason.
+    var contributions: StateContributions? = nil
 }
 
 /// Builds a queue from what is stored on the phone (TODO 3.2–3.8): library songs with a score,
@@ -73,10 +78,64 @@ struct QueueMaker {
                                  stateMode: queue.stateMode, strategy: queue.strategy,
                                  strategyProbability: queue.strategyProbability, e0Source: queue.start?.e0Source,
                                  pCommon: queue.start?.pCommon, pPersonal: queue.start?.pPersonal, v0: queue.start?.v0,
+                                 banditValence: queue.banditValence, banditStress: queue.banditStress,
                                  reason: queue.reason, items: items)
         context.insert(record)
         try context.save()
         return record
+    }
+
+    /// A2 (TODO 7.14): the queue with its songs from `position` on picked again for targets that
+    /// start from `start` (`QueueTargets.adjusted`): library songs only, none of a queue of the
+    /// last 3 days (this one included). Nil when the targets do not change or no song is left.
+    func adjusted(_ queue: PreparedQueue, from position: Int, start: Double, now: Date) async throws -> PreparedQueue? {
+        let old = queue.entries.map(\.target)
+        let targets = QueueTargets.adjusted(old, from: position, start: start, e0: queue.e0, situation: queue.situation)
+        guard zip(old, targets).contains(where: { abs($0 - $1) > 1e-9 }) else { return nil }
+        let tracks = try context.fetch(FetchDescriptor<Track>())
+        let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
+                                uniquingKeysWith: { first, _ in first })
+        let library = tracks.compactMap { track in
+            scores[track.spotifyId].map {
+                QueueCandidate(spotifyId: track.spotifyId, title: track.title, artists: track.artists,
+                               energy: $0.energy, positivity: $0.positivity, origin: $0.origin)
+            }
+        }
+        let kept = Array(queue.entries[..<position])
+        let added = await QueueBuilder.build(
+            situation: queue.situation, e0: queue.e0, v0: queue.start?.v0, library: library,
+            exclusions: try QueueHistory.exclusions(for: queue.situation, now: now, in: context), suggestions: nil,
+            preference: try SongPreference.load(for: queue.situation, now: now, in: context),
+            targets: targets, from: position, queued: kept.map(\.song)) { _ in nil }
+        guard !added.isEmpty else { return nil }
+        let byId = Dictionary(tracks.map { ($0.spotifyId, $0) }, uniquingKeysWith: { first, _ in first })
+        let songs = added.map { entry in
+            byId[entry.song.spotifyId].map {
+                TrackInfo(spotifyId: $0.spotifyId, title: $0.title, artists: $0.artists, coverURL: $0.coverURL)
+            } ?? TrackInfo(spotifyId: entry.song.spotifyId, title: entry.song.title, artists: entry.song.artists, coverURL: nil)
+        }
+        return PreparedQueue(situation: queue.situation, e0: queue.e0, reason: queue.reason, entries: kept + added,
+                             songs: Array(queue.songs[..<position]) + songs, stateMode: queue.stateMode, start: queue.start,
+                             strategy: queue.strategy, strategyProbability: queue.strategyProbability,
+                             banditValence: queue.banditValence, banditStress: queue.banditStress,
+                             contributions: queue.contributions)
+    }
+
+    /// Notes the adjustment in the stored queue (TODO 7.14): its items from `position` on become
+    /// the adjusted songs, with `adjustedAt` and `adjustedFrom`.
+    func recordAdjustment(_ queue: PreparedQueue, id: UUID, from position: Int, at date: Date) throws {
+        guard let record = try context.fetch(FetchDescriptor<QueueRecord>(predicate: #Predicate { $0.id == id })).first
+        else { return }
+        let replaced = record.items.filter { $0.position >= position }
+        record.items.removeAll { $0.position >= position }
+        for item in replaced { context.delete(item) }
+        for (offset, entry) in queue.entries.enumerated() where offset >= position {
+            record.items.append(QueueItem(position: offset, spotifyId: entry.song.spotifyId, targetEnergy: entry.target,
+                                          isSuggestion: entry.song.isSuggestion))
+        }
+        record.adjustedAt = date
+        record.adjustedFrom = position
+        try context.save()
     }
 
     private func prepare(_ situation: Situation, state: CurrentState, library: [QueueCandidate],
@@ -84,14 +143,21 @@ struct QueueMaker {
         let start = try QueueStart.make(state: state, context: context, mode: mode)
         let e0 = start.e0
         // Shadow mode (the pilot): always S1, so the pilot's queues stay comparable (design v2 §4.6).
+        // The context is logged in both modes, so shadow queues count once the mode is active.
+        let valence = start.v0 ?? state.valenceRank
+        let stress = start.s0 ?? state.stressRank
         var rng = SystemRandomNumberGenerator()
         let choice = mode == .active
-            ? try QueueBandit.choose(for: situation, since: CheckInRecorder(context: context).resetAt, in: context, using: &rng)
+            ? try QueueBandit.choose(for: situation, context: QueueBandit.context(e0: e0, valence: valence, stress: stress),
+                                     since: CheckInRecorder(context: context).resetAt, in: context, using: &rng)
             : QueueBandit.Choice(strategy: .s1, probability: 1)
         let exclusions = try QueueHistory.exclusions(for: situation, now: state.date, in: context)
+        // Like the personal layer, what was learned per song only acts in active mode (TODO 7.13).
+        let preference = mode == .active ? try SongPreference.load(for: situation, now: state.date, in: context) : .none
         let music = music
         let entries = await QueueBuilder.build(situation: situation, e0: e0, v0: start.v0, strategy: choice.strategy, library: library, exclusions: exclusions,
-                                               suggestions: suggestions, maxSuggestions: maxSuggestions) {
+                                               suggestions: suggestions, maxSuggestions: maxSuggestions,
+                                               preference: preference) {
             await SuggestionCheck.verify($0, using: music)
         }
         let context = Explainer.Context(date: state.date, mode: state.estimate.mode,
@@ -107,7 +173,9 @@ struct QueueMaker {
         return PreparedQueue(situation: situation, e0: e0,
                              reason: Explainer.reason(situation: situation, e0: e0, context: context, calendar: calendar),
                              entries: entries, songs: songs, stateMode: state.estimate.mode, start: start,
-                             strategy: choice.strategy, strategyProbability: choice.probability)
+                             strategy: choice.strategy, strategyProbability: choice.probability,
+                             banditValence: valence, banditStress: stress,
+                             contributions: StateContributions.forQueue(state: state, offset: start.energyOffset))
     }
 
     /// The HRV of the last hours against the person's usual (`Explainer.hrvZ`).

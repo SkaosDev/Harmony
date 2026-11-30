@@ -312,6 +312,54 @@
 
 ---
 
+## Phase 7 — IA d'état plus forte, explicable et montrée (design `docs/superpowers/specs/2026-11-30-phase7-design.md`)
+
+> **Échéance unique : 4 déc. 2026**, rien pour le 11. Avant toute tâche : lire la section 0 de la spec,
+> puis la spec en entier.
+> - Ordre : P0, puis P1, puis P2 (spec §8). Si le temps manque, demander à Clément quoi couper.
+> - Rien n'est adopté d'avance : chaque piste a son critère, écrit avant les résultats.
+> - Une piste qui échoue garde ses figures, mais ne change pas l'app.
+> - Ce qui change les files (A1, A2, A4, M7, R1) n'est installé sur l'iPhone qu'après l'export du
+>   pilote (2 déc.), en mise à jour.
+
+### 7.DESIGN
+- [x] **7.0** (P0) Maquettes dans le canvas : B1 courbe de la file, B2 « Your week » (avec M9, E2, résumé D1), E1 « What counts now », D1 raison reformulée. — ✔ validées par Clément ; `.dc.html` copiés dans `docs/design/`, README à jour.
+
+### 7.ML — Modèle d'état
+- [ ] **7.1** (P0) M1 : AUROC chronologique commune contre personnelle sur le pilote réel (énergie, agrément ; jours 1–3, 4–7, semaine ; bootstrap sur les jours). — ✔ figure dans `docs/figures/` et chiffres dans le rapport et PROJECT.md.
+- [x] **7.2** (P0) M2 : stress personnel, quatre candidats simulés (a commun, b agrément inversé, c décalage stress, d combiné). — ✔ critère appliqué (≥ +0,05 sur les jours 4–14, ≥ 4/5 groupes) ; figure ; si adopté, porté en Swift avec fixtures ; si seul c passe, décision de Clément notée.
+- [x] **7.3** (P0) M3 : terme d'état récent dans la couche personnelle. — ✔ critère appliqué (≥ +0,01, ≥ 4/5 groupes, aucun < −0,01) ; figure ; si adopté, Swift = Python (fixtures).
+- [x] **7.4** (P2) M4 : séquence FC et pas minute par minute (MLP et filtres fixes, scikit-learn). — ✔ critère CV puis D-3 une fois (preuve `phase7-m4.json`) ; figures par groupe et par minute ; si adopté : bloc JSON, Swift, fixtures, état en < 2 s.
+- [x] **7.5** (P1) M5 : logistique hiérarchique (effet aléatoire par personne), ICC et τ appris. — ✔ ICC et τ notés ; critère de simulation appliqué ; figures ICC et rétrécissement.
+- [x] **7.6** (P1) M6 : couche personnelle ordinale (7 niveaux). — ✔ critère appliqué (≥ +0,01 sur les jours 4–7) ; figures ; si adopté, Swift = Python (fixtures).
+- [x] **7.7** (P0) M7 : calibration (fiabilité, ECE), variance a posteriori, conformal, courbe couverture / AUROC ; abstention du « For you ». — ✔ figures ; seuil choisi en simulation ou « pas de changement » noté ; tests du suggesteur.
+- [x] **7.8** (P2) M8 : Core ML updatable (`MLUpdateTask`) affiné sur les réponses, en ombre sauf critère. — ✔ simulation contre décalage notée ; mise à jour sur l'appareil vérifiée dans Debug.
+- [x] **7.9** (P0) M9 : « Harmony matched N of your last M answers » sur 14 jours, dès 6 réponses étiquetées. — ✔ tests (vide, < 6, purge) ; texte relu, sans mot interdit.
+
+### 7.EXPLAIN — IA explicable
+- [x] **7.10** (P0) E1 : contributions par groupe d'entrées (heure, FC, pas, sommeil, réponses) dans l'app, importances et effets dans le rapport. — ✔ somme des contributions = logit (1e-12) ; capture conforme à la maquette ; figures.
+- [x] **7.11** (P0) E2 : rythme d'énergie par heure (grille 14 j + réponses) dans « Your week » ; rythmes agrégés EmoPhone dans le rapport. — ✔ trous pour les heures inconnues (test) ; figure agrégée.
+- [x] **7.12** (P1) E3 : notes par embeddings (`NLEmbedding` + kNN MuSe) contre LLM et combinaison. — ✔ Spearman et MAE sur le jeu de `llm_check.py` notés ; critère appliqué ; figure.
+
+### 7.MUSIC — Musique et file
+- [x] **7.13** (P1) A1 : préférence par morceau et par situation dans `TrackPicker.cost`. — ✔ tests (like, skip, oubli, autre situation).
+- [x] **7.14** (P2) A2 : file ajustée après 2 skips de suite. — ✔ tests (monotone, 1 skip sans effet, Wind-down ne remonte pas) ; migration vérifiée si le schéma change.
+- [x] **7.15** (P2) A3 : ancres MuSe envoyées au Worker. — ✔ Spearman avant et après noté ; tests Worker verts ; déploiement seulement si meilleur.
+- [x] **7.16** (P1) A4 : renotation automatique une fois par jour, erreur du Worker visible dans Library. — ✔ tests (une fois par jour, échec sans perte).
+- [x] **7.17** (P2) R1 : bandit contextuel (Thompson linéaire), regret simulé (illustratif). — ✔ figure de regret ; critère appliqué ; tests `QueueBandit` verts.
+
+### 7.SHOW — Vitrine
+- [x] **7.18** (P0) B1 : courbe de la file dans le lecteur (Swift Charts). — ✔ capture conforme à la maquette.
+- [x] **7.19** (P0) B2 : écran « Your week » (`WeekSummary` testé). — ✔ tests (jours vides, nuits inconnues) ; capture conforme.
+- [x] **7.20** (P1) D1 : Apple Intelligence sur le téléphone (raison reformulée, résumé de la semaine), repli sur les phrases fixes. — ✔ tests (filtre, repli, prompt sans valeur brute) ; vérifié sur l'iPhone 16 et en repli sur le simulateur.
+
+### 7.REPORT — Pilote et rapport
+- [ ] **7.21** (P0) C1 : `ml/pilot_figures.py` (skip et fit avec intervalles, M1, stratégies, couverture). — ✔ figures régénérées depuis l'export, sans donnée brute dans Git.
+- [x] **7.22** (P0) C2 : partie exploratoire de `ml/pilot_analysis.py` (`e0Source`, avant et après). — ✔ tests sur l'export synthétique.
+- [ ] **7.23** (P0) C3 : rapport et blog (pilote, figures M, E et R, Discussion d'équipe ≥ 200 mots, limites) ; PDF compilé avec `tectonic`. — ✔ PDF sans erreur ; « Results will be in the final paper » supprimé.
+
+---
+
 ## En continu
 - [ ] Chaque PR : tâche TODO citée, vérification décrite, relue par un autre membre.
 - [ ] Chaque semaine : PROJECT.md §12 (« où on en est ») mis à jour.

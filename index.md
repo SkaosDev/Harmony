@@ -44,7 +44,9 @@ title: "Harmony: Context-Aware Music Companion Using Wearable Health Data"
   - [D. Self-Learning in Simulation](#d-self-learning-in-simulation)
   - [E. How Good Are the Song Scores](#e-how-good-are-the-song-scores)
   - [F. The App on a Real iPhone](#f-the-app-on-a-real-iphone)
-  - [G. The Pilot](#g-the-pilot)
+  - [G. Phase 7: Ten Tracks Tested Next](#g-phase-7-ten-tracks-tested-next)
+  - [H. Explaining the Estimate](#h-explaining-the-estimate)
+  - [I. The Pilot](#i-the-pilot)
 - [V. Related Work](#v-related-work)
   - [A. Existing Studies and Products](#a-existing-studies-and-products)
   - [B. Tools and Libraries](#b-tools-and-libraries)
@@ -106,7 +108,7 @@ For an AI course, the project raises a real question: can a cheap wrist sensor t
 4. **An app that learns from each user.** One-tap answers ("energy right now?"), skips and likes adjust the estimate and the way queues are built for that person, on the phone.
 5. **A one-week pilot** with real Apple Watch data used every day, to see how the app holds up in daily life and how often its songs are skipped.
 
-**Where we are on November 26.** Points 1 to 4 are built and work from start to finish on an iPhone 16 (Sections III and IV). The pilot started on November 26 with both learning loops switched on and ends on December 2 (Section IV-G); the project ends on December 4.
+**Where we are on November 26.** Points 1 to 4 are built and work from start to finish on an iPhone 16 (Sections III and IV). The pilot started on November 26 with both learning loops switched on and ends on December 2 (Section IV-I); the project ends on December 4.
 
 ---
 
@@ -270,7 +272,7 @@ w_i = exp(-age_i / 2 days)
 
 **Loop 2: the queue bandit (reinforcement learning).** A queue can move toward its goal in three ways: *gradual* (Section III-E), *half-way at once* from the second song, or *later*, staying longer at the current state. After each queue, the reward is 1 for "Did it fit?" Yes and 0 for Nope; with no answer, 1 minus the share of songs skipped before 30 s; plus 0.2 per like, at most 1. The app keeps a Beta posterior per moment and way and picks the next way by **Thompson sampling**: one draw from each posterior, the largest wins. With probability 0.45 it picks at random instead, so each way keeps at least a 15% chance. The chosen probability is logged for a fair comparison afterwards, and the state model is never trained on "Did it fit?".
 
-**Shadow and active mode.** One switch decides whether the loops change the queues (active) or are only computed and saved (shadow, always with the gradual way). The pilot was planned in shadow mode with two questions a day; on its first evening we switched it to active mode with four a day, for the pilot only (Section IV-G).
+**Shadow and active mode.** One switch decides whether the loops change the queues (active) or are only computed and saved (shadow, always with the gradual way). The pilot was planned in shadow mode with two questions a day; on its first evening we switched it to active mode with four a day, for the pilot only (Section IV-I).
 
 **One more change.** The shared model now has 17 inputs instead of 13: the raw heart rate and steps passed the two criteria we had written down before looking at the results (Section IV-B).
 
@@ -387,26 +389,124 @@ To check the language model, we gave it 2,000 MuSe songs with only the title and
 |---|---|---|
 | Claude Haiku 4.5, simple prompt | 0.277 / 0.275 | 0.336 / 0.263 |
 | Claude Haiku 5.5, prompt describing the scales | 0.279 / 0.273 | 0.324 / 0.266 |
-| Claude Haiku 5.5, + 48 reference songs (used in the app) | 0.258 / 0.280 | 0.316 / 0.267 |
+| Claude Haiku 5.5, + 48 reference songs (used in the app until Phase 7) | 0.258 / 0.280 | 0.316 / 0.267 |
+| Same, + up to 3 MuSe songs of the same artist (A3, used in the app) | 0.313 / 0.251 | 0.375 / 0.231 |
+| Mean of the language model and the MuSe neighbours (E3) | 0.346 / 0.227 | 0.392 / 0.222 |
+| Mean of the language model with A3 and the MuSe neighbours (used in the app) | 0.368 / 0.221 | 0.423 / 0.213 |
 
 No trial passes the rule. Better prompts fixed the scale of the scores (their spread went from 0.13-0.17 to about 0.23, closer to MuSe's 0.29) but not the ranking. Part of the problem is MuSe itself: 65% of its songs have three tags or fewer, and the agreement grows with the number of tags (up to 0.39 for energy and 0.44 for positivity on songs with 4 to 9 tags). The check measures the noise of MuSe as much as the error of the model.
 
 We still use the language model for songs missing from MuSe, because without it almost 90% of a real library would get the neutral score. This is a team decision, not a validated result: the Library tab shows whether each score comes from MuSe or is estimated, and the pilot's skips and "Did it fit?" answers tell whether these queues work.
 
+In Phase 7 (Section IV-G), two additions raised the agreement on the same 2,000 songs, each with its rule written before the run (the last three rows of Table VII; the errors are on a different scale from the first three rows, which used percentiles):
+
+- **Neighbours (E3).** The phone turns "title — artists — genre" into a sentence vector with Apple's NaturalLanguage framework, finds the most similar of 86,269 MuSe songs and averages their scores. The mean of this estimate and the language model's beats the language model alone (Fig. 9).
+- **Anchors (A3).** The Worker now also receives up to three public MuSe songs of the same artist with their scores, so the language model can place the song next to known ones. Still only titles, artists and public scores leave the phone.
+
+Both gains come mostly from songs whose artist has other songs in MuSe (1,669 of the 2,000); for the others they are small or absent, and how many of a real library's songs have such an artist is not measured. Neither reaches the 0.4 rule of the first check, but each beat the version before it, which was its own rule.
+
+<p align="center">
+  <img src="docs/figures/e3-embeddings.svg" width="720" alt="Predicted against MuSe scores for the language model, the MuSe neighbours and their mean">
+</p>
+
+*Fig. 9. Song scores predicted for 2,000 MuSe songs given without their scores, against MuSe: the language model alone, the MuSe neighbours found by sentence vectors on the phone, and their mean (E3). ρ: Spearman correlation; MAE: mean absolute error.*
+
 ### F. The App on a Real iPhone
 
-- **Speed.** On an iPhone 16 with a library of 2,459 songs, the queue is on screen 0.28 to 0.37 s after the tap (median 0.34 s over 12 queues; our requirement is under 2 s), plus 0.13 to 0.15 s for the state estimate (Fig. 9).
+- **Speed.** On an iPhone 16 with a library of 2,459 songs, the queue is on screen 0.28 to 0.37 s after the tap (median 0.34 s over 12 queues; our requirement is under 2 s), plus 0.13 to 0.15 s for the state estimate (Fig. 10).
 - **Effort.** Music starts two taps after opening the app.
 - **When something is missing.** Without recent heart rate, the queue uses the time of day and Home shows "Watch not synced"; without network or the Spotify app, the app says what happens in one sentence and does not crash.
-- **Tests.** On November 26, 281 Swift tests, 89 Python tests and 51 Worker tests pass. Besides the golden tests of Section III-C, they cover the queue rules (for example, a Wind-down queue never ends more energetic than it starts), the bandit, data deletion (all tables are empty afterwards) and the forbidden words in every text.
+- **Tests.** On December 1, 369 Swift tests, 202 Python tests and 77 Worker tests pass. Besides the golden tests of Section III-C, they cover the queue rules (for example, a Wind-down queue never ends more energetic than it starts), the bandit, data deletion (all tables are empty afterwards) and the forbidden words in every text.
 
 <p align="center">
   <img src="docs/figures/latency.svg" width="560" alt="Time from the tap to the queue on an iPhone 16">
 </p>
 
-*Fig. 9. Time from the tap to the queue on screen, on the iPhone 16 (bars: median or single measure; whiskers: range), against our 2 s requirement.*
+*Fig. 10. Time from the tap to the queue on screen, on the iPhone 16 (bars: median or single measure; whiskers: range), against our 2 s requirement.*
 
-### G. The Pilot
+### G. Phase 7: Ten Tracks Tested Next
+
+From November 30 to December 1, we tested seven ways to improve the estimate (M2 to M8), the two song-score additions above (E3, A3) and a bandit that sees the context (R1). The rule was the same for all: the criterion and every setting written down before any result; the same simulation as Section IV-D (waves D-1 and D-2, five folds of whole participants, three seeds, two answers a day, the 3-level answer); wave D-3 opened once, only for a candidate that had already passed, and reported without deciding. A track that fails keeps its figure and its result, and does not change the app.
+
+**Table VIII - Phase 7 Tracks (waves D-1 and D-2, people kept apart)**
+
+| **Track** | **What we tried** | **Rule written first** | **Result** | **Decision** |
+|---|---|---|---|---|
+| M2 | Stress from the person's own stress answers (against the shared stress model and two mixes of the other answers) | AUROC +0.05 on days 4-14 in 4 of 5 folds | +0.14 to +0.32, 5 of 5 (D-3: 0.775 vs 0.560) | Adopted, with an optional question |
+| M3 | The last answer as an extra short-lived term | +0.01 in 4 of 5 folds | weight 0 chosen in all folds | Not adopted |
+| M4 | Heart rate and steps minute by minute over 60 min (MLP, fixed filters) | +0.01 in 4 of 5 folds, then D-3 | 0.567 and 0.534 vs 0.572; 1 of 5 | Not adopted; D-3 stays closed |
+| M5 | Prior spread learned by a random-effect model | no loss (mean ≥ -0.005) | pleasantness -0.001, energy -0.006 | Pleasantness prior 1.32 adopted; energy kept at 2 |
+| M6 | Ordinal layer on the 7 levels | +0.01 on days 4-7 in 4 of 5 folds | 3 of 5 | Not adopted |
+| M7 | How sure the estimate is; abstain when unsure | AUROC on kept answers +0.02 | 0.828 on the 60% kept vs 0.776 (D-3: 0.805 vs 0.749) | Adopted |
+| M8 | Updatable Core ML model trained on the phone | +0.01 in 4 of 5 folds | -0.05 to -0.10 in all folds | Not adopted |
+| E3 | MuSe neighbours by sentence vectors, mean with the language model | better than the language model alone | 0.346 / 0.392 vs 0.258 / 0.316 | Adopted |
+| A3 | Up to 3 MuSe songs of the same artist sent with each song | better than without | 0.313 / 0.375 vs 0.258 / 0.316 | Adopted |
+| R1 | Linear Thompson sampling with context, in a made-up world | regret not higher | 49.8 vs 55.8 after 500 queues | Adopted |
+
+<p align="center">
+  <img src="docs/figures/m2-stress.svg" width="360" alt="Stress AUROC by days of use for four candidates">
+  <img src="docs/figures/m7-coverage.svg" width="360" alt="AUROC on the answers kept, by share of answers kept">
+  <br>
+  <img src="docs/figures/m5-icc.svg" width="360" alt="Share of variance that belongs to the person">
+  <img src="docs/figures/m6-ordinal.svg" width="360" alt="Ordinal against binary layer by number of earlier answers">
+</p>
+
+*Fig. 11. Tracks on the personal layer. Top left: only an offset learned from the person's own stress answers predicts them (M2). Top right: keeping only the answers the app is most confident about raises the AUROC; the app keeps 60% (M7). Bottom left: about a third of the variance belongs to the person (M5). Bottom right: the ordinal layer starts better with few answers and falls behind later (M6).*
+
+<p align="center">
+  <img src="docs/figures/m8-sgd.svg" width="360" alt="Core ML training on the phone against the current offset">
+  <img src="docs/figures/r1-regret.svg" width="360" alt="Cumulative regret of the two bandits in a made-up world">
+  <br>
+  <img src="docs/figures/m3-recent.svg" width="360" alt="Gain of the recent-state term">
+  <img src="docs/figures/m4-folds.svg" width="360" alt="Minute-by-minute heart rate against the current model, by fold">
+</p>
+
+*Fig. 12. Tracks that did not change the estimate, and the bandit. Top left: Core ML training on the phone stays below the current offset (M8). Top right: in a made-up world, a bandit that sees the context has a lower regret; an illustration, not data from users (R1). Bottom left: the recent-state term gets a weight of 0 (M3). Bottom right: minute-by-minute heart rate against the 17-input model, fold by fold (M4).*
+
+**What changed in the app.**
+
+- **A stress question (M2).** Nothing built from other people or from the other answers predicts a person's stress answers, but an offset learned from their own stress answers does (0.73 on days 4-7, 0.78 on days 8-14). That needs a new question, so the team decided: the check-in sheet now ends with an optional "How stressed are you right now?". It is never asked in the notification and never shown back.
+- **Knowing when it is unsure (M7).** The app computes how sure its estimate is, from the spread of the person's offset, and keeps the 60% most confident ones. When it is not confident, the "For you" suggestion no longer relies on the energy estimate.
+- **A measured prior (M5).** For pleasantness, the measured spread (1.32) replaces the hand-set 1.5 at no cost; for energy it loses a little and the hand-set 2 stays.
+- **A bandit that sees the context (R1).** Shown to help only in a world we made up; the floor of 0.15 per way is kept.
+
+**What did not, and why.**
+
+- **Recent state (M3).** The offset forgets in about two days, so it already weighs the last answers; a second term counts them twice.
+- **Ordinal layer (M6).** It gains in only 3 of 5 folds on the 7 levels. On the 3-level answers of the app it gains in all five, but that was not the rule; it is left as a new test to write down first.
+- **Minute-by-minute heart rate (M4).** The last five minutes matter most, but the sequence does not beat the 17 inputs, and the Apple Watch measures heart rate only every 4 to 5 minutes, so the app would see less than this simulation.
+- **Training on the phone with Core ML (M8).** Core ML updates a whole layer with small gradient steps; with 20 steps and no prior, the bias barely moves and the weights overfit fewer than 28 answers. The offset, solved by Newton steps with a prior, stays. The Core ML model only runs in shadow, from a Debug button, and nothing else reads it.
+
+**Other changes to the app.**
+
+- **Song preference (A1).** In the queues of the same situation, a like (-0.10), a song heard to the end (-0.05) and a skip (+0.15) change a song's cost, fading over 14 days and capped at ±0.3. These constants are provisional, chosen without data.
+- **Two skips (A2).** After two skips in a row, the rest of the queue is planned again from the energy of the last song heard in full and played as a new playlist, once per queue.
+- **Daily rescoring (A4).** Once a day, songs left with the neutral score are sent again; a failure of the Worker loses no score.
+- **Your week (B2).** A new page in Settings shows the queues of the last seven days by situation, the "Did it fit?" answers and skips per day, sleep with its gaps (an unknown night is a gap, never 0), the energy rhythm of the day, and how often Harmony matched the person's last answers (M9).
+- **Apple Intelligence (D1).** When the on-device model of iOS 26 is ready, the player's reason and the week summary are rephrased on the phone, from the fixed sentence or the counts alone. A filter keeps one short line with no banned word and no number other than the given counts; otherwise the fixed sentence stays.
+
+### H. Explaining the Estimate
+
+The shared model is a logistic regression, so the part of each input in the log-odds is exact: weight × (value − mean) / scale, with an unknown value replaced by its median. The parts add up to the log-odds; a test checks this to 10⁻¹² on every shared test case. Fig. 13 shows the weights of the three models and the daily curve; Fig. 14 the effect of the heart rate and the daily rhythm of the EmoPhone answers.
+
+In the app, the parts are grouped into time of day, heart rate, steps, sleep and the person's answers. A new "What counts now" screen, opened from the player's reason, shows one bar per group: a direction and a relative size, never a health value. The player also draws the queue's plan: the energy aimed at for each place and the energy of each chosen song.
+
+<p align="center">
+  <img src="docs/figures/e1-importances.svg" width="720" alt="Standardized weights of the energy, pleasantness and stress models">
+  <br>
+  <img src="docs/figures/e1-hour.svg" width="720" alt="Chance of being above one's usual over a weekday">
+</p>
+
+*Fig. 13. What the shared model weighs. Top: standardized weights of the energy, pleasantness and stress models. Bottom: chance of being above one's usual over a weekday, other inputs at their mean, for the watch model and the clock-only model. EmoPhone answers cover about 10:00 to 23:00; the night part of the curve is the model's extension.*
+
+<p align="center">
+  <img src="docs/figures/e1-hr.svg" width="360" alt="Chance of being above one's usual against the recent heart rate">
+  <img src="docs/figures/e2-rhythm.svg" width="360" alt="EmoPhone energy answers by hour, minus each participant's mean">
+</p>
+
+*Fig. 14. Left: chance of being above one's usual against the heart rate of the last 30 and 60 minutes, at 15:00 on a weekday. Right: EmoPhone energy answers by hour, minus each participant's mean (aggregates only; hours with fewer than 10 participants are left out, not set to 0).*
+
+### I. The Pilot
 
 *Status: under way, November 26 to December 2, 2026; protocol written before any data.*
 
@@ -465,6 +565,10 @@ The design follows: the watch gives a reasonable first day, the answers make Har
 - How often are songs skipped, and how often does a queue fit?
 - Which way of moving does the bandit favour after a week?
 
+Phase 7 adds a second lesson: most of what we tried did not help, and writing each rule first is what let us say so. Of seven ways to improve the estimate, two changed the app (the stress offset and knowing when it is unsure), one replaced a hand-set value with a measured one, and four failed: more detail from the watch, more structure in the answer, a second use of the last answer, and training on the phone with Core ML. Each failure points the same way: the person's own answers carry the information, and a simple offset with a prior uses them well. The song scores, in contrast, improved twice, because the language model alone was weak and MuSe had more to give than we first used.
+
+As a team, our main difficulty was that only one of us had a Mac, which an iPhone app requires. Clément therefore wrote the app, while the others worked on the model, the datasets, the screens and the review of every text; the shared test files, written in Python and checked in Swift to 10⁻⁶, are what let the two halves meet. A second difficulty came from outside: Spotify had removed the audio features of its Web API and limits development mode to five users, so we built the song scores from MuSe and a language model and planned a one-person pilot. A third was the data: EmoPhone gives answers from Korean students wearing a Fitbit, not from Apple Watch users, which is why so much of this work is simulation and why every test keeps whole participants apart. With more time, we would start the pilot earlier and with more people, so that the personal layer is measured on real users and not only replayed.
+
 ---
 
 ## References
@@ -507,4 +611,5 @@ The design follows: the watch gives a reasonable first day, the answers make Har
 - **November 23.** Song scores (MuSe, then Claude Haiku 5.5 through the Cloudflare Worker), queue, player and all screens working on an iPhone 16. Personal layer and queue bandit designed and simulated. Pilot protocol written.
 - **November 25.** The 17-input model passes the two criteria written down before the results (0.572 in cross-validation, 0.597 on wave D-3) and replaces the 13-input one in the app. The personal layer, the one-tap questions, the queue bandit and the start from the person's rank are built in the app and checked against Python.
 - **November 26.** The pilot starts. On its first evening, both learning loops are switched to active mode, with four questions a day for the pilot only. The report gets the charts of this blog.
+- **November 30 to December 1.** Phase 7: ten tracks tested, each with its rule written first (Section IV-G). Adopted: the stress question, knowing when the estimate is unsure, a measured prior for pleasantness, the MuSe neighbours and anchors for the song scores, and a bandit that sees the context. New screens: "What counts now", the queue's plan in the player, and the stress question in the check-in sheet.
 - **Next.** The pilot until December 2, then the final paper, demo, presentation and video.

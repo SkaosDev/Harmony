@@ -3,7 +3,8 @@ import Foundation
 /// Every text of the "Harmony learns your usual" screens (TODO 6.9, 6.10, 6.13; design v2 §5.1,
 /// copied from `docs/design/V2-*.dc.html`), in one place for the customer's reading and the
 /// forbidden-word test (`CheckInTextsTests`, list of TODO 3.7). Only the optional pleasantness
-/// question may say "feel", "pleasant" and "unpleasant" (decision D2); it is never shown back.
+/// question may say "feel", "pleasant" and "unpleasant" (decision D2), and only the optional stress
+/// question "stressed" (M2, TODO 7.2); neither answer is ever shown back.
 enum CheckInTexts {
     // MARK: Home (`V2-AccueilEnergie`)
     static let rowTitle = "Energy right now?"
@@ -21,6 +22,10 @@ enum CheckInTexts {
     static let pleasantnessQuestion = "How does right now feel?"
     static let unpleasant = "Unpleasant"
     static let pleasant = "Pleasant"
+    /// The stress question (M2, TODO 7.2): the only place for "stressed".
+    static let stressQuestion = "How stressed are you right now?"
+    static let notAtAll = "Not at all"
+    static let very = "Very"
 
     // MARK: Notification (`V2-Notification`)
     static let notification = "Quick check: energy right now?"
@@ -83,7 +88,7 @@ enum CheckInTexts {
          allowNotifications, questions, questionsText, questionsSwitch, askBetween, change, windowsText, resetText,
          reset, windowRule, resetQuestion, resetButton, checkIns, checkInsKept, answersLabel, answersTune, answersFade,
          learnedMore, learnedLess, learnedSame, learnedFew, curveAppears(soFar: 2), watchOnly, withYourAnswers,
-         moreEnergy, lessEnergy, yourUsual, twoWeeksAgo, today]
+         moreEnergy, lessEnergy, yourUsual, twoWeeksAgo, today, notAtAll, very]
             + onboardingTiles.flatMap { [$0.0, $0.1] } + windowNames
     }
     static let pleasantness = [pleasantnessQuestion, unpleasant, pleasant]

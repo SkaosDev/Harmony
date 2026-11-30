@@ -3,7 +3,7 @@
 **Source de vérité :** le canvas claude.ai « Harmony — brand identity + screens »
 https://claude.ai/code/artifact/0daa5d2a-f709-49a4-b443-88a879845319 (privé, compte de Clément).
 
-Ce dossier en est une **copie** (version `1795681777-16c4`, copiée le 26 nov. 2026) pour que toute
+Ce dossier en est une **copie** (version `1796062559-efa3`, copiée le 1er déc. 2026) pour que toute
 l'équipe, et son Claude Code, puisse lire le design sans accès au canvas.
 L'app doit reproduire ces écrans **à l'identique** : couleurs, police, tailles, espacements,
 rayons, textes, icônes.
@@ -38,14 +38,17 @@ rayons, textes, icônes.
 | `V2-Feedback.dc.html` | 4.3 Did it fit? | 3.15 |
 | `V2-LectureImpossible.dc.html` | 4.5 Can't play | 3.13, 3.18 |
 | `V2-Bibliotheque.dc.html` | 5.1 My library | 3.19b (onglet Library créé en 1.6) |
-| `V2-Reglages.dc.html` | 6.1 Settings | 3.19 |
+| `V2-Reglages.dc.html` | 6.1 Settings | 3.19, 7.19 (ligne « Your week ») |
 | `V2-CompteSpotify.dc.html` | 6.2 Spotify account | 1.26, 3.19 |
 | `V2-Sante.dc.html` | 6.3 Health & consents | 3.19 |
 | `V2-MesDonnees.dc.html` | 6.4 My data | 3.19 |
 | `V2-APropos.dc.html` | 6.5 About & privacy | 3.19, 6.13, 6.16 |
 | `V2-Questions.dc.html` | 6.6 Questions | 6.13 |
 | `V2-Notification.dc.html` | 7.1 Check-in notification | 6.10 |
-| `V2-CheckIn.dc.html` | 7.2 Check-in | 6.9 |
+| `V2-CheckIn.dc.html` | 7.2 Check-in | 6.9, 7.2 (question de stress, M2) |
+| `V2-LectureCourbe.dc.html` | 4.1b Now playing – queue curve | 7.18 (B1), 7.20 (D1 : variante « Apple Intelligence » de la raison) |
+| `V2-CeQuiCompte.dc.html` | 4.6 What counts now | 7.10 (E1) |
+| `V2-Semaine.dc.html` | 6.7 Your week | 7.19 (B2), 7.9 (M9), 7.11 (E2), 7.20 (résumé D1) |
 
 Check-ins du pilote (TODO 6.6, rangée « Check-ins (v2) » du canvas) : la notification, l'étape
 d'onboarding 2.4b (entre 2.4 et 2.5 ; l'onboarding passe à 6 segments), la sous-page
@@ -60,6 +63,12 @@ Après le pilote (TODO 6.6b) : 3.3 est la variante de Home avec la ligne faculta
 right now? » et le compteur de réponses ; elle ouvre la feuille 7.2 (énergie sur 7 crans avec le
 repère « Last », agrément facultatif). 3.1 reste le Home du pilote ; 6.9 fusionnera 3.3 dans 3.1.
 6.5 gagne la carte « Your answers » (apprentissage local).
+
+Phase 7 (rangée « Phase 7 » du canvas, validée par Clément le 1er déc. 2026, TODO 7.0) : 4.1b est
+le lecteur réel de l'app (chevron vers le bas, logo Spotify à côté du titre, « Up next » sous Next)
+avec la courbe de la file sous la barre de progression ; sa raison ouvre 4.6 « What counts now ».
+6.7 « Your week » s'ouvre depuis la ligne ajoutée à 6.1. 7.2 gagne la question de stress de M2
+(TODO 7.2), facultative comme l'agrément.
 
 Navigation : 3 onglets **Home / Library / Settings** ; le lecteur s'ouvre depuis Home (une
 situation) ; l'écran Debug n'est pas dans le design (accessible depuis Settings, build Debug

@@ -52,6 +52,19 @@ struct SituationSuggesterTests {
         #expect(suggest(energy: 0.4) == nil)
     }
 
+    /// TODO 7.7 (M7): when Harmony is not sure of the energy, the rules that read it stay quiet;
+    /// Wake-up and Stress do not read it.
+    @Test func notSureOfTheEnergyKeepsWindDownAndLowEnergyQuiet() {
+        func unsure(wake: Double? = nil, energy: Double, pleasantness: Double? = 0.5, stress: Double? = 0.5) -> Situation? {
+            SituationSuggester.suggestion(hoursSinceWake: wake, energy: energy, pleasantness: pleasantness,
+                                          stress: stress, energyIsConfident: false)
+        }
+        #expect(unsure(wake: 15, energy: 0.3) == nil)
+        #expect(unsure(energy: 0.1) == nil)
+        #expect(unsure(wake: 1, energy: 0.1) == .wakeUp)
+        #expect(unsure(energy: 0.1, pleasantness: 0.2, stress: 0.9) == .stress)
+    }
+
     @Test func nothingDetectedGivesNoSuggestion() {
         #expect(suggest(wake: 6, energy: 0.5, pleasantness: 0.7, stress: 0.3) == nil)
         #expect(suggest(energy: 0.9, pleasantness: nil, stress: nil) == nil)

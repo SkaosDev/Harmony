@@ -142,3 +142,46 @@ struct BundledMuseTests {
         }
     }
 }
+
+/// TODO 7.15 (A3): the anchors sent with a song are the ones `song_anchors` in `ml/llm_check.py`
+/// gives, on the bundled MuSe (`ml/fixtures/anchor_cases.json`, `python ml/make_anchor_cases.py`).
+struct MuseAnchorTests {
+    private struct Fixture: Decodable {
+        struct Case: Decodable {
+            let title: String
+            let artists: [String]
+            let anchors: [Row]
+        }
+        struct Row: Decodable {
+            let title: String
+            let artist: String
+            let energy: Double
+            let positivity: Double
+        }
+        let cases: [Case]
+    }
+
+    @Test func sameAnchorsAsPython() throws {
+        let url = try #require(Bundle(for: AnchorBundleToken.self).url(forResource: "anchor_cases", withExtension: "json"))
+        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+        let catalog = try MuseCatalog.bundled()
+        #expect(fixture.cases.count == 11)
+        let anchors = catalog.anchors(for: fixture.cases.map(\.artists))
+        for (item, got) in zip(fixture.cases, anchors) {
+            #expect(got.count == item.anchors.count, "\(item.artists)")
+            for (anchor, row) in zip(got, item.anchors) {
+                #expect(anchor.title == row.title && anchor.artist == row.artist, "\(item.artists)")
+                #expect(abs(anchor.energy - row.energy) < 1e-12 && abs(anchor.positivity - row.positivity) < 1e-12, "\(item.artists)")
+            }
+        }
+    }
+
+    @Test func emptyOrUnknownArtistGetsNone() throws {
+        let catalog = try MuseCatalog(url: makeMuseFile([
+            MuseRow(title: "A", artists: "Band", energy: 0.4, positivity: 0.5, matchKey: "a\tband"),
+        ]))
+        #expect(catalog.anchors(for: [[], ["!!!"], ["Other"], ["Band"]]).map(\.count) == [0, 0, 0, 1])
+    }
+}
+
+private final class AnchorBundleToken {}

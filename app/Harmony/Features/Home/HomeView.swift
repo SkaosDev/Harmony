@@ -31,8 +31,8 @@ struct HomeView: View {
         .ignoresSafeArea(edges: .top)
         .task { await computeState() }
         .sheet(isPresented: $asksEnergy) {
-            CheckInSheet(last: checkIns.first?.energy) { energy, pleasantness in
-                Task { await saveCheckIn(energy: energy, pleasantness: pleasantness) }
+            CheckInSheet(last: checkIns.first?.energy) { energy, pleasantness, stress in
+                Task { await saveCheckIn(energy: energy, pleasantness: pleasantness, stress: stress) }
             }
         }
         .alert("Can't start the queue", isPresented: .constant(problem != nil)) {
@@ -141,12 +141,13 @@ struct HomeView: View {
     // MARK: Logic
 
     /// The situation of `SituationSuggester` (TODO 3.8, 6.18), from the detected state: the energy
-    /// and pleasantness the queue would start from (the valence rank without answers) and the stress rank.
+    /// and pleasantness the queue would start from (the valence rank without answers) and the stress
+    /// from the answers (TODO 7.2), else the stress rank.
     private var suggestion: Situation? {
         guard let state, let queueStart else { return nil }
         return SituationSuggester.suggestion(hoursSinceWake: state.features["hours_since_wake"] ?? nil,
                                              energy: queueStart.e0, pleasantness: queueStart.v0 ?? state.valenceRank,
-                                             stress: state.stressRank)
+                                             stress: queueStart.s0 ?? state.stressRank, energyIsConfident: queueStart.isConfident)
     }
 
     private func computeState() async {
@@ -185,10 +186,10 @@ struct HomeView: View {
 
     /// The answer before the music: stored at once, completed with the state at its time, and the
     /// suggestion follows it.
-    private func saveCheckIn(energy: Int, pleasantness: Int?) async {
+    private func saveCheckIn(energy: Int, pleasantness: Int?, stress: Int?) async {
         do {
-            try CheckInRecorder(context: context).record(energy: energy, pleasantness: pleasantness, channel: .sheet,
-                                                         at: .now, common: nil)
+            try CheckInRecorder(context: context).record(energy: energy, pleasantness: pleasantness, stress: stress,
+                                                         channel: .sheet, at: .now, common: nil)
             try await CheckInNotifications.shared.complete(context: context)
             if let state { queueStart = try QueueStart.make(state: state, context: context) }
         } catch {

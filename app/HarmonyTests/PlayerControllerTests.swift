@@ -49,6 +49,7 @@ struct PlayerControllerTests {
     init() throws {
         container = try HarmonyStore.container(inMemory: true)
         context = container.mainContext
+        controller.textModel = { nil }        // never the phone's model in tests (TODO 7.20)
     }
 
     private func queue(_ ids: [String]) -> PreparedQueue {

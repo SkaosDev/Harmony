@@ -33,6 +33,8 @@ final class PlayerController {
     private(set) var queueId = UUID()
     /// Time from the tap on a situation to this queue on screen (TODO 3.21, NFR3: < 2 s); set by Home.
     var queueDelay: Duration?
+    /// The reason rephrased on the phone (TODO 7.20, D1); nil = the fixed sentence.
+    private(set) var rephrasedReason: String?
 
     @ObservationIgnored private var playback: (any Playback)?
     @ObservationIgnored private var music: (any MusicProvider)?
@@ -45,6 +47,20 @@ final class PlayerController {
     @ObservationIgnored var onQueueRecorded: (@MainActor (ModelContext, Date) -> Void)?
     @ObservationIgnored var openURL: (URL) -> Void = { UIApplication.shared.open($0) }
     @ObservationIgnored var spotifyIsInstalled: () -> Bool = { UIApplication.shared.canOpenURL(URL(string: "spotify:")!) }
+    /// Apple Intelligence when ready (TODO 7.20); nil keeps the fixed sentences.
+    @ObservationIgnored var textModel: () -> (any PhoneTextModel)? = ReasonRewriter.phoneModel
+    /// A2 (TODO 7.14): the queue is planned again after two skips in a row; like everything the
+    /// app learns from the user, only in active mode.
+    @ObservationIgnored var adjustsAfterSkips = PersonalMode.current == .active
+    /// The adjustment under way, if any (tests wait for it).
+    @ObservationIgnored private(set) var adjusting: Task<Void, Never>?
+    @ObservationIgnored private var skipsInARow = 0
+    @ObservationIgnored private var isAdjusted = false
+    /// Energy of the last song of the queue heard to its end.
+    @ObservationIgnored private var lastFinishedEnergy: Double?
+
+    /// The reason shown with the queue: the fixed sentence first, the rephrased one once it passed.
+    var reason: String { rephrasedReason ?? queue?.reason ?? "" }
 
     /// Songs still in the queue, in order.
     var activeIds: [String] {
@@ -76,6 +92,17 @@ final class PlayerController {
         return min(max(position, 0), state.duration)
     }
 
+    /// Asks the phone's model for the reason in other words; a late answer for an earlier queue is dropped.
+    private func rephrase(_ reason: String) {
+        rephrasedReason = nil
+        let id = queueId
+        let model = textModel()
+        Task { [weak self] in
+            guard let text = await ReasonRewriter.rewrite(reason, model: model), self?.queueId == id else { return }
+            self?.rephrasedReason = text
+        }
+    }
+
     /// Starts a queue; the previous one, if any, stops being followed.
     func play(_ queue: PreparedQueue, playback: any Playback, music: any MusicProvider, context: ModelContext) async {
         self.playback?.onChange = nil
@@ -90,8 +117,12 @@ final class PlayerController {
         state = nil
         problem = nil
         tracker = PlaybackTracker(queue: queue.entries.map(\.song.spotifyId))
+        skipsInARow = 0
+        isAdjusted = false
+        lastFinishedEnergy = nil
         isPresented = true
         playback.onChange = { [weak self] in self?.receive($0) }
+        rephrase(queue.reason)
         await start()
     }
 
@@ -202,9 +233,18 @@ final class PlayerController {
 
     private func receive(_ newState: PlaybackState) {
         let time = now()
+        let left = tracker.current != newState.spotifyId ? tracker.current : nil
         let events = tracker.update(newState, at: time)
         state = newState
         stateTime = time
+        // A song left between 30 s and its end, neither skipped nor finished, breaks a row of skips.
+        let decided = events.contains { event in
+            switch event {
+            case .skip, .finish: true
+            case .passRemoved, .end: false
+            }
+        }
+        if left != nil && !decided { skipsInARow = 0 }
         handle(events)
     }
 
@@ -213,13 +253,48 @@ final class PlayerController {
             switch event {
             case let .skip(id, seconds):
                 record(.skip, spotifyId: id, seconds: seconds)
+                skipsInARow += 1
+                if skipsInARow == 2 { adjusting = Task { await adjust() } }
             case let .finish(id, seconds):
                 record(.finish, spotifyId: id, seconds: seconds)
+                skipsInARow = 0
+                lastFinishedEnergy = queue?.entries.first { $0.song.spotifyId == id }?.song.energy
             case .passRemoved:
                 Task { [weak self] in await self?.run { try await self?.playback?.skipToNext() } }
             case .end:
                 phase = .ended
             }
+        }
+    }
+
+    /// A2 (TODO 7.14): once per queue, the songs from the one now playing are picked again for
+    /// targets that start from the energy of the last song heard to its end (else `e0`), and the
+    /// music app plays them from there. On failure the queue goes on as it was.
+    private func adjust() async {
+        guard adjustsAfterSkips, !isAdjusted, phase == .playing, let queue, let playback, let context, let music,
+              let id = state?.spotifyId, let position = queue.entries.firstIndex(where: { $0.song.spotifyId == id })
+        else { return }
+        isAdjusted = true
+        let current = queueId
+        let maker = QueueMaker(context: context, catalog: nil, music: music)
+        do {
+            guard let adjusted = try await maker.adjusted(queue, from: position, start: lastFinishedEnergy ?? queue.e0, now: now()),
+                  queueId == current else { return }
+            let previous = (queue: queue, tracker: tracker)
+            self.queue = adjusted
+            tracker = PlaybackTracker(queue: adjusted.entries.map(\.song.spotifyId))
+            tracker.removed = removed
+            skipsInARow = 0
+            do {
+                try await playback.start(spotifyIds: adjusted.entries[position...].map(\.song.spotifyId).filter { !removed.contains($0) })
+            } catch {
+                self.queue = previous.queue
+                tracker = previous.tracker
+                throw error
+            }
+            try maker.recordAdjustment(adjusted, id: queueId, from: position, at: now())
+        } catch {
+            print("Queue not adjusted: \(error)")
         }
     }
 

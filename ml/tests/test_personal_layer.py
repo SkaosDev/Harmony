@@ -17,9 +17,12 @@ class PersonalLayerTests(unittest.TestCase):
 
     def test_header_gives_the_parameters_used(self):
         self.assertEqual((self.fixture["window_days"], self.fixture["decay_days"], self.fixture["prior_std"],
+                          self.fixture["pleasantness_prior_std"], self.fixture["stress_prior_std"],
                           self.fixture["minimum_past_responses"], self.fixture["newton_steps"]),
-                         (P.WINDOW.days, P.DECAY_DAYS, P.ENERGY_PRIOR_STD, P.MIN_LABEL_RESPONSES,
-                          P.NEWTON_STEPS))
+                         (P.WINDOW.days, P.DECAY_DAYS, P.ENERGY_PRIOR_STD, P.PLEASANTNESS_PRIOR_STD,
+                          P.STRESS_PRIOR_STD, P.MIN_LABEL_RESPONSES, P.NEWTON_STEPS))
+        import phase7_stress as S
+        self.assertEqual(P.STRESS_PRIOR_STD, S.TAU_S)        # the value the simulation adopted
 
     @staticmethod
     def date(value):
@@ -32,10 +35,23 @@ class PersonalLayerTests(unittest.TestCase):
     def test_golden_offsets_and_probabilities(self):
         for case in (c for c in self.cases if "observations" in c):
             offset, probability, count = P.estimate(self.date(case["now"]), case["z_energy"],
-                                                     [self.observation(x) for x in case["observations"]])
+                                                     [self.observation(x) for x in case["observations"]],
+                                                     case.get("prior_std", P.ENERGY_PRIOR_STD))
             self.assertAlmostEqual(offset, case["offset"], places=12, msg=case["name"])
             self.assertAlmostEqual(probability, case["probability"], places=12, msg=case["name"])
             self.assertEqual(count, case["usable_labelled_count"], case["name"])
+            variance = P.posterior_variance(self.date(case["now"]), offset,
+                                            [self.observation(x) for x in case["observations"]],
+                                            case.get("prior_std", P.ENERGY_PRIOR_STD))
+            self.assertAlmostEqual(variance, case["variance"], places=12, msg=case["name"])
+            self.assertAlmostEqual(P.confidence(probability, variance), case["confidence"], places=12)
+
+    def test_confidence_is_the_simulation_rule(self):
+        # TODO 7.7: the same |p~ - 1/2| as ml/phase7_calibration.py.
+        import phase7_calibration as C
+        for p, v in ((0.7, 0.0), (0.7, 1.2), (0.2, 4.0), (1.0, 0.5), (0.5, 2.0)):
+            self.assertAlmostEqual(P.confidence(p, v), float(C.confidence(p, v)), places=12)
+        self.assertAlmostEqual(P.confidence(0.7, 0.0), 0.2)
 
     def test_past_label_fixture(self):
         for case in (c for c in self.cases if "prior_responses" in c):

@@ -6,6 +6,8 @@ import SwiftUI
 struct PlayerView: View {
     @Environment(PlayerController.self) private var player
     @State private var showsQueue = false
+    /// "What counts now" (E1, TODO 7.10), opened from the reason.
+    @State private var showsWhatCounts = false
     /// How far "Now playing" is pulled down.
     @State private var drag: CGFloat = 0
 
@@ -19,8 +21,10 @@ struct PlayerView: View {
             default:
                 if showsQueue {
                     UpNextView { showsQueue = false }
+                } else if showsWhatCounts, let contributions = player.queue?.contributions {
+                    WhatCountsView(contributions: contributions) { showsWhatCounts = false }
                 } else {
-                    NowPlayingView { showsQueue = true }
+                    NowPlayingView(onShowQueue: { showsQueue = true }, onShowWhatCounts: { showsWhatCounts = true })
                 }
             }
         }
@@ -31,9 +35,9 @@ struct PlayerView: View {
     }
 
     /// Only "Now playing" closes with a swipe: "Did it fit?" and "Can't play this" wait for an
-    /// answer, and "Up next" goes back to the player.
+    /// answer, and "Up next" and "What counts now" go back to the player.
     private var canClose: Bool {
-        (player.phase == .playing || player.phase == .starting) && !showsQueue
+        (player.phase == .playing || player.phase == .starting) && !showsQueue && !showsWhatCounts
     }
 
     /// Pulled down far enough, or thrown down, the player closes (the music goes on); else it
@@ -51,12 +55,14 @@ struct PlayerView: View {
     }
 }
 
-/// `V2-Lecture`: margins 56 / 16 / 24 on `#191414`; header, cover and song, then the controls.
+/// `V2-Lecture`: margins 56 / 16 / 24 on `#191414`; header, cover and song, the queue curve
+/// (`V2-LectureCourbe`, TODO 7.18), then the controls.
 /// Changed at Clément's request (27 Nov.), after Spotify: a chevron down instead of Back and
 /// "Change" (a swipe down also closes), the Spotify logo by the song opens Spotify instead of
 /// "Play on Spotify", and "Up next" is a queue icon under Next, by the reason.
 struct NowPlayingView: View {
     let onShowQueue: () -> Void
+    var onShowWhatCounts: () -> Void = {}
     @Environment(PlayerController.self) private var player
 
     var body: some View {
@@ -92,15 +98,15 @@ struct NowPlayingView: View {
                     ProgressTrack(fraction: fraction(at: context.date))
                 }
             }
+            if let entries = player.queue?.entries, !entries.isEmpty {
+                Spacer(minLength: 16)
+                QueueCurveView(points: entries.map { ($0.target, $0.song.energy) }, current: player.currentIndex ?? 0)
+            }
             Spacer(minLength: 16)
             VStack(alignment: .leading, spacing: 14) {
                 controls
                 HStack(spacing: 12) {
-                    Text(player.queue?.reason ?? "")
-                        .font(Theme.font(size: 13))
-                        .designLineHeight(13 * 1.4)
-                        .foregroundStyle(Theme.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    reason
                     IconButton("Up next", action: onShowQueue) {
                         QueueIcon().stroke(Theme.textPrimary, style: StrokeIcon.style(2.2, size: 26))
                     }
@@ -114,6 +120,31 @@ struct NowPlayingView: View {
     }
 
     private var song: TrackInfo? { player.currentSong }
+
+    /// The reason; with the queue's contributions, a link to "What counts now" (`V2-LectureCourbe`:
+    /// 6 pt then a 14 pt chevron, 44 pt high).
+    @ViewBuilder private var reason: some View {
+        let text = Text(player.reason)
+            .font(Theme.font(size: 13))
+            .designLineHeight(13 * 1.4)
+            .foregroundStyle(Theme.textSecondary)
+        if player.queue?.contributions != nil {
+            Button(action: onShowWhatCounts) {
+                HStack(spacing: 6) {
+                    text
+                    StrokeIcon(lines: [[(9, 5), (16, 12), (9, 19)]])
+                        .stroke(Theme.textSecondary, style: StrokeIcon.style(2.4, size: 14))
+                        .frame(width: 14, height: 14)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows what counts now")
+        } else {
+            text.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
 
     /// Spotify's cover, unmodified and uncropped (NFR6), on the design's `#282828` box, 342 pt high.
     private var cover: some View {

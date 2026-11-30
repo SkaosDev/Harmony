@@ -15,6 +15,10 @@ Needs Node 18+. From this folder:
 `GET /health` answers `{"ok":true}`. `POST /score` scores up to 50 songs (titles and artists
 only) with Claude Haiku 5.5; the full contract (auth, limits, error codes) is in
 `docs/PROJECT.md` §7.1. The prompt is `ml/prompts/score.txt`, shared with `ml/llm_check.py`.
+Each song may also carry up to 3 `anchors` (TODO 7.15): public MuSe songs of the same artist,
+`{"title","artist","energy","positivity"}` with scores in 0..1. They are optional (older app
+versions send none) and become `ref` lines; `ml/prompts/score_anchors.txt` is then appended to
+the prompt.
 
 ## Secrets
 

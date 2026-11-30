@@ -149,6 +149,8 @@ d'abord par le canvas (design v2 §5.4, TODO 6.6).
 | Pilote à une personne : Clément (décision de Clément, 23 nov. 2026), **1 semaine, du 26 nov. au 2 déc. 2026, avec les données de la montre tous les jours** (décision de Clément, 24 nov. 2026 : le projet se termine le 4 déc.) ; protocole et consentement : `docs/pilot-protocol.md` (TODO 4.1) | Reste dans les 5 comptes Spotify ; appareil et compte déjà en place, donc 4.2 et 4.3 sans objet. Test de faisabilité seulement : participant développeur, pas de file de comparaison, intervalles par bootstrap sur les **jours** et non sur les personnes ; plan d'analyse fixé avant les données |
 | Pilote sur le modèle commun v3 (17 features + valence, TODO 6.4), figé du 26 nov. au 2 déc. (décision de Clément, 25 nov. 2026) ; remplace le report de l'entraînement final et du port Swift au 2 déc. | v3 a passé le critère 6.2 ; la règle de gel du design v2 (§8) l'admet dans le build du pilote s'il est prêt avant le 26 nov., fixtures golden comprises |
 | LifeSnaps (Fitbit Sense, CC BY 4.0) = test externe secondaire seulement, jamais dans l'entraînement ; facultatif, après le cours (§5.5) | Signaux de nuit sans gain, effet de l'heure inversé par rapport à EmoPhone (design v2 §2) |
+| **Phase 7 en cours (30 nov. 2026, tout pour le 4 déc.)** : IA d'état plus forte, explicable et montrée. Design : `docs/superpowers/specs/2026-11-30-phase7-design.md` ; tâches : TODO Phase 7. **Rien ne change dans les règles de ce document avant l'adoption d'une piste** par son critère écrit | Le cœur de l'app est l'estimation de l'état ; les leviers non essayés (séries brutes, état récent, échelle ordinale, a priori appris, stress personnel, confiance) sont testés avec critères fixés avant les résultats, et chaque piste produit ses figures pour l'article |
+| Installation Phase 7 pendant le pilote (décision de Clément, 30 nov. 2026) : chaque morceau de la Phase 7 est installé sur l'iPhone **dès qu'il est codé et testé**, y compris ce qui change l'état, la suggestion ou les files ; en mise à jour, jamais de désinstallation ; export de sécurité avant la première installation qui change l'état, la suggestion ou les files ; chaque installation datée dans `docs/pilot-protocol.md` §10.7. Remplace la règle « après l'export du 2 déc. » de la spec Phase 7 §0.4 | La présentation est le 4 déc. : les changements doivent tourner sur un vrai téléphone avant. Les mesures du protocole §7.3 restent calculées comme prévu ; l'avant/après de chaque installation est ajouté en exploratoire |
 
 ---
 
@@ -168,6 +170,94 @@ sur des plis internes formés des seuls participants d'entraînement. On adopte 
 dans le plus de plis externes (égalité : plus petite log-loss interne moyenne), sauf si sa
 log-loss externe moyenne n'est pas inférieure à celle du réglage nominal (`T` = 2, `τ_E` = 1) :
 on garde alors le nominal. `τ_V` reste 1,5 (pilote énergie seulement).
+
+**Précisions Phase 7, fixées avant les résultats (30 nov. 2026).** Les critères d'adoption sont
+ceux de la spec Phase 7 (§3–§5) ; ce bloc fixe les réglages qu'elle laisse ouverts, avant toute
+exécution sur données réelles. Code commun : `ml/phase7_common.py`.
+- **Commun aux pistes M.** D-1 + D-2 (`v2_*.csv`), 5 plis de `train.folds` ; dans chaque pli, les
+  modèles communs (énergie, valence, stress : 17 features et heure seule, règle app) sont refaits
+  sur les seuls participants d'entraînement. Simulation chronologique de WP-B0 : 3 graines (0, 1,
+  2), **2 réponses par jour**, `T` = 2 j, `τ_E` = 2, `τ_V` = 1,5, fenêtre 14 j, étiquette passée
+  (≥ 5 réponses). Jour d'utilisation compté depuis la première réponse tirée. « Groupe » = pli
+  externe ; l'AUROC d'un pli poole ses personnes et ses graines ; Δ = AUROC du candidat − AUROC de
+  la référence, pli par pli. Série principale à **3 niveaux** (−2 / 0 / +2, comme la
+  notification) ; 7 niveaux en secondaire, rapportés sans décider (sauf M6). Score principal =
+  couche personnelle **pure** (`σ(z + b)`, colonne « personnel en ombre » de WP-B0) ; « rang puis
+  personnel » en secondaire. Quand un réglage est choisi « sur plis internes », les logits communs
+  des participants d'entraînement viennent de modèles qui ne les ont pas vus.
+- **D-3.** Ouverte une seule fois, et seulement pour une piste dont un candidat passe son critère
+  CV : preuve `data/results/phase7-<piste>.json` en création exclusive (calcul avant écriture),
+  modèles communs refaits sur D-1 + D-2. Le résultat est rapporté ; il ne décide que pour M4.
+- **M2 (stress).** Étiquette commune aux 4 candidats : réponse de stress au-dessus de la moyenne des
+  réponses de stress tirées des 14 j précédents (≥ 5). a = rang de `σ(z_S)` (bloc stress, règle
+  app) parmi les prédictions stress de la personne sur la grille de référence (≥ 32 points, sinon
+  brut), comme `CurrentState.stressRank` ; b = `1 − σ(z_V + b_V)`, `b_V` appris des réponses
+  d'agrément tirées ; c = `σ(z_S + b_S)`, `b_S` appris des réponses de stress tirées (`τ_S` = 2,
+  `T` = 2) ; d = `σ(w₁·(−(z_V + b_V)) + w₂·(z_E + b_E))`, LR sans intercept ajustée sur les sorties
+  chronologiques des plis internes. Critère sur les jours 4–14.
+- **M3 (état récent).** `d` = dernière réponse tirée avant t (âge > 0) moins la moyenne des réponses
+  tirées des 14 j avant t (≥ 5, sinon pas de terme) ; terme `β · d · exp(−Δt/h)`, Δt en heures,
+  ajouté au logit à la prédiction seulement (`b` appris comme aujourd'hui). Grille `h` ∈ {1, 3, 6}
+  × `β` ∈ {0 ; 0,1 ; 0,2 ; 0,3 ; 0,5} ; dans chaque pli externe, la paire de plus petite log-loss
+  énergie sur plis internes. Critère sur l'AUROC énergie, tous jours.
+- **M5 (hiérarchique).** `y ~ σ(z + c + u_i)`, `u_i ~ N(0, σ²)`, `z` = logit commun hors pli en
+  décalage, `y` = étiquette passée à 3 niveaux calculée sur **toutes** les réponses de la personne ;
+  `c` et `σ` par maximum de la vraisemblance marginale approchée par Laplace (scipy). `τ = σ`.
+  ICC = σ² / (σ² + π²/3) pour énergie, agrément et stress (σ ajusté sur tout D-1 + D-2 pour la
+  valeur rapportée ; σ des plis d'entraînement pour le critère). Critère appliqué séparément à
+  `τ_E` (énergie) et `τ_V` (agrément), tous jours.
+- **M6 (ordinal).** Réponses à **7 niveaux** en série principale (3 niveaux en secondaire).
+  `P(Y ≤ k) = σ(θ_k − γ·z − b)`, seuils θ et échelle γ appris sur les plis d'entraînement ; `b` par
+  Newton (10 pas), a priori N(0, `τ_E`²), oubli `exp(−âge/T)`, sur les niveaux des réponses tirées
+  des 14 j ; sortie `P(Y > m)`, `m` = moyenne des réponses tirées des 14 j précédents. Référence :
+  couche binaire sur les mêmes réponses à 7 niveaux.
+- **M7 (confiance).** Probabilité jugée = celle de l'app (rang puis personnel, énergie 3 niveaux).
+  `p̃ = σ(ℓ / √(1 + π·v/8))`, `ℓ = logit p`, `v` = 1/H au `b` final quand le personnel sert, 0
+  sinon ; confiance `s = |p̃ − 0,5|`. Seuil d'une couverture q = quantile (1 − q) de `s` sur les
+  participants d'entraînement (split conforme) ; q ∈ {60, 70, 80, 90} % choisi par meilleur AUROC
+  couvert sur plis internes. Adopté si l'AUROC couvert externe (5 plis poolés) dépasse de ≥ +0,02
+  l'AUROC à 100 %. Dans l'app, l'abstention ne touche que les règles qui lisent `e0` (Wind-down,
+  Low energy). Fiabilité et ECE à 10 classes égales : modèle commun hors pli (étiquette
+  `arousal_high`) et couche personnelle simulée (étiquette passée).
+- **M4.** 60 min avant la réponse ; FC par minute z-scorée par la référence personnelle 7–14 j ;
+  log des pas par minute ; masque inconnu (jamais 0). MLP : couches {16} ou {32}, `alpha` ∈ {1e-3,
+  1e-2, 1e-1} ; filtres fixes (moyenne, pente, écart sur 5, 15, 30 min) + LR, `C` ∈ {0,01 ; 0,1 ;
+  1} ; choix sur plis internes. Référence : LR v3 règle app.
+- **M8.** Biais seul (variante : biais et poids), SGD, taux 0,05, 20 époques, réponses étiquetées
+  des 14 j, poids d'échantillon `exp(−âge/T)`, départ = LR v3 ; comparé au décalage `b_E` pur.
+- **E3.** `k` ∈ {5, 10, 20, 50} choisi sur les 1 000 morceaux dev de `llm_check.py` ; critère sur
+  les 2 000 morceaux test, jamais voisins d'eux-mêmes.
+  *Précisions du 30 nov. 2026, avant toute exécution :* texte « titre — artistes — genre », le
+  genre étant le genre MuSe le plus fréquent des morceaux de référence du même artiste (clé
+  d'artiste de `match_key` ; égalité : ordre alphabétique), omis s'il n'y en a pas. Référence =
+  MuSe moins les morceaux dev et test. Similarité cosinus, poids `max(cos, 0)` (moyenne simple si
+  tous nuls). `k` choisi par dimension au meilleur Spearman dev (égalité : plus petit `k`).
+  Évaluation principale sur les morceaux test que le LLM a notés, les mêmes pour les trois
+  variantes ; moyenne = (LLM + kNN) / 2. Variante candidate = celle des deux (kNN, moyenne) dont la
+  moyenne des deux Spearman est la plus haute, puis critère de la spec. Secondaire : les 2 000
+  morceaux (LLM nul → 0,5, moyenne → kNN seul), et selon que l'artiste a ou non des morceaux de
+  référence.
+- **R1.** Environnement synthétique : récompense = `σ(θ_s · [1, e0, v0, stress])` + bruit, θ tirés
+  par stratégie, 3 stratégies, 500 files × 200 répétitions ; regret cumulé moyen ; illustratif.
+- **A3 (ancres MuSe ; fixé le 30 nov. avant l'essai).** Ancres d'un morceau = jusqu'à 3 morceaux
+  MuSe **du même artiste** (`artist_key` de la clé MuSe, soit `SongKey.artist` du premier artiste),
+  pris dans MuSe (`muse_with_tags`) sans les 1 000 dev et 2 000 test de l'essai 3, sans le morceau
+  lui-même ; plus de 3 : ceux d'énergie la plus basse, médiane (inférieure) et la plus haute
+  (égalités par `match_key`). Clé d'artiste vide : pas d'ancre. **Écart à la spec, décidé par
+  Clément le 30 nov. :** pas de repli « même genre ». Dans l'app, le genre d'un morceau hors MuSe
+  ne se connaît que par les morceaux MuSe de son artiste ; un genre connu implique donc des ancres du
+  même artiste, et le repli ne pourrait jamais servir. L'essai mesure ce que l'app enverrait
+  (1 669 morceaux test sur 2 000 avec 1 à 3 ancres, 331 sans). Chaque ancre = titre, artiste,
+  énergie, positivité (centiles MuSe, montrés au modèle en entiers 0–100 comme la réponse) : une
+  ligne « ref » sous le morceau, et un paragraphe ajouté au prompt système seulement quand une ancre
+  est présente (`ml/prompts/score_anchors.txt`) ; sans ancre, la requête est identique octet pour
+  octet (fixture `score_cases.json` partagée avec le Worker). Essai : les 2 000 morceaux test de
+  l'essai 3, mêmes réglages (Haiku 5.5, effort `low`), `python ml/llm_check.py --part test
+  --anchors` (sortie `data/llm_check_v3_test_anchors`). Critère : « meilleur » = moyenne des deux
+  Spearman (2 000 morceaux, un morceau sans note compté 0,5) au-dessus de celle de l'essai 3, sans
+  perdre plus de 0,02 sur une dimension. Secondaire, sans décider : morceaux avec / sans ancre ;
+  moyenne E3 (LLM ancré + kNN) contre (essai 3 + kNN). Worker redéployé et app modifiée seulement
+  si « meilleur » ; sinon le Worker reste tel quel et son code revient à l'état d'avant.
 
 ## 4. Architecture
 
@@ -891,6 +981,10 @@ Swift S9 sont faits avant le 26 nov.
 
 ### 6.8 Modèle d'état v2 (contrat v3 en vigueur depuis le 25 nov. 2026)
 
+*Phase 7 (30 nov. 2026)* : stress personnel, état récent, séquence de FC minute par minute,
+logistique hiérarchique, couche ordinale, calibration et confiance, Core ML updatable sont des
+**pistes** (spec Phase 7 §3). Le contrat ci-dessous reste en vigueur tant qu'aucune n'est adoptée.
+
 Source détaillée : `docs/superpowers/specs/2026-11-23-modele-etat-v2-design.md` (formules, données,
 paquets de travail) ; tâches : TODO Phase 6. Ce paragraphe résume ce qui touche le contrat §6.
 
@@ -993,6 +1087,233 @@ paquets de travail) ; tâches : TODO Phase 6. Ce paragraphe résume ce qui touch
   - **Reset** : efface `CheckIn` et `PromptLog`, retire `personal.firstDay`, pose `personal.resetAt`
     (le bandit ne lit que les files postérieures) ; les questions restent actives.
 
+### 6.9 Résultats Phase 7 (30 nov. 2026 ; spec `docs/superpowers/specs/2026-11-30-phase7-design.md`)
+
+Réglages fixés avant les résultats en §3 (« Précisions Phase 7 ») : D-1 + D-2, 5 plis par
+participant (`train.folds`), 3 graines, 2 réponses tirées par jour, couche personnelle pure
+(`T` = 2 j, `τ_E` = 2, `τ_V` = 1,5), énergie à 3 niveaux sauf mention. Une piste qui échoue garde
+sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/results/` (ignoré).
+
+- **M3 — terme d'état récent (TODO 7.3) : non adopté.** `python ml/phase7_recent.py --out
+  data/results/phase7-m3-cv.json` (≈ 5 s ; `--figures-only` redessine). La sélection imbriquée
+  (log-loss des plis internes) choisit (h, β) = (1 h, 0) dans les 5 plis : la log-loss interne monte
+  avec β et avec h pour chaque paire. Δ AUROC = 0,000 dans les 5 plis (critère : ≥ +0,01 dans ≥ 4/5,
+  aucun < −0,01). AUROC du référentiel par pli : 0,795 / 0,777 / 0,805 / 0,765 / 0,821 (poolée
+  0,797). En exploratoire, à h = 3 h, β fixé > 0 fait toujours perdre, surtout de 1 à 3 h après la
+  dernière réponse (β = 0,5 : −0,019) : le décalage `b`, avec son oubli de 2 jours, pèse déjà
+  fortement les dernières réponses, le terme les compte deux fois. Série à 7 niveaux (rapportée) :
+  β = 0 partout aussi. Figure `docs/figures/m3-recent`.
+- **M6 — couche personnelle ordinale (TODO 7.6) : non adoptée.** `python ml/phase7_ordinal.py
+  --out data/results/phase7-m6-cv.json` (≈ 5 s). Lien cumulatif `P(Y ≤ k) = σ(θ_k − γz − b)`, θ et
+  γ appris (b = 0) sur toutes les réponses des participants d'entraînement avec `z` hors pli
+  (plis internes) ; `b` par Newton (10 pas) sur les niveaux des réponses tirées des 14 j ; sortie
+  `P(Y > m)`. Série principale à 7 niveaux, Δ AUROC jours 4–7 (ordinale − binaire) par pli :
+  +0,012 / +0,029 / +0,002 / +0,022 / −0,016 → 3/5 plis ≥ +0,01, critère (≥ 4/5) **non atteint**.
+  Poolé, 7 niveaux, binaire / ordinale : jours 1–3 0,525 / 0,609 ; 4–7 0,618 / 0,627 ; 8–14
+  0,655 / 0,649 ; 15+ 0,672 / 0,659 ; ensemble 0,657 / 0,651. L'ordinale part plus vite (elle
+  apprend de toutes les réponses passées, la binaire des seules réponses étiquetées) puis passe
+  sous la binaire après ~15 réponses étiquetées. Série secondaire à 3 niveaux (rapportée sans
+  décider, §3) : +0,108 / +0,069 / +0,123 / +0,089 / +0,054, tous les plis. Lecture : à 3 niveaux,
+  la sortie `P(Y > m)` sait où tombe la moyenne `m` entre les niveaux (si `m` > 0, seul « High »
+  compte comme au-dessus), ce que `σ(z + b)` ignore. Ce n'est pas une fuite (`m` ne dépend que du
+  passé), mais le critère écrit porte sur 7 niveaux : rien ne change dans l'app ; à reprendre comme
+  piste pré-enregistrée sur les réponses à 3 niveaux de l'app. Matrice de confusion : le niveau 0
+  n'est jamais le plus probable (13 % des réponses contre 26–27 % pour −1 et +1). Figures
+  `docs/figures/m6-ordinal`, `docs/figures/m6-confusion`.
+- **M5 — a priori appris par une logistique à effet aléatoire (TODO 7.5) : `τ_V` adopté (1,32),
+  `τ_E` non adopté (reste 2).** `python ml/phase7_hierarchical.py --out
+  data/results/phase7-m5-cv.json` puis `--confirm-d3 pleasantness`. Modèle `y ~ σ(z + c + u_i)`,
+  `u_i ~ N(0, σ²)`, `z` = logit commun hors personne, `y` = étiquette passée à 3 niveaux ; σ par
+  vraisemblance marginale de Laplace (écart à Gauss-Hermite < 0,005 ; σ synthétique retrouvé à
+  ±0,12). Sur D-1 + D-2 (191 personnes, 30 329 réponses étiquetées) : énergie σ = 1,20, ICC = 0,30 ;
+  agrément σ = 1,32, ICC = 0,35 ; stress σ = 1,10, ICC = 0,27 : environ un tiers de la variance
+  latente tient à la personne. Critère (σ appris sur les participants d'entraînement de chaque pli,
+  `τ = σ` contre le `τ` réglé ; moyenne des Δ AUROC ≥ −0,005 et au plus un pli < −0,01) :
+  énergie, Δ par pli −0,007 / −0,003 / −0,003 / −0,009 / −0,009, moyenne −0,0060 → **échoue**
+  (σ de pli 1,16–1,27 contre `τ_E` = 2 ; poolé 0,791 contre 0,797) ; agrément, Δ −0,001 / −0,002 /
+  −0,001 / −0,001 / −0,001, moyenne −0,0014 → **passe** (σ de pli 1,25–1,34 ; poolé 0,818 contre
+  0,819). D-3 ouverte une fois pour `τ_V` (rapportée, ne décide pas, §3 ; preuve
+  `data/results/phase7-m5.json`, modèles communs refaits sur D-1 + D-2) : 106 personnes, 17 172
+  réponses étiquetées, AUROC 0,812 avec `τ_V` = 1,32 contre 0,813 avec 1,5 (Δ −0,001), comme en CV.
+  Lecture : le `τ` appris ne gagne rien ; il remplace un réglage à la main par une valeur mesurée
+  sans rien coûter, ce que la règle demandait. Portage : `PersonalLayer.pleasantnessPriorStd` et
+  `ml/personal_layer.py` (`PLEASANTNESS_PRIOR_STD`) à 1,32, cas de fixture `pleasantness_prior`
+  (Swift contre Python à 1e-6). Effet dans l'app : la probabilité d'agrément personnelle, qui
+  donne le départ `v0` des files en mode actif (`QueueStart`). Figures `docs/figures/m5-icc`,
+  `docs/figures/m5-shrinkage`.
+- **M7 — calibration et confiance (TODO 7.7) : abstention adoptée.** `python
+  ml/phase7_calibration.py --out data/results/phase7-m7-cv.json` (≈ 7 min) puis `--confirm-d3`.
+  Probabilité jugée = celle de l'app (`σ(z_E + b_E)` dès 5 réponses étiquetées, sinon le rang `e0`),
+  `v` = 1/H de `b_E` (0 pour le rang), confiance `s = |p̃ − ½|`, `p̃ = σ(logit p / √(1 + πv/8))`.
+  Calibration (10 classes) : modèle commun hors pli ECE 0,012 (AUROC 0,571 sur `arousal_high`,
+  31 301 réponses) ; couche personnelle simulée ECE 0,012 à 3 niveaux, 0,052 à 7. Split conforme :
+  q = 60 % choisi dans les 5 plis (seuils 0,148–0,158) ; AUROC couvert poolé 0,828 contre 0,776 sur
+  toutes les réponses (**+0,052**, critère +0,02 → adopté) ; par pli couvert 0,822 / 0,821 / 0,836 /
+  0,809 / 0,828 contre 0,775 / 0,760 / 0,787 / 0,746 / 0,791. Couverture externe réelle 59,7 %
+  poolée (54 % et 55 % dans deux plis) : q = 60 % est le niveau nominal du pré-enregistrement, l'écart
+  vient d'un quantile pris sur d'autres personnes ; adopté sur décision de Clément (30 nov.). Courbe
+  sélective : AUROC maximal 0,852 vers 25–30 % de couverture. Série secondaire à 7 niveaux (sans
+  décider) : 0,688 contre 0,650. D-3 ouverte une fois (rapportée, ne décide pas ; preuve
+  `data/results/phase7-m7.json`) : 106 personnes, seuil de l'app 0,1524, couverture 55,8 %, AUROC
+  couvert 0,805 contre 0,749 (+0,055). Seuil de l'app : même règle sur tout D-1 + D-2, q = 60 %,
+  `s` ≥ 0,1524. Portage : `PersonalLayer.Estimate.variance` (1/H au `b` final) et
+  `PersonalLayer.confidence`, comme `posterior_variance` et `confidence` de `ml/personal_layer.py`
+  (fixtures à 1e-6) ; `QueueStart.isConfident` ; `SituationSuggester` (§8). Figures
+  `docs/figures/m7-reliability`, `docs/figures/m7-coverage`.
+- **M2 — stress personnel (TODO 7.2) : seul c passe ; adopté sur décision de Clément (30 nov.), avec
+  une question de stress facultative.** `python ml/phase7_stress.py --out
+  data/results/phase7-m2-cv.json` (≈ 2 min) puis `--confirm-d3`. Étiquette commune : réponse de
+  stress au-dessus de la moyenne des 14 j passés (≥ 5). Δ AUROC jours 4–14 contre a (rang du stress
+  commun) par pli, série principale (3 niveaux, couche pure) : b (agrément inversé) +0,081 / −0,021 /
+  −0,015 / −0,030 / −0,019 (1/5) ; c (`b_S` appris des réponses de stress, `τ_S` = 2) +0,319 /
+  +0,137 / +0,240 / +0,199 / +0,244 (**5/5**) ; d (agrément + énergie, poids appris) +0,071 / −0,017 /
+  +0,051 / −0,007 / +0,065 (3/5). Poolé, a / b / c / d : jours 4–7 0,538 / 0,518 / 0,726 / 0,545 ;
+  8–14 0,522 / 0,533 / 0,784 / 0,570 ; 15+ 0,525 / 0,502 / 0,788 / 0,555. Séries secondaires (sans
+  décider) : c passe 5/5 aussi à 7 niveaux (+0,06 à +0,13) et en « rang puis personnel » (3 et
+  7 niveaux) ; b et d nulle part. Lecture : ni l'agrément ni l'énergie ne remplacent une réponse de
+  stress ; le modèle commun du stress reste au niveau de l'heure. La règle (§3, spec §3 M2) demandait
+  à Clément de trancher : il adopte c, ce qui revient sur « pas de question de stress » (spec v2 §5).
+  D-3 ouverte une fois pour c (rapportée, ne décide pas ; preuve `data/results/phase7-m2.json`) :
+  106 personnes, jours 4–14, AUROC a 0,560, c 0,775 (+0,215), « rang puis personnel » 0,735
+  (+0,175). Portage : question facultative « How stressed are you right now? » (Not at all … Very,
+  7 crans) dans la feuille du check-in seulement, jamais dans la notification (maquette `V2-CheckIn`,
+  canvas v86 ; ajoutée à la feuille le 1er déc. après validation, seule exception « stressed » au
+  test des mots interdits, `CheckInTextsTests`) ; `CheckIn.stress`, `zStress`, `labelStress` (champs facultatifs, export JSON) ;
+  `PersonalLayer.stressPriorStd` = 2 (= `STRESS_PRIOR_STD`, fixtures) ; `QueueStart.s0` remplace le
+  rang du stress dans le « For you » dès 5 réponses de stress étiquetées (§8 ; seuil 0,7 gardé,
+  provisoire : il n'a pas été choisi pour une probabilité). Figure `docs/figures/m2-stress`.
+- **M8 — apprentissage Core ML sur l'iPhone (TODO 7.8) : non adopté, en ombre.** `python
+  ml/phase7_sgd.py --out data/results/phase7-m8-cv.json` (≈ 7 s ; `--figures-only` redessine). Même
+  cadre que M3 (D-1 + D-2, 5 plis, 3 graines, 2 réponses/jour, 3 niveaux, étiquette passée ;
+  24 166 réponses étiquetées, le décalage redonne la référence 0,797). Forme résiduelle : score =
+  `z_app` + (w − w₀)·x̃ + (b − b₀), x̃ = les 17 entrées de la LR v3 (imputées, standardisées), refit
+  depuis Δ = 0 à chaque réponse sur les réponses étiquetées des 14 j, descente de gradient sur la
+  log-loss pondérée par exp(−âge/2 j), taux 0,05, 20 époques, sans a priori. La doc Apple (MLUpdateTask)
+  ne permet pas d'apprendre le biais seul d'une couche dense : (a) biais seul est la série du
+  pré-enregistrement, (b) biais + poids est ce que Core ML ferait. Choix fait avant l'exécution, la
+  consigne ne le disant pas : la perte est la moyenne pondérée (Core ML moyenne sa perte sur le lot) ;
+  la somme pondérée est rapportée sans décider. Δ AUROC (toutes périodes) contre le décalage par pli :
+  (a) −0,060 / −0,052 / −0,048 / −0,070 / −0,061 ; (b) −0,096 / −0,090 / −0,076 / −0,087 / −0,100 →
+  0/5 plis ≥ +0,01, critère **non atteint** pour les deux. Somme pondérée : (a) −0,003 à −0,009,
+  (b) −0,064 à −0,082, échoue aussi. Poolé, décalage / (a) / (b) : jours 4–7 0,736 / 0,698 / 0,663 ;
+  8–14 0,820 / 0,753 / 0,707 ; 15+ 0,810 / 0,749 / 0,722. Lecture : 20 pas de 0,05 sur une perte
+  moyenne bougent le biais d'au plus 1 (écart moyen au logit commun : décalage 0,97, (a) 0,26) ; les
+  poids, sans a priori sur moins de 28 réponses, font perdre davantage. Le décalage `b` (Newton + a
+  priori) reste l'estimation personnelle. Figure `docs/figures/m8-sgd`. Portage en ombre (TODO 7.8,
+  1er déc.) : `python ml/phase7_coreml.py` écrit `app/Harmony/Resources/EnergyShadowModel.mlmodel`
+  (réseau Core ML updatable, poids float32) : entrées `features` (les 17 entrées de la LR v3
+  imputées par la médiane et standardisées) et `logitShift`, concaténées ; couche dense 18 → 2
+  initialisée avec la LR v3 (ligne 0 nulle, ligne 1 = coefficients et 1, biais (0, intercept)),
+  softmax, entropie croisée catégorielle. Contraintes vérifiées (validateur de coremltools 8.3, Core
+  ML macOS) : tous les poids et le biais d'une couche updatable doivent l'être (« has a weight/bias
+  param which is not marked as updatable ») et ni addition ni concaténation ne passent le gradient :
+  le biais seul est impossible, l'app fait tourner la variante (b) ; pas de perte binaire (deux
+  classes + softmax, même log-perte) ; pas de poids d'échantillon. Réglages : SGD 0,025 (Core ML
+  bouge les deux lignes, soit 0,05 sur le logit de la LR), 20 époques, sans moment ni mélange,
+  mini-lot = toutes les lignes, fixé par l'app (un pas par époque comme la simulation ; avec le lot
+  par défaut de 1, la mise à jour serait par ligne). `logitShift` = z_app − logit de la LR : chaque
+  réponse part du logit stocké de l'app (celui du modèle de l'heure sans FC), forme résiduelle de la
+  simulation ; son poids (1 au départ) est appris aussi et ne bouge que là où le décalage n'est pas
+  nul. Oubli exp(−âge/2 j) par répétition : round(1000·w) lignes par réponse (la plus vieille de la
+  fenêtre en garde une) ; sur 600 suites synthétiques (2 et 4 réponses/jour), écart à la moyenne
+  pondérée exacte de `phase7_sgd.fine_tune` ≤ 8,5·10⁻⁴ en probabilité. App (`EnergyShadow`, Debug
+  « On-device model (M8, shadow) ») : bouton « Train now » seulement ; mêmes réponses que
+  `PersonalLayer` (utilisables, étiquetées, [t − 14 j, t)) ; features de chaque réponse refaites à
+  son heure comme `CurrentState.compute` (une lecture HealthKit ; inconnu = médiane, jamais 0) ;
+  `MLUpdateTask` hors du fil principal, chaque fois depuis le modèle livré (rien n'est sauvegardé) ;
+  dernier résultat (heure, réponses, lignes, p ombre, p commun, p personnel σ(z + b_E)) dans
+  `UserDefaults` (`personal.energyShadow`), effacé par « Reset what Harmony learned » et « Delete
+  everything », et une ligne de journal ; rien d'autre ne le lit. Vérifié : modèle non entraîné = LR
+  à 4·10⁻⁸ sur `state_cases.json` (Python ; 1e-5 en Swift) ; mise à jour Core ML = 20 pas de la
+  descente de gradient simulée à 1e-5 ; sans réponse, p ombre = p commun ; l'estimation, la couche
+  personnelle, `QueueStart` et les réponses ne changent pas. Tests : `.venv/bin/python -m unittest
+  ml.tests.test_phase7_coreml`, `EnergyShadowTests`. Simulateur iOS 26.5, mode démo, 1er déc. :
+  « Train now » → 23 réponses (4 324 lignes) en 1,04 s, p ombre 0,596, p personnel 0,461, p commun
+  0,255 (affiché dans Debug seulement). iPhone 16, build `6bf1aef`, 1er déc. 03:54 (pilote, données
+  réelles) : 14 réponses (6 401 lignes), p ombre 0,304, p personnel 0,520, p commun 0,405 ; durée
+  lue « 0,405 ». L'ombre s'éloigne du décalage personnel, comme en simulation ; rien ne la lit.
+- **M4 — séquence de FC minute par minute (TODO 7.4) : non adopté, D-3 non ouverte.** `python
+  ml/phase7_sequence.py --out data/results/phase7-m4-cv.json` (séquences 18 s, puis CV, importances
+  et figures ≈ 6 min ; `--figures-only` redessine ; cache `data/features/seq_D*.npz`). D-1 + D-2,
+  31 301 réponses de 191 personnes ; 22 729 avec FC récente (score par le modèle de séquence),
+  8 572 en repli heure seule (logit heure seule de la LR v3 dans tous les modèles). Par réponse, les
+  60 min de (t − 60 min, t] : FC par minute (moyenne des relevés Fitbit de la minute) z-scorée par la
+  référence de `z_hr_30` (même référence : connue exactement quand `z_hr_30` l'est ; moyenne des 30
+  dernières minutes contre `z_hr_30` : r = 0,976), log des pas par minute (0 si la montre est portée
+  sans pas, inconnu sinon), masques ; une valeur inconnue est remplie par 0 (le niveau habituel après
+  z-score) et son masque reste en entrée. En moyenne 40,2 minutes de FC connues sur 60. (i) MLP
+  (couche 16 ou 32, α ∈ {1e-3, 1e-2, 1e-1}, 200 itérations, sans arrêt précoce, qui demanderait un
+  tirage de lignes) ; (ii) filtres fixes : moyenne, pente, écart et couverture sur des fenêtres de 5,
+  15 et 30 min au pas de 5 min (29 fenêtres, 235 entrées avec l'heure), puis LR (C ∈ {0,01 ; 0,1 ;
+  1}) ; choix par plis internes par personnes. AUROC par pli, LR v3 / MLP / filtres : 0,576 / 0,523 /
+  0,560 ; 0,599 / 0,537 / 0,573 ; 0,544 / 0,530 / 0,558 ; 0,563 / 0,531 / 0,571 ; 0,575 / 0,548 /
+  0,576 (moyennes 0,572 / 0,534 / 0,567). Candidate : les filtres ; Δ contre la LR v3 −0,017 /
+  −0,026 / +0,014 / +0,008 / +0,000 → 1/5 plis ≥ +0,01, critère (≥ 4/5) **non atteint** ; D-3 reste
+  fermée (`--confirm-d3` refuse sans critère CV atteint). C = 0,01, le bas de la grille, est choisi
+  dans les 5 plis (grille fixée d'avance, non étendue). Secondaire, sans décider : sur les seules
+  réponses avec référence FC, les filtres gagnent dans les plis 3–5 (+0,024 / +0,026 / +0,004) et
+  perdent dans 1–2. Importance par permutation (filtres, blocs de 5 min) : les 5 dernières minutes
+  avant la réponse pèsent le plus (baisse d'AUROC 0,030), puis 40–20 min (≈ 0,010–0,014), 60–55 min
+  le moins (0,003). Réserve pour l'app : l'Apple Watch ne relève la FC qu'environ toutes les 4–5 min
+  (§6.4), donc ≈ 80 % des minutes y seraient inconnues ; cette CV est optimiste pour l'app. Figures
+  `docs/figures/m4-folds`, `docs/figures/m4-minutes`.
+- **R1 — bandit contextuel (TODO 7.17) : adopté (simulation illustrative).** `python
+  ml/phase7_bandit.py --out data/results/phase7-r1.json` (≈ 9 s ; `--figures-only` redessine).
+  Monde synthétique décrit en clair dans le script (aucune donnée réelle de files) : 3 stratégies,
+  500 files × 200 répétitions, contexte [1, e0, v0, stress] tiré uniforme sur [0, 1], récompense
+  moyenne σ(θ_s · x) avec θ_s ~ N(0, I) par monde, bruit N(0, 0,1²) coupé à [0, 1]. Bandit actuel
+  porté de `QueueBandit.swift` (Beta, sans contexte) contre Thompson linéaire (a priori N(0, I),
+  variance du bruit 0,1²), même plancher 0,45 / 3 = 0,15. Regret cumulé final (moyenne, bande à
+  95 %) : actuel 55,8 (53,1–58,5), Thompson linéaire 49,8 (47,0–52,7) ; écart apparié −6,0 (−7,1 à
+  −4,9). Dans 17 % des files, la meilleure stratégie du contexte n'est pas la meilleure en moyenne :
+  c'est la part qu'un bandit sans contexte ne peut pas saisir. La part uniforme de 0,45 garde les deux
+  courbes presque droites. Critère (regret simulé pas plus haut, et tests `QueueBandit` de plancher et
+  de remise à zéro verts) **atteint** → portage (§8, « Bandit »). Figure `docs/figures/r1-regret`.
+- **E1 — ce qui pèse maintenant (TODO 7.10, 1er déc. 2026).** Rapport : `python -W ignore
+  ml/phase7_explain.py` (coefficients publics de `model_params.json` seulement ; tests
+  `ml/tests/test_phase7_explain.py`). `e1-importances` : coefficients standardisés des blocs énergie,
+  agrément et stress ; les plus grands en valeur absolue sont, pour l'énergie, `raw_hr_30` +0,21,
+  `z_hr_30` −0,19, `z_hr_15` +0,13 ; pour l'agrément `raw_log_steps_60` +0,16, `raw_hr_30` +0,14,
+  `z_hr_30` −0,14 ; pour le stress `weekend` −0,13, `hour_cos` −0,11, `raw_log_steps_30` −0,10.
+  `e1-hour` : probabilité « au-dessus de son habitude » sur 24 h d'un jour de semaine, autres entrées à
+  leur moyenne, modèle montre et modèle horaire ; `e1-hr` : la même contre la FC des 30 et 60
+  dernières minutes, à 15:00. App : `LogisticParams.terms` donne le terme de chaque entrée,
+  `coef × (valeur − moyenne) / écart` après imputation par la médiane, et le logit en est la somme
+  plus l'intercept (même ordre d'addition qu'avant : probabilités inchangées). `StateContributions`
+  les regroupe en heure (`hour_*`, `weekend`), FC (`z_hr_*`, `zb_hr_30`, `raw_hr_*`), pas
+  (`*log_steps*`), sommeil (`z_sleep_min`, `hours_since_wake`, `sleep_unknown`), plus `b_E`
+  (« Your answers », 0 quand les réponses n'ont pas choisi `e0`) ; bloc du mode de l'estimation
+  (montre ou horaire, comme `StateEstimator`). Chaque file garde ses contributions
+  (`PreparedQueue.contributions`, aussi après un ajustement A2) ; la raison du lecteur ouvre « What
+  counts now » (`V2-CeQuiCompte`) : une barre par groupe autour de « Your usual », verte vers plus
+  d'énergie, bleue vers moins, la plus grande touchant le bord (taille relative, aucune valeur de
+  santé) ; en mode horaire, FC, pas et sommeil « Not used: no recent watch data ». La phrase du haut
+  nomme les deux groupes les plus lourds. Tests `StateContributionsTests` : somme = logit à 1e-12
+  sur tous les cas de `state_cases.json` dans les deux modes, probabilité Python à 1e-6, entrée
+  inconnue = sa médiane, chaque entrée a son groupe, mots interdits.
+- **E2 — rythme d'énergie par heure (TODO 7.11, 1er déc. 2026).** Rapport : même commande que E1
+  (`ml/phase7_explain.py`), figure `docs/figures/e2-rhythm`, comptes par heure dans
+  `data/results/phase7-e2-rhythm.json` (agrégats). D-1 + D-2, heure locale KST, réponse d'énergie
+  moins la moyenne du participant, moyenne par heure entre participants, heures avec ≥ 10
+  participants seulement (10 h–23 h ; les autres sont des trous) : −0,40 à 10 h, −0,12 à 12 h,
+  −0,01 à 15 h, +0,16 à 18 h, +0,07 à 20 h, +0,19 à 22–23 h (61 et 32 participants). App (« Your
+  week », carte « Your energy over the day ») : pour chaque heure de 8 h à 23 h, moyenne du rang
+  personnel (`PersonalRank.e0` parmi tous les points) des points de grille des 14 jours de cette
+  heure ; `CurrentState.gridTimes` garde l'heure de chaque point, sans nouvelle lecture HealthKit ;
+  moins de 32 points : pas de ligne. Les réponses des 14 jours sont placées à leur rang parmi elles
+  (égalités comptées à moitié, 0,5 = habitude) et moyennées par heure. Une heure sans donnée est un
+  trou, jamais 0 (`EnergyRhythmTests`) ; une heure seule entre deux trous est un point. Swift Charts,
+  0,5 en pointillé (« Your usual »).
+- **M9 — « What Harmony knows about you » (TODO 7.9, 1er déc. 2026).** Dans « Your week » : sur les
+  réponses étiquetées (`labelEnergy`) des 14 derniers jours qui ont leur estimation d'avant, part de
+  celles dont `pPersonalBefore` (sinon `pCommonBefore`) était du bon côté de 0,5 (> 0,5 si au-dessus
+  de l'habitude, < 0,5 sinon ; 0,5 exactement compte comme raté). Affiché dès 6 réponses (seuil de
+  « Your answers ») : « Harmony matched N of your last M answers. » et un rond par réponse, du plus
+  ancien au plus récent (plein = juste ; retour à la ligne au-delà d'environ 21). En dessous de 6 :
+  « After 6 check-ins, Harmony shows how often it matched your answers. » « Reset what Harmony
+  learned » efface les réponses : la carte revient à ce texte. Tests `AnswerMatchTests` (vide, < 6,
+  dès 6, réponses de plus de 14 jours, après la remise à zéro).
+
 ---
 
 ## 7. Scores des morceaux
@@ -1013,6 +1334,10 @@ paquets de travail) ; tâches : TODO Phase 6. Ce paragraphe résume ce qui touch
    et renvoie `{energy, positivity}` entre 0 et 1 en JSON. Réponse invalide → 0,5 / 0,5, origine
    « neutre » (`SongScore.origin = neutral`), utilisé en dernier.
 4. Mettre en cache : chaque morceau n'est envoyé qu'une fois.
+5. Renotation (TODO 7.16, A4, 30 nov. 2026) : à l'ouverture de l'app, au plus une fois par jour
+   (jour calendaire), on retente les morceaux sans note et les `neutral` ; une nouvelle note MuSe ou
+   LLM remplace la note neutre, sinon elle reste. Un échec du Worker ne perd aucune note et s'affiche
+   une fois dans Library (alerte existante « Something went wrong »). Aucun changement de schéma.
 5. **Contrôle hors ligne** : le même prompt sur 2 000 morceaux MuSe (scores cachés au LLM) →
    corrélation et erreur moyenne, via l'API Batch (moitié prix).
 
@@ -1195,7 +1520,7 @@ l'accord monte avec le nombre de tags (essai 3 : 0,39–0,44 sur les morceaux à
 0,18–0,19 sur ceux à 1 tag). Le contrôle mesure donc autant le bruit de MuSe que l'erreur du LLM.
 - Ordre dans l'app (2.34, comme prévu au départ) : MuSe → Worker (Claude Haiku 5.5, prompt v3,
   effort `low`) → neutre 0,5 si le Worker échoue ou rend `null` (`origin` = `muse`, `llm` ou
-  `neutral`). 2.33 et 2.34 restent tels quels dans `docs/TODO.md`.
+  `neutral` ; depuis E3, 7.12, une note LLM moyennée avec les voisins MuSe est `blend`). 2.33 et 2.34 restent tels quels dans `docs/TODO.md`.
 - Échelle : pas de conversion en centiles dans l'app ; les scores du LLM sont déjà sur une échelle
   proche de MuSe (essai 3 : moyenne 0,50 / 0,46, écart-type 0,23 contre 0,29).
 - Pour le rapport : écrire que la règle fixée avant n'est pas atteinte (chiffres des trois essais
@@ -1213,6 +1538,82 @@ restent et les morceaux restants partent à la prochaine fois, sans être mis à
 l'écran Debug (section « Song scores » : origines, couverture MuSe, 10 derniers morceaux) ;
 l'onboarding (3.16) l'appellera après l'import.
 
+**E3 — notes par embeddings (TODO 7.12, 30 nov. 2026)** — `python ml/phase7_embed.py --figures`
+(macOS : `ml/embed_songs.swift`, `NLEmbedding.sentenceEmbedding(for: .english)`, 512 dimensions ;
+réglages fixés avant l'exécution, §3 ; une seule exécution, preuve `data/results/phase7-e3.json` ;
+`--redraw` refait la figure depuis le cache `data/embed/` et vérifie la preuve). Référence :
+86 269 morceaux MuSe (sans les 3 000 dev et test) ; 0 texte sans vecteur. `k` choisi sur dev :
+énergie 5 (Spearman dev 0,316 ; 10 : 0,311 ; 20 : 0,297 ; 50 : 0,295), positivité 10 (5 : 0,305 ;
+10 : 0,344 ; 20 : 0,324 ; 50 : 0,326). Test : 2 000 morceaux, tous notés par le LLM (la série
+secondaire « 2 000 morceaux avec replis » est donc identique) ; le LLM seul redonne exactement
+l'essai 3.
+
+| Variante (test, 2 000) | Spearman énergie | MAE énergie | Spearman positivité | MAE positivité |
+|---|---|---|---|---|
+| LLM seul (essai 3) | 0,258 | 0,256 | 0,316 | 0,250 |
+| Embeddings, kNN | 0,313 | 0,228 | 0,346 | 0,225 |
+| Moyenne LLM + kNN | **0,346** | 0,227 | **0,392** | 0,222 |
+
+Critère : la candidate est la moyenne (meilleure moyenne des deux Spearman) ; elle bat le LLM seul
+de +0,088 en énergie et +0,076 en positivité → **critère atteint, adopté** (origine `blend`).
+Secondaire : sur les 1 671 morceaux test dont l'artiste a d'autres morceaux dans la référence,
+moyenne 0,370 / 0,431 (LLM 0,273 / 0,348) ; sur les 329 autres, moyenne 0,225 / 0,185 (LLM
+0,196 / 0,158 ; kNN seul 0,139 / 0,113, sous le LLM). Le gain vient donc surtout des autres
+morceaux du même artiste ; dans l'app, les morceaux à noter sont hors de MuSe, et la part de leurs
+artistes présents dans MuSe n'est pas mesurée ici. Figure `docs/figures/e3-embeddings` (prédit
+contre MuSe, trois variantes).
+
+Portage (30 nov. 2026, Float16 choisi par Clément) — `python ml/phase7_embed.py --export-app` écrit
+`app/Harmony/Resources/muse_vectors.f16` (89 269 × 512 vecteurs unitaires en Float16, ordre
+`match_key`, 91 Mo, ignoré par Git : à régénérer avant un build) et `muse_vectors.json` (nombre,
+dimension, `k` = 5 / 10, empreinte SHA-256 des clés ; l'app refuse des vecteurs qui ne collent pas à
+`muse.sqlite`). Float16 contre Float32 sur dev (même référence que l'évaluation) : Spearman énergie
+0,3161 contre 0,3161, positivité 0,3436 contre 0,3437. Dans l'app (`Core/Scoring/MuseNeighbours.swift`) :
+texte « titre — artistes (séparés par « , ») — genre MuSe le plus fréquent de l'artiste »
+(`SongKey.artist` du premier artiste), vecteur `NLEmbedding` du téléphone, cosinus contre toute la
+table MuSe (Accelerate, hors du fil principal), kNN pondéré comme `knn_predict`. Chaque note LLM,
+nouvelle ou déjà en place (à la prochaine notation : import, renotation quotidienne A4, Debug),
+devient la moyenne LLM + kNN, origine `blend` (badge « Estimated » comme le LLM) ; une note n'est
+jamais moyennée deux fois. Sans vecteurs, sans modèle d'embedding ou pour un texte sans vecteur, la
+note LLM reste seule. Parité : `ml/fixtures/embed_cases.json` (40 lignes, 4 requêtes, à 1e-5) et
+vecteurs du Mac redonnés par le téléphone (à 1e-3) ; tests `MuseNeighboursTests`. Le simulateur n'a
+pas le modèle de phrases anglais (« Unable to locate Asset for sentence embedding model ») : ce test
+de parité ne tourne que là où le modèle existe, et Debug › Scores dit « MuSe neighbours: ready »,
+« no sentence model » ou « missing » ; le reste des tests passe un modèle de remplacement.
+
+**A3 — ancres MuSe dans la requête au LLM (TODO 7.15, 1er déc. 2026)** —
+`python ml/llm_check.py --part test --anchors` (réglages fixés au §3 avant l'essai ; batch
+`msgbatch_01NEBtmgN9bAcfXbaGQkveRe`, 40 requêtes réussies, 2 morceaux sans paire valide comptés 0,5,
+US$0,0172 ; sortie `data/llm_check_v3_test_anchors.log`). Les 2 000 morceaux test de l'essai 3,
+contre MuSe :
+
+| Morceaux | Variante | Spearman énergie | MAE | Spearman positivité | MAE |
+|---|---|---|---|---|---|
+| tous (2 000) | essai 3 | 0,258 | 0,256 | 0,316 | 0,250 |
+| tous (2 000) | **avec ancres** | **0,313** | 0,251 | **0,375** | 0,231 |
+| tous (2 000) | moyenne E3, essai 3 | 0,346 | 0,227 | 0,392 | 0,222 |
+| tous (2 000) | moyenne E3, avec ancres | 0,368 | 0,221 | 0,423 | 0,213 |
+| avec ancres (1 669) | essai 3 → avec ancres | 0,271 → 0,348 | 0,252 → 0,243 | 0,347 → 0,407 | 0,244 → 0,223 |
+| sans ancre (331) | essai 3 → avec ancres | 0,204 → 0,177 | 0,276 → 0,291 | 0,159 → 0,204 | 0,281 → 0,272 |
+
+Critère : moyenne des deux Spearman 0,344 contre 0,287 (+0,057), énergie +0,056 et positivité
++0,059, aucune dimension en baisse → **meilleur, adopté**. Secondaire, sans décider : le gain vient
+des 1 669 morceaux avec ancres ; les 331 sans ancre (requête identique, mais lot différent) perdent
+0,028 en énergie et gagnent 0,045 en positivité, soit du bruit d'un lot à l'autre ; la moyenne E3 gagne
+encore (+0,022 / +0,031). La règle 2.31 (Spearman ≥ 0,4 et MAE < 0,25) n'est toujours pas atteinte
+par le LLM seul.
+Portage (1er déc. 2026) : Worker redéployé avec `npx wrangler deploy` (version `8db70111`, tests
+Worker 77/77, `/health` 200) ; une requête sans ancre reste octet pour octet celle d'avant, donc les
+versions plus anciennes de l'app sont servies comme avant. Dans l'app, `MuseCatalog.anchors` choisit
+les ancres comme `song_anchors` sur tout `muse.sqlite` (un morceau envoyé au Worker n'est pas dans
+MuSe) et `SongScorer` les joint à chaque lot ; `WorkerSong.Anchor` coupe titre et artiste aux
+limites du Worker et refuse une note hors de 0…1 ; un lot dont le corps passerait 64 Ko part sans
+ancres. Parité : `python ml/make_anchor_cases.py` → `ml/fixtures/anchor_cases.json` (11 cas :
+1 à 8 morceaux, l'artiste le plus fréquent, égalités d'énergie, apostrophe, feat., second artiste
+ignoré, artiste inconnu, clé vide) ; tests `MuseAnchorTests`, `WorkerAnchorTests`,
+`SongScorerTests.songsGoWithTheirArtistsMuseSongs`. Les notes LLM déjà en place ne sont pas
+redemandées.
+
 ### 7.1 Le Worker (seul composant cloud)
 Code : `worker/` (TypeScript, Wrangler, SDK Anthropic ; commandes dans `worker/README.md`).
 Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (ignoré par Git).
@@ -1220,7 +1621,9 @@ Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (
 - `POST /score`, en-tête `Authorization: Bearer <jeton d'accès Spotify>`, corps
   `{"songs":[{"title":"…","artists":["…"]}]}` : 1 à 50 morceaux, titre de 1 à 200 caractères,
   1 à 10 artistes de 1 à 100 caractères, corps ≤ 64 Ko (lecture arrêtée au-delà), aucun autre
-  champ (TODO 2.24).
+  champ (TODO 2.24). Depuis le 1er déc. 2026 (A3, TODO 7.15), chaque morceau peut porter
+  `"anchors":[{"title":"…","artist":"…","energy":0.42,"positivity":0.71}]` : 0 à 3 morceaux MuSe
+  publics du même artiste, titre ≤ 200 et artiste ≤ 100 caractères, notes dans 0…1 ; facultatif.
 - Réponse 200 `{"scores":[{"energy":0.42,"positivity":0.71} | null, …]}`, même ordre et même
   longueur que `songs` ; `null` = pas de paire valide pour ce morceau → neutre dans l'app.
 - Codes : 400 entrée invalide · 401 jeton absent ou refusé par Spotify · 403 compte hors liste ·
@@ -1251,6 +1654,10 @@ Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (
 
 ## 8. Construction de la file
 
+*Phase 7 (30 nov. 2026)* : préférence par morceau, file ajustée après 2 skips, ancres MuSe pour le
+LLM, renotation automatique, bandit contextuel et abstention du « For you » quand le modèle doute sont
+des **pistes** (spec Phase 7 §3–§5) ; les règles ci-dessous restent en vigueur jusqu'à leur adoption.
+
 Paramètres de départ (à ajuster au pilote) :
 - `e0` = état estimé (0..1) ; `g` = énergie cible de la situation (§2.3).
 - `n = 5` si |e0 − g| > 0,3, sinon 3 ; `m` = 2 morceaux « de correspondance » si n = 5, sinon 1.
@@ -1265,10 +1672,12 @@ Paramètres de départ (à ajuster au pilote) :
 - Explication : phrases fixes (contexte + plan), **jamais** un mot d'émotion.
 
 Suggestion de situation (FR5 ; TODO 6.18, 30 nov. 2026 : depuis l'état détecté, jamais l'heure) :
-Wake-up dans les 2 h après la fin du sommeil mesurée ; sinon Stress si le rang du stress ≥ 0,7 et
+Wake-up dans les 2 h après la fin du sommeil mesurée ; sinon Stress si le stress ≥ 0,7 (`s0` =
+`σ(z_S + b_S)` dès 5 réponses de stress étiquetées, TODO 7.2 ; sinon le rang du stress) et
 l'agrément (`v0`, sinon rang de la valence) ≤ 0,5 ; sinon Wind-down après 14 h d'éveil si
 `e0` < 0,6 ; sinon Low energy si `e0` < 0,4 ; sinon aucune suggestion. Une valeur inconnue ne
-déclenche aucune règle. *(Avant le 30 nov. : Wind-down après 21 h, Low energy entre 13 h et 17 h,
+déclenche aucune règle. Wind-down et Low energy, qui lisent `e0`, se taisent quand la confiance de
+`e0` est sous 0,1524 (TODO 7.7, M7, §6.9) ; Wake-up et Stress ne changent pas. *(Avant le 30 nov. : Wind-down après 21 h, Low energy entre 13 h et 17 h,
 Stress jamais suggéré.)*
 
 **Règles précisées à l'implémentation (TODO 3.1–3.8, 23 nov. 2026 ; `app/Harmony/Core/Queue/`)** :
@@ -1279,6 +1688,34 @@ Stress jamais suggéré.)*
 - **Coût** = |énergie − cible| + 0,2 + 0,3 (pénalités ci-dessus ; « artiste » = premier artiste
   normalisé). Un morceau n'apparaît qu'une fois par file. Les scores `neutral` ne servent que si
   aucun morceau MuSe/LLM n'est éligible (« utilisé en dernier », §7). Égalité : plus petit ID.
+- **Préférence par morceau** (TODO 7.13, A1, 30 nov. 2026 ; mode actif seulement, comme la couche
+  personnelle) : on ajoute au coût, pour chaque morceau, la somme de ce qui s'est passé dans les
+  files de la même situation : like −0,10, écoute complète −0,05, passé (< 30 s) +0,15, chaque
+  événement pondéré par `exp(−âge / 14 j)`, total borné à ±0,3 ; « Did it fit? » ne compte pas.
+  **Constantes provisoires**, choisies sans données (aucune simulation ne les fixe) ; le pilote les
+  verra quelques jours seulement. Code `Core/Queue/SongPreference.swift`.
+- **File ajustée après 2 skips** (TODO 7.14, A2, 30 nov. 2026 ; mode actif seulement, une fois par
+  file) : au 2e morceau passé (< 30 s) de suite — un morceau quitté entre 30 s et sa fin casse la
+  série, une écoute complète la remet à 0 — les cibles à partir du morceau qui joue repartent de
+  l'énergie du dernier morceau de la file écouté en entier (sinon `e0`), d'abord ramenée entre la
+  cible d'avant et le but (le sens est gardé : Wind-down ne remonte jamais), puis vont régulièrement
+  au but (`QueueTargets.adjusted`). Les morceaux de ces places sont choisis à nouveau dans la
+  bibliothèque seulement (pas de suggestion MuSe), sans ceux des files des 72 h (celle-ci comprise),
+  et Spotify rejoue à partir de là par une nouvelle playlist « Harmony » (`Playback.start`, le
+  chemin de chaque file). Rien ne change si les cibles restent les mêmes (2e skip sur le dernier
+  morceau) ; si Spotify refuse, la file continue comme avant. `QueueRecord.adjustedAt` et
+  `adjustedFrom` (facultatifs, export JSON) ; les `QueueItem` de ces places deviennent les morceaux
+  ajustés. Code `PlayerController.adjust`, `QueueMaker.adjusted`. Migration vérifiée le 30 nov.
+  (simulateur iOS 26.5) : store créé par le build du pilote (`1bff87b`, une file, 2 morceaux, un skip,
+  un check-in), puis build `3d3aeac` installé par-dessus en mise à jour : lignes et valeurs gardées,
+  champs nouveaux vides (`banditValence`, `banditStress`, `adjustedAt`, `adjustedFrom`, et ceux de M2
+  sur `CheckIn`).
+- **Courbe de la file dans le lecteur** (TODO 7.18, B1, 1er déc. 2026 ; maquette 4.1b
+  `V2-LectureCourbe`) : sous la barre de progression, la cible de chaque place en pointillé
+  (`#727272`) et l'énergie de chaque morceau choisi en point — joués en gris, celui qui joue en vert,
+  les suivants cerclés de blanc —, 80 pt de haut, échelle 0…1, légende « Plan / Songs / Now ». Swift
+  Charts (`Features/Player/QueueCurveView.swift`) ; après un ajustement A2, la courbe montre les
+  nouvelles cibles. Aucune valeur de santé : seulement des cibles et des notes de morceaux.
 - **Exclusions** : morceaux d'une file lancée dans les 72 h ; morceaux passés (< 30 s) 2 fois dans
   des files de la même situation ; une suggestion passée une fois n'est plus jamais suggérée (rapport).
 - **Repli MuSe** : déclenché si aucun morceau MuSe/LLM éligible n'est à moins de 0,15 de la cible
@@ -1301,6 +1738,41 @@ Stress jamais suggéré.)*
   « (a little) calmer » (« a little » si l'écart au but ≤ 0,3), ou « all the way » si la file est plate.
   Un test balaie toutes les combinaisons contre une liste de mots interdits (émotions, stress, mots
   médicaux) ; « calm » reste permis car il décrit la musique (design).
+- **Raison reformulée** (TODO 7.20, D1, 30 nov. 2026) : quand Apple Intelligence est prête sur le
+  téléphone (iOS 26+, `SystemLanguageModel` sur l'appareil, jamais le modèle serveur), le lecteur
+  montre d'abord la phrase fixe, puis la remplace par sa reformulation si elle passe le filtre
+  `TextFilter` : une ligne, ≤ 140 caractères, aucun chiffre, aucun mot de la liste ci-dessus (même
+  règle de préfixe que les tests). Le prompt est la phrase fixe seule (aucune valeur brute) ;
+  `QueueRecord.reason` garde la phrase fixe. Sans modèle, en cas d'erreur ou de refus : phrase fixe.
+- **« Your week »** (TODO 7.19, B2, 1er déc. 2026 ; maquette `V2-Semaine`) : page ouverte depuis la
+  ligne « Your week » de Settings (tuile `#27856A`, entre Questions et My data). `WeekSummary` (pur,
+  testé) lit le store sur les 7 jours qui finissent aujourd'hui : files par situation ; par jour, les
+  « Yes » sur les files répondues à « Did it fit? » (dernière réponse de la file) et les morceaux
+  passés sur passés + écoutés jusqu'au bout ; une file compte le jour où elle démarre, avec tout son
+  retour ; durée de sommeil et heure de réveil de la nuit d'avant chaque jour (`NightSummary.date` =
+  jour du réveil ; la nuit en cours, ouverte la nuit, est coupée à « maintenant », comme
+  `SummaryStore`). Un jour sans file (ou sans réponse) et une nuit inconnue sont des trous (« – »),
+  jamais 0 ; un 0 connu est un trait de 2 pt ; « X of Y » sans Y est « – ». Phrase fixe de « This
+  week », faite de ces seuls faits : « N queues, most of them S. » (S seulement si une situation a
+  strictement le plus de files ; sinon « N queues this week. » ; sans file « No queue this week. »),
+  puis « You skipped fewer (more) songs after <jour>. » quand le jour au taux de passes le plus haut
+  (bas) est suivi d'au moins deux jours avec morceaux, tous plus bas (hauts). En-tête fixe, cartes
+  qui défilent dessous (comme Library). Mode démo : 14 files inventées sur 7 jours
+  (`DemoMode.seedWeek`, morceaux hors bibliothèque, sans stratégie : bandit, préférences et
+  exclusions inchangés) ; les nuits viennent du fichier de santé démo (une nuit inconnue il y a
+  4 jours). Tests `WeekSummaryTests` (semaine vide, nuits inconnues ou absentes, jour sans file, 0
+  connu, fenêtre de 7 jours, semaine démo, variantes de phrase, mots interdits hors noms de
+  situation).
+- **Résumé reformulé** (TODO 7.20, D1, partie résumé) : même chemin que la raison
+  (`ReasonRewriter.answer` : modèle sur l'appareil, filtre, repli sur la phrase fixe). Le prompt ne
+  contient que les faits ci-dessus (nombre de files, files par situation, situation la plus
+  fréquente, tendance des passes), jamais de sommeil, d'heure ni de valeur de santé. `TextFilter` y
+  accepte des chiffres seulement s'ils sont exactement l'un des comptes du prompt (« 05 », « 5:05 »
+  refusés ; la raison n'en accepte toujours aucun) ; « Stress » dans la réponse est refusé par la
+  liste et la phrase fixe reste. Pas de file : rien n'est envoyé au modèle. Vérifié sur l'iPhone 16
+  (build `6bf1aef`, 1er déc.) : « This week's music queues: sixteen, with most for winding down. »
+  (accepté par le filtre : les comptes écrits en lettres ne sont pas des chiffres) ; repli (phrase
+  fixe) vu sur le simulateur, sans Apple Intelligence.
 - **Suggestion** (TODO 6.18) : `SituationSuggester` ne lit plus l'heure. Wake-up prioritaire
   (inconnu si la nuit l'est) ; Wind-down via `hours_since_wake` (inconnu si la nuit l'est) ; seuils
   appliqués au `e0` de la file (TODO 6.11), au rang du stress et à l'agrément de la file
@@ -1332,6 +1804,14 @@ Stress jamais suggéré.)*
   (`dayOfUse`, `labelEnergy`, `pCommonBefore`, `pPersonalBefore`) et les comptes des questions
   (`PromptLog`) ; le script en tire le taux de réponse, l'AUROC chronologique commune vs
   personnelle par jours d'utilisation et la récompense par stratégie (protocole §7.3–7.4, §10).
+  Partie exploratoire (TODO 7.22, 30 nov., protocole §10.6–10.7), marquée comme telle dans les
+  tableaux : files par point de départ (`e0Source` rang / brut / personnel, « not logged » pour les
+  files d'avant le champ) et avant / après chaque installation pendant le pilote. Les files sont
+  coupées par jour et heure (celles de l'heure de l'installation sont écartées, l'export n'a pas les
+  minutes) et les réponses par jour d'utilisation (celles du jour de l'installation sont écartées ;
+  jour d'utilisation pris comme jour du pilote, les deux partant du 26 nov.). L'installation du
+  build actif (jour 1, 18:20) est comptée d'office ; chaque installation de §10.7 s'ajoute par
+  `python ml/pilot_analysis.py data/pilot/harmony-pilot.json --install "libellé=jour:HH:MM"`.
 
 **Modèle v2 (§3, §6.8 ; design v2 §4.3–§4.6)** — ce qui change dans la file :
 - **`e0`** : sans check-in étiqueté récent, rang personnel de l'état (§6.8) au lieu de la
@@ -1366,9 +1846,17 @@ Stress jamais suggéré.)*
   0,2 × |positivité − cible| remplace le +0,2 fixe ; cibles régulières de `v0` à max(`v0`, 0,7).
 - **Bandit** (`QueueBandit`) : récompense r d'une file = « Did it fit? » (Yes 1, Nope 0), sinon
   1 − part des skips parmi les morceaux passés ou finis ; + 0,2 par like, au plus 1 ; aucune
-  récompense sans réponse ni morceau passé ou fini. Beta(1 + Σr, 1 + Σ(1 − r)) par stratégie,
-  files postérieures à `personal.resetAt` seulement. Tirage uniforme avec probabilité 0,45, sinon
-  Thompson : chaque stratégie garde ≥ 0,15 ; probabilité journalisée estimée sur 2 000 tirages.
+  récompense sans réponse ni morceau passé ou fini. Depuis R1 (TODO 7.17, 30 nov. 2026) : Thompson
+  linéaire, une régression linéaire bayésienne de r par stratégie sur le contexte x = [1, `e0`,
+  agrément, stress] (agrément = `v0`, sinon rang de l'agrément ; stress = `s0`, sinon rang du stress ;
+  valeur inconnue = 0,5, le milieu de l'échelle, jamais 0), a priori N(0, I), variance du bruit
+  0,1² : précision A = I + Σ x xᵀ / 0,01, moyenne A⁻¹ Σ r x / 0,01 ; on tire des coefficients par
+  stratégie et on prend la plus haute valeur en x. Files de la même situation postérieures à
+  `personal.resetAt` seulement ; leur contexte est journalisé (`QueueRecord.banditValence`,
+  `banditStress`, facultatifs, export JSON ; `startEnergy` pour `e0` ; file d'avant R1 : `v0` s'il
+  existe, sinon 0,5). Tirage uniforme avec probabilité 0,45, sinon Thompson : chaque stratégie
+  garde ≥ 0,15 ; probabilité journalisée estimée sur 2 000 tirages. Avant R1 : Beta(1 + Σr,
+  1 + Σ(1 − r)) par stratégie, sans contexte.
 - **Questions du jour** (`CheckInSchedule`, `Services/CheckInNotifications.swift`) : une question
   à heure tirée au hasard dans chaque plage (par défaut 10:00–13:00 et 15:00–19:00 ; plages
   choisies dans 07:00–22:00, d'au moins 60 min), ≥ 2 h d'écart, aucune dans les 80 min après le
@@ -1538,7 +2026,8 @@ Stress jamais suggéré.)*
 ## 11. Confidentialité et sécurité (résumé)
 - Santé : sur le téléphone uniquement, résumés horaires/nocturnes, échantillons bruts jetés.
 - Jetons Spotify dans le Keychain ; HTTPS uniquement ; aucune clé dans l'app.
-- Le LLM ne reçoit que titres et artistes.
+- Le LLM ne reçoit que titres et artistes, plus, depuis A3 (1er déc. 2026), jusqu'à 3 morceaux MuSe
+  publics du même artiste avec leurs notes MuSe publiques : rien qui vienne de la personne.
 - L'utilisateur peut tout voir, exporter, supprimer (FR13).
 - Pas de nom d'émotion affiché, pas de promesse médicale (NFR7).
 - **Revue des secrets (TODO 3.23, 23 nov.)** : aucun fichier de secrets suivi ni jamais commité

@@ -51,7 +51,7 @@ struct LibraryView: View {
                                 title: track.title, detail: track.artists.joined(separator: ", ")) {
                             switch origins[track.spotifyId] {
                             case .muse: Badge("MUSE", background: Theme.blue, foreground: .black)
-                            case .llm: Badge("Estimated", background: Situation.lowEnergy.color, foreground: Theme.textPrimary)
+                            case .llm, .blend: Badge("Estimated", background: Situation.lowEnergy.color, foreground: Theme.textPrimary)
                             case .neutral, nil: EmptyView()
                             }
                         }
@@ -65,6 +65,13 @@ struct LibraryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Theme.background)
         .ignoresSafeArea(edges: .top)
+        // The Worker could not estimate some songs (TODO 7.16): said once, with the same alert.
+        .onChange(of: library.scoringProblem, initial: true) {
+            if problem == nil, let text = library.scoringProblem {
+                problem = text
+                library.scoringProblem = nil
+            }
+        }
         .alert("Something went wrong", isPresented: .constant(problem != nil)) {
             Button("OK") { problem = nil }
         } message: {

@@ -22,7 +22,8 @@ final class SongScore {
 }
 
 /// Where a score comes from. `neutral` is the 0.5 / 0.5 placeholder used when neither MuSe
-/// nor the LLM gave a valid score.
+/// nor the LLM gave a valid score. `blend` (TODO 7.12, E3) is the LLM's score averaged with the
+/// MuSe neighbours' guess.
 enum ScoreOrigin: String, Codable {
-    case muse, llm, neutral
+    case muse, llm, neutral, blend
 }

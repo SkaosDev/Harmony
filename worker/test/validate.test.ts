@@ -32,10 +32,53 @@ describe("parseSongs", () => {
   });
 });
 
+describe("parseSongs with anchors (TODO 7.15)", () => {
+  const anchor = { title: "Ref", artist: "Artist 0", energy: 0.2, positivity: 0.8 };
+  const withAnchors = (anchors: unknown) => body({ songs: [{ title: "T", artists: ["Artist 0"], anchors }] });
+
+  it("accepts 0 to 3 anchors and keeps them", () => {
+    for (const count of [0, 1, 3]) {
+      expect(parseSongs(withAnchors(Array(count).fill(anchor)))?.[0].anchors).toEqual(Array(count).fill(anchor));
+    }
+    const edges = { ...anchor, energy: 0, positivity: 1 };
+    expect(parseSongs(withAnchors([edges]))?.[0].anchors).toEqual([edges]);
+  });
+
+  it("accepts songs with and without anchors in the same request", () => {
+    const parsed = parseSongs(body({ songs: [...songs(1), { title: "T", artists: ["A"], anchors: [anchor] }] }));
+    expect(parsed).toHaveLength(2);
+  });
+
+  it.each([
+    ["4 anchors", Array(4).fill(anchor)],
+    ["anchors not a list", anchor],
+    ["anchors null", null],
+    ["energy above 1", [{ ...anchor, energy: 1.01 }]],
+    ["positivity below 0", [{ ...anchor, positivity: -0.01 }]],
+    ["energy a string", [{ ...anchor, energy: "0.2" }]],
+    ["positivity null", [{ ...anchor, positivity: null }]],
+    ["empty title", [{ ...anchor, title: " " }]],
+    ["title too long", [{ ...anchor, title: "t".repeat(201) }]],
+    ["title not a string", [{ ...anchor, title: 3 }]],
+    ["artist too long", [{ ...anchor, artist: "a".repeat(101) }]],
+    ["artist a list", [{ ...anchor, artist: ["A"] }]],
+    ["missing field", [{ title: "Ref", artist: "A", energy: 0.2 }]],
+    ["extra field", [{ ...anchor, genre: "rock" }]],
+    ["anchor not an object", ["Ref"]],
+  ])("rejects %s", (_, anchors) => {
+    expect(parseSongs(withAnchors(anchors))).toBeNull();
+  });
+});
+
 describe("POST /score input", () => {
   it("returns 400 for an invalid body", async () => {
     const response = await call(scoreRequest({ songs: songs(51) }));
     expect(response.status).toBe(400);
+  });
+
+  it("returns 400 for invalid anchors", async () => {
+    const anchors = [{ title: "R", artist: "A", energy: 2, positivity: 0.5 }];
+    expect((await call(scoreRequest({ songs: [{ title: "T", artists: ["A"], anchors }] }))).status).toBe(400);
   });
 
   it("returns 400 when the body is too large", async () => {

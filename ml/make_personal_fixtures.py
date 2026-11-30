@@ -1,10 +1,11 @@
-"""Write synthetic golden cases for the v2 energy-only personal layer."""
+"""Write synthetic golden cases for the v2 personal layer (energy, and the pleasantness prior)."""
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 
-from personal_layer import (DECAY_DAYS, ENERGY_PRIOR_STD, MIN_LABEL_RESPONSES, NEWTON_STEPS, WINDOW,
-                            Observation, estimate, past_label)
+from personal_layer import (DECAY_DAYS, ENERGY_PRIOR_STD, MIN_LABEL_RESPONSES, NEWTON_STEPS,
+                            PLEASANTNESS_PRIOR_STD, STRESS_PRIOR_STD, WINDOW, Observation, confidence, estimate, past_label,
+                            posterior_variance)
 
 OUT = Path(__file__).resolve().parent / "fixtures" / "personal_layer_cases.json"
 START = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
@@ -42,9 +43,19 @@ def main():
     output = []
     for name, now, z, observations in cases:
         b, p, count = estimate(now, z, observations)
+        v = posterior_variance(now, b, observations)
         output.append({"name": name, "now": now.isoformat().replace("+00:00", "Z"),
                        "z_energy": z, "observations": [encode(x) for x in observations],
-                       "offset": b, "probability": p, "usable_labelled_count": count})
+                       "offset": b, "probability": p, "usable_labelled_count": count,
+                       "variance": v, "confidence": confidence(p, v)})
+    # The pleasantness layer: same computation, its own prior (TODO 7.5).
+    at = START + timedelta(hours=38)
+    b, p, count = estimate(at, -0.1, labelled, PLEASANTNESS_PRIOR_STD)
+    v = posterior_variance(at, b, labelled, PLEASANTNESS_PRIOR_STD)
+    output.append({"name": "pleasantness_prior", "now": at.isoformat().replace("+00:00", "Z"),
+                   "z_energy": -0.1, "observations": [encode(x) for x in labelled], "prior_std": PLEASANTNESS_PRIOR_STD,
+                   "offset": b, "probability": p, "usable_labelled_count": count,
+                   "variance": v, "confidence": confidence(p, v)})
     labels = [item(i * 24, value, 0, None) for i, value in enumerate([-2, 0, 1, -1, 2])]
     # Mean of the 5 kept answers 0.6 < 1: True. Keeping either excluded answer gives False;
     # dropping the one at exactly 14 days leaves 4 answers: no label.
@@ -59,6 +70,7 @@ def main():
                        "label": past_label(answered_at, energy, responses)})
     OUT.write_text(json.dumps({"version": 1, "window_days": WINDOW.days,
                                "decay_days": DECAY_DAYS, "prior_std": ENERGY_PRIOR_STD,
+                               "pleasantness_prior_std": PLEASANTNESS_PRIOR_STD, "stress_prior_std": STRESS_PRIOR_STD,
                                "minimum_past_responses": MIN_LABEL_RESPONSES, "newton_steps": NEWTON_STEPS,
                                "cases": output}, indent=2) + "\n")
 

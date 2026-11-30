@@ -19,7 +19,7 @@ enum DataControl {
     static var storedKeys: [String] {
         [LibrarySync.importDateKey, RootView.onboardedKey, SpotifyPlaylist.idKey]
             + HealthSignal.allCases.map(HealthKitProvider.anchorKey) + PilotSchedule.keys + CheckInRecorder.keys
-            + QuestionSettings.keys
+            + QuestionSettings.keys + [EnergyShadow.lastRunKey]
     }
 
     static func counts(in context: ModelContext) throws -> Counts {
@@ -54,7 +54,8 @@ enum DataControl {
                       startEnergy: queue.startEnergy, stateMode: queue.stateMode?.rawValue,
                       strategy: queue.strategy?.rawValue, strategyProbability: queue.strategyProbability,
                       e0Source: queue.e0Source?.rawValue, pCommon: queue.pCommon, pPersonal: queue.pPersonal,
-                      v0: queue.v0, reason: queue.reason,
+                      v0: queue.v0, banditValence: queue.banditValence, banditStress: queue.banditStress,
+                      adjustedAt: queue.adjustedAt, adjustedFrom: queue.adjustedFrom, reason: queue.reason,
                       items: queue.items.sorted { $0.position < $1.position }.map {
                           .init(position: $0.position, spotifyId: $0.spotifyId, targetEnergy: $0.targetEnergy,
                                 isSuggestion: $0.isSuggestion)
@@ -68,9 +69,10 @@ enum DataControl {
             },
             checkIns: try context.fetch(FetchDescriptor<CheckIn>(sortBy: [SortDescriptor(\.answeredAt)])).map {
                 .init(id: $0.id, answeredAt: $0.answeredAt, channel: $0.channel.rawValue, promptedAt: $0.promptedAt,
-                      energy: $0.energy, pleasantness: $0.pleasantness, zEnergy: $0.zEnergy, zPleasantness: $0.zPleasantness,
-                      estimateMode: $0.estimateMode?.rawValue, labelEnergy: $0.labelEnergy,
-                      labelPleasantness: $0.labelPleasantness, usableForLearning: $0.usableForLearning,
+                      energy: $0.energy, pleasantness: $0.pleasantness, stress: $0.stress, zEnergy: $0.zEnergy,
+                      zPleasantness: $0.zPleasantness, zStress: $0.zStress, estimateMode: $0.estimateMode?.rawValue,
+                      labelEnergy: $0.labelEnergy, labelPleasantness: $0.labelPleasantness, labelStress: $0.labelStress,
+                      usableForLearning: $0.usableForLearning,
                       pCommonBefore: $0.pCommonBefore, pPersonalBefore: $0.pPersonalBefore, dayOfUse: $0.dayOfUse)
             },
             prompts: try context.fetch(FetchDescriptor<PromptLog>(sortBy: [SortDescriptor(\.scheduledAt)])).map {
@@ -125,6 +127,8 @@ enum DataControl {
             let id: UUID, createdAt: Date, situation: String, startEnergy: Double, stateMode: String?
             let strategy: String?, strategyProbability: Double?, e0Source: String?
             let pCommon: Double?, pPersonal: Double?, v0: Double?
+            let banditValence: Double?, banditStress: Double?
+            let adjustedAt: Date?, adjustedFrom: Int?
             let reason: String
             let items: [ItemRow]
         }
@@ -136,8 +140,9 @@ enum DataControl {
         }
         struct CheckInRow: Encodable {
             let id: UUID, answeredAt: Date, channel: String, promptedAt: Date?
-            let energy: Int, pleasantness: Int?, zEnergy: Double?, zPleasantness: Double?, estimateMode: String?
-            let labelEnergy: Bool?, labelPleasantness: Bool?, usableForLearning: Bool
+            let energy: Int, pleasantness: Int?, stress: Int?, zEnergy: Double?, zPleasantness: Double?
+            let zStress: Double?, estimateMode: String?
+            let labelEnergy: Bool?, labelPleasantness: Bool?, labelStress: Bool?, usableForLearning: Bool
             let pCommonBefore: Double?, pPersonalBefore: Double?, dayOfUse: Int
         }
         struct PromptRow: Encodable {

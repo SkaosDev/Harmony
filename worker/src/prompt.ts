@@ -2,9 +2,10 @@
 // same message format and same parsing rules (cases in ml/fixtures/score_cases.json).
 import config from "../../ml/prompts/score_config.json";
 import prompt from "../../ml/prompts/score.txt";
-import type { Song } from "./validate";
+import anchorPrompt from "../../ml/prompts/score_anchors.txt";
+import type { Anchor, Song } from "./validate";
 
-export { config, prompt };
+export { anchorPrompt, config, prompt };
 
 export interface Score {
   energy: number;
@@ -13,11 +14,26 @@ export interface Score {
 
 const clean = (text: string) => text.replace(/[\x00-\x1f\x7f]+/g, " ");
 
-/** One line per song: index, title, artists (control characters become a space). */
+// 0..1 to an integer 0-100, half up (as _percent in ml/llm_check.py).
+const percent = (value: number) => Math.round(value * 100);
+
+const anchorLine = (anchor: Anchor) =>
+  `  ref\t${clean(anchor.title)}\t${clean(anchor.artist)}\te=${percent(anchor.energy)}\tp=${percent(anchor.positivity)}`;
+
+/** One line per song: index, title, artists (control characters become a space), then one
+ * indented ref line per anchor of the song (TODO 7.15). */
 export function userMessage(songs: Song[]): string {
   return songs
-    .map((song, i) => `${i}\t${clean(song.title)}\t${song.artists.map(clean).join(", ")}`)
+    .map((song, i) => {
+      const line = `${i}\t${clean(song.title)}\t${song.artists.map(clean).join(", ")}`;
+      return [line, ...(song.anchors ?? []).map(anchorLine)].join("\n");
+    })
     .join("\n");
+}
+
+/** The shared prompt, plus the paragraph on ref lines when at least one song has an anchor. */
+export function systemPrompt(songs: Song[]): string {
+  return songs.some((song) => (song.anchors ?? []).length > 0) ? prompt + anchorPrompt : prompt;
 }
 
 const isScore = (value: unknown): value is number =>

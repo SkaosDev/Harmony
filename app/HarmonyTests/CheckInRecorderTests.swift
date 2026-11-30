@@ -63,6 +63,26 @@ struct CheckInRecorderTests {
         #expect(state.energy.count == 3 && state.energy.offset > 0 && state.energy.probability > 0.5)
     }
 
+    /// TODO 7.2 (M2 c): the optional stress answer gets its own label and z, and its own offset.
+    @Test func stressAnswersTeachTheStressOffset() throws {
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let withStress = StateEstimate(value: 0.5, mode: .body, valence: 0.5, stress: 0.4)
+        let answers = try [-2, 0, 0, -2, 0, 2, 3].enumerated().map { index, value in
+            try recorder.record(energy: 0, stress: value, channel: .sheet, at: start + Double(index) * 6 * 3600,
+                                common: withStress)
+        }
+        #expect(answers.prefix(5).allSatisfy { $0.labelStress == nil })
+        #expect(answers[5].labelStress == true && answers[6].labelStress == true)
+        #expect(answers.allSatisfy { abs($0.zStress! - PersonalLayer.logit(0.4)) < 1e-12 })
+        let state = try recorder.personal(at: answers.last!.answeredAt + 3600, common: withStress)
+        let stress = try #require(state.stress)
+        #expect(stress.count == 2 && stress.offset > 0 && stress.probability > 0.4)
+        // An energy-only answer or a model without stress block teaches nothing about stress.
+        let energyOnly = try recorder.record(energy: 1, channel: .notification, at: start + 3 * 86400, common: withStress)
+        #expect(energyOnly.stress == nil && energyOnly.labelStress == nil)
+        #expect(try recorder.personal(at: start + 4 * 86400, common: common(0.5)).stress == nil)
+    }
+
     @Test func dayOfUseCountsFromTheFirstAnswer() throws {
         defer { defaults.removePersistentDomain(forName: suite) }
         let first = try recorder.record(energy: 0, channel: .sheet, at: start, common: common(0.5))

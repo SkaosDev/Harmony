@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared Python <-> TypeScript cases for the LLM song scores (TODO 2.29). Synthetic titles only.",
+  "_comment": "Shared Python <-> TypeScript cases for the LLM song scores (TODO 2.29; anchors TODO 7.15). Synthetic titles only.",
   "messages": [
     {
       "name": "one line per song, artists joined, control characters become a space",
@@ -24,7 +24,62 @@
           ]
         }
       ],
+      "anchored_prompt": false,
       "expected": "0\tSlow Morning\tAna Example\n1\tTab here and newline\tFirst, Second\n2\tÉté « fête » 夜\tÜnïcode Band"
+    },
+    {
+      "name": "anchors (TODO 7.15): indented ref lines after their song, scores 0-100 rounded half up, anchored prompt",
+      "songs": [
+        {
+          "title": "Slow Morning",
+          "artists": [
+            "Ana Example"
+          ],
+          "anchors": [
+            {
+              "title": "Quiet Dawn",
+              "artist": "Ana Example",
+              "energy": 0.125,
+              "positivity": 0.285
+            },
+            {
+              "title": "Tab\there",
+              "artist": "Ana\nExample",
+              "energy": 0,
+              "positivity": 1
+            }
+          ]
+        },
+        {
+          "title": "No Refs",
+          "artists": [
+            "Other"
+          ]
+        },
+        {
+          "title": "Empty Refs",
+          "artists": [
+            "Third"
+          ],
+          "anchors": []
+        }
+      ],
+      "anchored_prompt": true,
+      "expected": "0\tSlow Morning\tAna Example\n  ref\tQuiet Dawn\tAna Example\te=13\tp=28\n  ref\tTab here\tAna Example\te=0\tp=100\n1\tNo Refs\tOther\n2\tEmpty Refs\tThird"
+    },
+    {
+      "name": "empty anchor lists change nothing: same message and prompt as without anchors",
+      "songs": [
+        {
+          "title": "Slow Morning",
+          "artists": [
+            "Ana Example"
+          ],
+          "anchors": []
+        }
+      ],
+      "anchored_prompt": false,
+      "expected": "0\tSlow Morning\tAna Example"
     }
   ],
   "parses": [

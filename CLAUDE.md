@@ -74,6 +74,9 @@ Full context: `docs/PROJECT.md`. Work plan: `docs/TODO.md`. Course report: `docs
 State model v2 (decided 23 Nov 2026, TODO Phase 6): design
 `docs/superpowers/specs/2026-11-23-modele-etat-v2-design.md` (read it whole, starting with its
 section 0, before any Phase 6 task); evidence in `docs/research/2026-11-23-modele-etat-v2/`.
+Phase 7 (planned 30 Nov 2026, all due 4 Dec, TODO Phase 7): design
+`docs/superpowers/specs/2026-11-30-phase7-design.md` (read it whole, starting with its section 0,
+before any Phase 7 task). Nothing in it is adopted until its written criterion passes.
 
 ## Before any task
 - Read `docs/PROJECT.md` (sections relevant to the task) and the task in `docs/TODO.md`.

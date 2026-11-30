@@ -4,9 +4,11 @@ Reads the anonymous export of the app (Settings > Debug > Pilot > Export pilot d
 harmony-pilot-2, kept in data/pilot/, never committed) and prints Markdown tables:
 skip rate and "Did it fit?" over the week (4.7), MuSe suggestions (4.8), watch coverage (4.9),
 check-ins (6.15, analysis WP-P of the design v2): answer rate, chronological AUROC of the common
-model and of the personal layer by days of use, reward by queue strategy.
+model and of the personal layer by days of use, reward by queue strategy. Then, as exploratory
+(protocol sections 10.6-10.7, TODO 7.22): queues by start point (e0Source) and before / after each
+installation during the pilot.
 
-    python ml/pilot_analysis.py data/pilot/harmony-pilot.json
+    python ml/pilot_analysis.py data/pilot/harmony-pilot.json [--install "label=day:HH:MM" ...]
 """
 import argparse
 import json
@@ -161,7 +163,75 @@ def strategies(queues):
     return rows
 
 
-def summary(data):
+# Exploratory part (protocol sections 10.6 and 10.7, TODO 7.22), marked as such in the tables.
+SOURCES = ("rank", "raw", "personal")        # where a queue's start point came from (e0Source)
+NOT_LOGGED = "not logged"                    # queues exported before the field existed
+# Installations during the pilot: (label, pilot day, hour, minute). Section 10.7 lists the others,
+# given on the command line.
+INSTALLS = (("Active build (§10.6)", 1, 18, 20),)
+
+
+def queue_measures(queues):
+    """Skip rate, "Yes" rate and mean reward of some queues, with their 95 % intervals (days)."""
+    return {"n": len(queues),
+            "skip_rate": skip_rate(queues), "skip_ci": bootstrap(queues, skip_rate),
+            "fit_rate": fit_rate(queues), "fit_ci": bootstrap(queues, fit_rate),
+            "reward": mean_reward(queues), "reward_ci": bootstrap(queues, mean_reward)}
+
+
+def by_source(queues):
+    """Exploratory: queues that start from the rank, the raw probability or the personal estimate."""
+    sources = [s for s in SOURCES if any(q.get("e0Source") == s for q in queues)]
+    sources += sorted({q["e0Source"] for q in queues if q.get("e0Source") not in (None, *SOURCES)})
+    rows = [{"source": s, **queue_measures([q for q in queues if q.get("e0Source") == s])} for s in sources]
+    missing = [q for q in queues if q.get("e0Source") is None]
+    return rows + ([{"source": NOT_LOGGED, **queue_measures(missing)}] if missing else [])
+
+
+def queue_side(queue, day, hour, minute):
+    """"before" or "after" an installation at (day, hour:minute). The export keeps the hour only, so
+    a queue of the installation's hour is left out (None), unless the installation was on the hour."""
+    when = (queue["day"], queue["hour"])
+    if when < (day, hour):
+        return "before"
+    if when > (day, hour) or minute == 0:
+        return "after"
+    return None
+
+
+def check_in_side(pair, day, hour, minute):
+    """Same for an answer, which keeps its day of use only: the day of the installation is left out
+    unless it was at midnight. The day of use is taken as the pilot day: both start on 26 Nov
+    (questions switched on that day, section 10)."""
+    if pair["dayOfUse"] < day:
+        return "before"
+    if pair["dayOfUse"] > day or (hour, minute) == (0, 0):
+        return "after"
+    return None
+
+
+def before_after(data, install):
+    """Exploratory: queues and answers before and after one installation."""
+    label, day, hour, minute = install
+    rows = []
+    for side in ("before", "after"):
+        queues = [q for q in data["queues"] if queue_side(q, day, hour, minute) == side]
+        pairs = labelled([p for p in data["checkIns"] if check_in_side(p, day, hour, minute) == side])
+        rows.append({"install": label, "side": side, **queue_measures(queues), "labelled": len(pairs),
+                     "common": auroc(pairs, "pCommonBefore"), "personal": auroc(pairs, "pPersonalBefore")})
+    return rows
+
+
+def parse_install(text):
+    """"label=day:HH:MM" of the command line, one per installation listed in section 10.7."""
+    label, _, when = text.rpartition("=")
+    day, hour, minute = (int(part) for part in when.split(":"))
+    if not (day >= 1 and 0 <= hour < 24 and 0 <= minute < 60):
+        raise ValueError(f"{text!r}: expected label=day:HH:MM")
+    return (label or f"Day {day}, {hour:02d}:{minute:02d}", day, hour, minute)
+
+
+def summary(data, installs=INSTALLS):
     queues = data["queues"]
     items = [item for q in queues for item in q["items"]]
     watch = data["watch"]
@@ -189,6 +259,10 @@ def summary(data):
             "auroc": chronological(pairs),
         },
         "strategies": strategies(queues),  # TODO 6.15
+        "exploratory": {  # TODO 7.22
+            "sources": by_source(queues),
+            "installs": [row for install in installs for row in before_after(data, install)],
+        },
     }
 
 
@@ -239,6 +313,24 @@ def strategy_table(rows, title):
     return "\n".join(lines + [f"| {r['strategy']} | {r['n']} | {cell(r['mean'], r['ci'])} |" for r in rows])
 
 
+def source_table(rows, title):
+    lines = [f"**{title}**", "", "| Start point | Queues | Skip rate [95 % CI] | \"Yes\" [95 % CI] "
+             "| Mean reward [95 % CI] |", "|---|---:|---:|---:|---:|"]
+    return "\n".join(lines + [f"| {r['source']} | {r['n']} | {cell(r['skip_rate'], r['skip_ci'])} "
+                              f"| {cell(r['fit_rate'], r['fit_ci'])} | {cell(r['reward'], r['reward_ci'])} |"
+                              for r in rows])
+
+
+def install_table(rows, title):
+    lines = [f"**{title}**", "", "| Installation | Side | Queues | Skip rate [95 % CI] | \"Yes\" [95 % CI] "
+             "| Mean reward [95 % CI] | Labelled answers | Common AUROC | Personal AUROC |",
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    return "\n".join(lines + [f"| {r['install']} | {r['side']} | {r['n']} | {cell(r['skip_rate'], r['skip_ci'])} "
+                              f"| {cell(r['fit_rate'], r['fit_ci'])} | {cell(r['reward'], r['reward_ci'])} "
+                              f"| {r['labelled']} | {number(r['common'])} | {number(r['personal'])} |"
+                              for r in rows])
+
+
 def markdown(result):
     muse, watch, checkins = result["muse"], result["watch"], result["checkins"]
     prompts, sent = checkins["prompts"], checkins["sent"]
@@ -259,14 +351,22 @@ def markdown(result):
                     f"TODO 6.15 — questions (still waiting at the export: {prompts['waiting']})"),
         auroc_table(checkins["auroc"], "TODO 6.15 — chronological AUROC, \"above the usual\""),
         strategy_table(result["strategies"], "TODO 6.15 — reward by queue strategy"),
+        source_table(result["exploratory"]["sources"],
+                     "Exploratory (protocol §10.6) — queues by start point (e0Source)"),
+        install_table(result["exploratory"]["installs"],
+                      "Exploratory (protocol §10.6–10.7) — before and after each installation "
+                      "(queues of the installation's hour and answers of its day left out)"),
     ])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("export", nargs="?", default="data/pilot/harmony-pilot.json")
+    parser.add_argument("--install", action="append", default=[], type=parse_install,
+                        metavar="LABEL=DAY:HH:MM",
+                        help="an installation of protocol §10.7 (pilot day and time), repeatable")
     args = parser.parse_args()
-    print(markdown(summary(load(args.export))))
+    print(markdown(summary(load(args.export), INSTALLS + tuple(args.install))))
 
 
 if __name__ == "__main__":
