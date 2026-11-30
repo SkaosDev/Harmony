@@ -83,6 +83,58 @@ struct QueueMaker {
         return record
     }
 
+    /// A2 (TODO 7.14): the queue with its songs from `position` on picked again for targets that
+    /// start from `start` (`QueueTargets.adjusted`): library songs only, none of a queue of the
+    /// last 3 days (this one included). Nil when the targets do not change or no song is left.
+    func adjusted(_ queue: PreparedQueue, from position: Int, start: Double, now: Date) async throws -> PreparedQueue? {
+        let old = queue.entries.map(\.target)
+        let targets = QueueTargets.adjusted(old, from: position, start: start, e0: queue.e0, situation: queue.situation)
+        guard zip(old, targets).contains(where: { abs($0 - $1) > 1e-9 }) else { return nil }
+        let tracks = try context.fetch(FetchDescriptor<Track>())
+        let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
+                                uniquingKeysWith: { first, _ in first })
+        let library = tracks.compactMap { track in
+            scores[track.spotifyId].map {
+                QueueCandidate(spotifyId: track.spotifyId, title: track.title, artists: track.artists,
+                               energy: $0.energy, positivity: $0.positivity, origin: $0.origin)
+            }
+        }
+        let kept = Array(queue.entries[..<position])
+        let added = await QueueBuilder.build(
+            situation: queue.situation, e0: queue.e0, v0: queue.start?.v0, library: library,
+            exclusions: try QueueHistory.exclusions(for: queue.situation, now: now, in: context), suggestions: nil,
+            preference: try SongPreference.load(for: queue.situation, now: now, in: context),
+            targets: targets, from: position, queued: kept.map(\.song)) { _ in nil }
+        guard !added.isEmpty else { return nil }
+        let byId = Dictionary(tracks.map { ($0.spotifyId, $0) }, uniquingKeysWith: { first, _ in first })
+        let songs = added.map { entry in
+            byId[entry.song.spotifyId].map {
+                TrackInfo(spotifyId: $0.spotifyId, title: $0.title, artists: $0.artists, coverURL: $0.coverURL)
+            } ?? TrackInfo(spotifyId: entry.song.spotifyId, title: entry.song.title, artists: entry.song.artists, coverURL: nil)
+        }
+        return PreparedQueue(situation: queue.situation, e0: queue.e0, reason: queue.reason, entries: kept + added,
+                             songs: Array(queue.songs[..<position]) + songs, stateMode: queue.stateMode, start: queue.start,
+                             strategy: queue.strategy, strategyProbability: queue.strategyProbability,
+                             banditValence: queue.banditValence, banditStress: queue.banditStress)
+    }
+
+    /// Notes the adjustment in the stored queue (TODO 7.14): its items from `position` on become
+    /// the adjusted songs, with `adjustedAt` and `adjustedFrom`.
+    func recordAdjustment(_ queue: PreparedQueue, id: UUID, from position: Int, at date: Date) throws {
+        guard let record = try context.fetch(FetchDescriptor<QueueRecord>(predicate: #Predicate { $0.id == id })).first
+        else { return }
+        let replaced = record.items.filter { $0.position >= position }
+        record.items.removeAll { $0.position >= position }
+        for item in replaced { context.delete(item) }
+        for (offset, entry) in queue.entries.enumerated() where offset >= position {
+            record.items.append(QueueItem(position: offset, spotifyId: entry.song.spotifyId, targetEnergy: entry.target,
+                                          isSuggestion: entry.song.isSuggestion))
+        }
+        record.adjustedAt = date
+        record.adjustedFrom = position
+        try context.save()
+    }
+
     private func prepare(_ situation: Situation, state: CurrentState, library: [QueueCandidate],
                          suggestions: SuggestionSource?, maxSuggestions: Int, tracks: [Track]) async throws -> PreparedQueue {
         let start = try QueueStart.make(state: state, context: context, mode: mode)

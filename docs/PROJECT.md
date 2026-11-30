@@ -1565,6 +1565,18 @@ Stress jamais suggéré.)*
   événement pondéré par `exp(−âge / 14 j)`, total borné à ±0,3 ; « Did it fit? » ne compte pas.
   **Constantes provisoires**, choisies sans données (aucune simulation ne les fixe) ; le pilote les
   verra quelques jours seulement. Code `Core/Queue/SongPreference.swift`.
+- **File ajustée après 2 skips** (TODO 7.14, A2, 30 nov. 2026 ; mode actif seulement, une fois par
+  file) : au 2e morceau passé (< 30 s) de suite — un morceau quitté entre 30 s et sa fin casse la
+  série, une écoute complète la remet à 0 — les cibles à partir du morceau qui joue repartent de
+  l'énergie du dernier morceau de la file écouté en entier (sinon `e0`), d'abord ramenée entre la
+  cible d'avant et le but (le sens est gardé : Wind-down ne remonte jamais), puis vont régulièrement
+  au but (`QueueTargets.adjusted`). Les morceaux de ces places sont choisis à nouveau dans la
+  bibliothèque seulement (pas de suggestion MuSe), sans ceux des files des 72 h (celle-ci comprise),
+  et Spotify rejoue à partir de là par une nouvelle playlist « Harmony » (`Playback.start`, le
+  chemin de chaque file). Rien ne change si les cibles restent les mêmes (2e skip sur le dernier
+  morceau) ; si Spotify refuse, la file continue comme avant. `QueueRecord.adjustedAt` et
+  `adjustedFrom` (facultatifs, export JSON) ; les `QueueItem` de ces places deviennent les morceaux
+  ajustés. Code `PlayerController.adjust`, `QueueMaker.adjusted`.
 - **Exclusions** : morceaux d'une file lancée dans les 72 h ; morceaux passés (< 30 s) 2 fois dans
   des files de la même situation ; une suggestion passée une fois n'est plus jamais suggérée (rapport).
 - **Repli MuSe** : déclenché si aucun morceau MuSe/LLM éligible n'est à moins de 0,15 de la cible

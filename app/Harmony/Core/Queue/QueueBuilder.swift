@@ -58,19 +58,22 @@ enum QueueBuilder {
     ///   - v0: pleasantness from the answers (active mode); nil = the fixed positivity penalty.
     ///   - strategy: how the targets reach the goal (S1 but in active mode, TODO 6.12b).
     ///   - preference: what the user did with each song in this situation (active mode, TODO 7.13).
+    ///   - targets: given targets (A2, TODO 7.14) instead of those of `strategy`; only the places
+    ///     from `start` on are built, after the songs of `queued`, which the queue already has.
     ///   - check: the music service's view of a suggestion, nil if it must be left out (TODO 3.6).
     static func build(situation: Situation, e0: Double, v0: Double? = nil, strategy: QueueStrategy = .s1, library: [QueueCandidate], exclusions: QueueExclusions,
                       suggestions: SuggestionSource?, maxSuggestions: Int = maxSuggestions,
                       preference: SongPreference = .none,
+                      targets: [Double]? = nil, from start: Int = 0, queued: [QueueCandidate] = [],
                       check: (QueueCandidate) async -> TrackInfo?) async -> [QueueEntry] {
         let libraryIds = Set(library.map(\.spotifyId))
         let eligible = library.filter { !exclusions.songs.contains($0.spotifyId) }
         var entries: [QueueEntry] = []
-        var used = Set<String>()
-        var artists = Set<String>()
+        var used = Set(queued.map(\.spotifyId))
+        var artists = Set(queued.map(\.artistKey))
         var suggested = 0
 
-        let targets = QueueTargets.targets(e0: e0, situation: situation, strategy: strategy)
+        let targets = targets ?? QueueTargets.targets(e0: e0, situation: situation, strategy: strategy)
         let positivity = v0.map { QueueTargets.positivityTargets(v0: $0, count: targets.count) }
         var positivityTarget: Double?
 
@@ -79,7 +82,7 @@ enum QueueBuilder {
                              positivityTarget: positivityTarget, preference: preference)
         }
 
-        for (position, target) in targets.enumerated() {
+        for (position, target) in targets.enumerated() where position >= start {
             positivityTarget = positivity?[position]
             let best = TrackPicker.pick(target: target, situation: situation, from: eligible,
                                         usedIds: used, artistsInQueue: artists, positivityTarget: positivityTarget,

@@ -47,6 +47,25 @@ nonisolated enum QueueTargets {
         }
     }
 
+    /// A2 (TODO 7.14): after two skips in a row, the targets from `position` on start again from
+    /// `start` (the energy of the last song heard to its end in this queue, else `e0`) and go
+    /// evenly to the same goal, the last one at the goal. `start` is first kept between the
+    /// target before `position` (else `e0`) and the goal, so the queue keeps its direction:
+    /// Wind-down never goes back up, Wake-up never back down. The targets before `position` stay.
+    static func adjusted(_ targets: [Double], from position: Int, start: Double, e0: Double,
+                         situation: Situation) -> [Double] {
+        guard targets.indices.contains(position) else { return targets }
+        let goal = goal(e0: e0, situation: situation)
+        let previous = position > 0 ? targets[position - 1] : e0
+        let from = min(max(start, min(previous, goal)), max(previous, goal))
+        let count = targets.count - position
+        let moving = count == 1 ? [goal] : (0..<count).map { step in
+            let t = Double(step) / Double(count - 1)
+            return from * (1 - t) + goal * t
+        }
+        return Array(targets[..<position]) + moving
+    }
+
     /// Where the songs' positivity ends in Stress and Low energy when `v0` is known.
     static let positivityGoal = 0.7
 

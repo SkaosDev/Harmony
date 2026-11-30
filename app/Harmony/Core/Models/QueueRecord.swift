@@ -25,6 +25,10 @@ final class QueueRecord {
     /// an unknown value: pleasantness (`v0`, else its rank) and stress (`s0`, else its rank), 0…1.
     var banditValence: Double?
     var banditStress: Double?
+    /// A2 (TODO 7.14): when the queue was planned again after two skips in a row, and from which
+    /// place; the items from that place on are the songs of the adjusted queue. Nil otherwise.
+    var adjustedAt: Date?
+    var adjustedFrom: Int?
     /// The explanation shown to the user (fixed sentences, never an emotion word).
     var reason: String
     /// Unordered (SwiftData): sort by `QueueItem.position`. Deleted with the queue.
