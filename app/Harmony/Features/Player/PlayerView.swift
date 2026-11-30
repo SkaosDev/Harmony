@@ -96,7 +96,7 @@ struct NowPlayingView: View {
             VStack(alignment: .leading, spacing: 14) {
                 controls
                 HStack(spacing: 12) {
-                    Text(player.queue?.reason ?? "")
+                    Text(player.reason)
                         .font(Theme.font(size: 13))
                         .designLineHeight(13 * 1.4)
                         .foregroundStyle(Theme.textSecondary)

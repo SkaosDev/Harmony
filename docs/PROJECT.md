@@ -1530,6 +1530,12 @@ Stress jamais suggéré.)*
   « (a little) calmer » (« a little » si l'écart au but ≤ 0,3), ou « all the way » si la file est plate.
   Un test balaie toutes les combinaisons contre une liste de mots interdits (émotions, stress, mots
   médicaux) ; « calm » reste permis car il décrit la musique (design).
+- **Raison reformulée** (TODO 7.20, D1, 30 nov. 2026) : quand Apple Intelligence est prête sur le
+  téléphone (iOS 26+, `SystemLanguageModel` sur l'appareil, jamais le modèle serveur), le lecteur
+  montre d'abord la phrase fixe, puis la remplace par sa reformulation si elle passe le filtre
+  `TextFilter` : une ligne, ≤ 140 caractères, aucun chiffre, aucun mot de la liste ci-dessus (même
+  règle de préfixe que les tests). Le prompt est la phrase fixe seule (aucune valeur brute) ;
+  `QueueRecord.reason` garde la phrase fixe. Sans modèle, en cas d'erreur ou de refus : phrase fixe.
 - **Suggestion** (TODO 6.18) : `SituationSuggester` ne lit plus l'heure. Wake-up prioritaire
   (inconnu si la nuit l'est) ; Wind-down via `hours_since_wake` (inconnu si la nuit l'est) ; seuils
   appliqués au `e0` de la file (TODO 6.11), au rang du stress et à l'agrément de la file

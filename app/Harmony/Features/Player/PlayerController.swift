@@ -33,6 +33,8 @@ final class PlayerController {
     private(set) var queueId = UUID()
     /// Time from the tap on a situation to this queue on screen (TODO 3.21, NFR3: < 2 s); set by Home.
     var queueDelay: Duration?
+    /// The reason rephrased on the phone (TODO 7.20, D1); nil = the fixed sentence.
+    private(set) var rephrasedReason: String?
 
     @ObservationIgnored private var playback: (any Playback)?
     @ObservationIgnored private var music: (any MusicProvider)?
@@ -45,6 +47,11 @@ final class PlayerController {
     @ObservationIgnored var onQueueRecorded: (@MainActor (ModelContext, Date) -> Void)?
     @ObservationIgnored var openURL: (URL) -> Void = { UIApplication.shared.open($0) }
     @ObservationIgnored var spotifyIsInstalled: () -> Bool = { UIApplication.shared.canOpenURL(URL(string: "spotify:")!) }
+    /// Apple Intelligence when ready (TODO 7.20); nil keeps the fixed sentences.
+    @ObservationIgnored var textModel: () -> (any PhoneTextModel)? = ReasonRewriter.phoneModel
+
+    /// The reason shown with the queue: the fixed sentence first, the rephrased one once it passed.
+    var reason: String { rephrasedReason ?? queue?.reason ?? "" }
 
     /// Songs still in the queue, in order.
     var activeIds: [String] {
@@ -76,6 +83,17 @@ final class PlayerController {
         return min(max(position, 0), state.duration)
     }
 
+    /// Asks the phone's model for the reason in other words; a late answer for an earlier queue is dropped.
+    private func rephrase(_ reason: String) {
+        rephrasedReason = nil
+        let id = queueId
+        let model = textModel()
+        Task { [weak self] in
+            guard let text = await ReasonRewriter.rewrite(reason, model: model), self?.queueId == id else { return }
+            self?.rephrasedReason = text
+        }
+    }
+
     /// Starts a queue; the previous one, if any, stops being followed.
     func play(_ queue: PreparedQueue, playback: any Playback, music: any MusicProvider, context: ModelContext) async {
         self.playback?.onChange = nil
@@ -92,6 +110,7 @@ final class PlayerController {
         tracker = PlaybackTracker(queue: queue.entries.map(\.song.spotifyId))
         isPresented = true
         playback.onChange = { [weak self] in self?.receive($0) }
+        rephrase(queue.reason)
         await start()
     }
 
