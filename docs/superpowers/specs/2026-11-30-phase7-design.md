@@ -34,6 +34,8 @@
    suggestion, R1) est codé et testé, mais n'est installé sur l'iPhone qu'**après l'export du pilote
    du 2 déc.** On installe en mise à jour (`devicectl install`, sans désinstaller), pour que les
    données restent.
+   *Remplacé le 30 nov. 2026 (décision de Clément, PROJECT.md §3) : tout est installé dès que c'est
+   codé et testé, en mise à jour, chaque installation datée dans `docs/pilot-protocol.md` §10.7.*
 5. Organisation :
    - une branche par item TODO ;
    - commits progressifs en rotation Lucas → Riad → Cyprien, auteur = committer ;
