@@ -1,39 +1,30 @@
 import SwiftData
 import SwiftUI
 
-/// `V2-AccueilEnergie` (TODO 6.9): the optional row above the situations, and how many answers
-/// this week. Active mode only; it never stands between Home and the music (NFR5).
+/// `V2-AccueilEnergie` (TODO 6.9): the optional row above the situations. Active mode only; it
+/// never stands between Home and the music (NFR5). Simplified at Clément's request (27 Nov.):
+/// one line, the question and the chevron, without the detail and the weekly counter.
 struct EnergyRow: View {
-    let answersThisWeek: Int
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button(action: action) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(CheckInTexts.rowTitle)
-                            .font(Theme.font(size: 16, bold: true))
-                            .designLineHeight(16 * 1.2)
-                            .foregroundStyle(Theme.textPrimary)
-                        Text(CheckInTexts.rowDetail)
-                            .font(Theme.font(size: 13))
-                            .designLineHeight(13 * 1.3)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Text(CheckInTexts.rowTitle)
+                    .font(Theme.font(size: 16, bold: true))
+                    .designLineHeight(16 * 1.2)
+                    .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    StrokeIcon(lines: [[(9, 5), (16, 12), (9, 19)]])
-                        .stroke(Theme.textSecondary, style: StrokeIcon.style(2, size: 22))
-                        .frame(width: 22, height: 22)
-                }
-                .padding(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-                .frame(minHeight: 64)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
-                .contentShape(RoundedRectangle(cornerRadius: 8))
+                StrokeIcon(lines: [[(9, 5), (16, 12), (9, 19)]])
+                    .stroke(Theme.textSecondary, style: StrokeIcon.style(2, size: 22))
+                    .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
-            CardText(text: CheckInTexts.learning(answersThisWeek: answersThisWeek))
+            .padding(.horizontal, 16)
+            .frame(height: 52)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(RoundedRectangle(cornerRadius: 8))
         }
+        .buttonStyle(.plain)
     }
 }
 

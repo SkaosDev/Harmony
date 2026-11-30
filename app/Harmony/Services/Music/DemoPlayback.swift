@@ -38,6 +38,12 @@ final class DemoPlayback: Playback {
         next()
     }
 
+    func skip(to spotifyId: String) async throws {
+        guard let place = spotifyIds.firstIndex(of: spotifyId) else { return }
+        index = place
+        play(from: 0)
+    }
+
     func remove(spotifyId: String) async throws {
         guard let place = spotifyIds.firstIndex(of: spotifyId), place > index else { return }
         spotifyIds.remove(at: place)

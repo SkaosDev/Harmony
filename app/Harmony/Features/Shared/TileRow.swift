@@ -1,12 +1,15 @@
 import SwiftUI
 
 /// A row with a 48 pt coloured tile (radius 4), as in the onboarding: 12 pt gap, 4 pt vertical
-/// padding, title 16 pt bold, optional detail 13 pt grey, optional number in the tile (17 pt) or
-/// the song's cover in its place, and what comes at the right end (badges and buttons of
+/// padding, title 16 pt bold, optional detail 13 pt grey, optional number in the tile (17 pt), an
+/// icon, or the song's cover in its place, and what comes at the right end (badges and buttons of
 /// `V2-File`, 4 pt apart).
 struct TileRow<Trailing: View>: View {
     let color: Color
     var number: String?
+    /// SF Symbol in the tile, white, so that an empty tile says what the row is about (not in the
+    /// design: Clément's request, 27 Nov., as in Spotify).
+    var icon: String?
     /// Spotify's cover, unmodified (NFR6), instead of the design's coloured placeholder.
     var cover: URL?
     let title: String
@@ -26,6 +29,8 @@ struct TileRow<Trailing: View>: View {
                         Text(number)
                             .font(Theme.font(size: 17, bold: true))
                             .foregroundStyle(Theme.textPrimary)
+                    } else if let icon {
+                        TileIcon(name: icon)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 4))
@@ -49,8 +54,20 @@ struct TileRow<Trailing: View>: View {
 }
 
 extension TileRow where Trailing == EmptyView {
-    init(color: Color, number: String? = nil, title: String, detail: String? = nil) {
-        self.init(color: color, number: number, title: title, detail: detail) { EmptyView() }
+    init(color: Color, number: String? = nil, icon: String? = nil, title: String, detail: String? = nil) {
+        self.init(color: color, number: number, icon: icon, title: title, detail: detail) { EmptyView() }
+    }
+}
+
+/// The icon of a 48 pt tile: an SF Symbol, white, 22 pt semibold.
+struct TileIcon: View {
+    let name: String
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.system(size: 22, weight: .semibold))
+            .foregroundStyle(Theme.textPrimary)
+            .accessibilityHidden(true)
     }
 }
 

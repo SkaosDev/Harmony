@@ -7,7 +7,7 @@ Writes ml/fixtures/state_cases.json: 10 SYNTHETIC cases (fixed seed, nothing fro
 real person). Each case has the raw series the app would hold (heart rate, steps), the answer
 time, the expected features of the shipped model (v3: 17, `null` = unknown), the expected
 probability and the probability of the "time only" model (v3: also `valence_probability` and `valence_time_only_probability`,
-chosen with the same mode rule as the energy). The Swift tests (TODO 2.18-2.21) must retrieve the same values
+chosen with the same mode rule as the energy; from TODO 6.18 the same pair for stress). The Swift tests (TODO 2.18-2.21) must retrieve the same values
 (tolerance 1e-6). Without --model the probability
 is computed from app/Harmony/Resources/model_params.json, the file the app ships.
 
@@ -128,6 +128,9 @@ def build_case(name, description, answer_t, kwargs, rng, params):
         **({"valence_probability": export.predict(params["valence"], row),
             "valence_time_only_probability": export.predict(params["valence_time_only"], row[:3])}
            if "valence" in params else {}),
+        **({"stress_probability": export.predict(params["stress"], row),
+            "stress_time_only_probability": export.predict(params["stress_time_only"], row[:3])}
+           if "stress" in params else {}),
     }
 
 

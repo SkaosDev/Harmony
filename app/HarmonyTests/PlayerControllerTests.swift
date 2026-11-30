@@ -16,6 +16,7 @@ final class FakePlayback: Playback {
     func pause() async throws { commands.append("pause") }
     func resume() async throws { commands.append("resume") }
     func skipToNext() async throws { commands.append("next") }
+    func skip(to spotifyId: String) async throws { commands.append("skip to " + spotifyId) }
     func remove(spotifyId: String) async throws { commands.append("remove " + spotifyId) }
     func reconnect() async { commands.append("reconnect") }
     func disconnect() { commands.append("disconnect") }
@@ -189,6 +190,28 @@ struct PlayerControllerTests {
 
         #expect(playback.commands.last == "next")
         #expect(try events().map(\.event) == [.finish])
+    }
+
+    /// A tap on a song of "Up next" plays it; the song left is a skip, the ones passed over give
+    /// nothing. The playing song and a removed song are not played again.
+    @Test func tappedSongInUpNextPlaysNow() async throws {
+        setClock(0)
+        await play(["a", "b", "c", "d"])
+        playback.send("a")
+        controller.remove("d")
+
+        await controller.jump(to: "c")
+        #expect(playback.commands.last == "skip to c")
+        setClock(10)
+        playback.send("c")
+        #expect(controller.currentIndex == 2)
+        #expect(try events().map(\.event) == [.skip])
+        #expect(try events().first?.spotifyId == "a")
+
+        let sent = playback.commands.count
+        await controller.jump(to: "c")
+        await controller.jump(to: "d")
+        #expect(playback.commands.count == sent)
     }
 
     @Test func playingSongCannotBeRemoved() async {

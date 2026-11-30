@@ -673,6 +673,8 @@ script n'a pas été ajusté pour rapprocher ces valeurs.
 Lecture : la FC porte l'information ; pas et sommeil n'ajoutent rien de mesurable sur D-1
 (écart < variation entre groupes ±0,015). 0,5 = hasard. Le stress est à peine prévisible → la
 situation *Stress* est choisie par l'utilisateur, pas déclenchée automatiquement.
+*(30 nov. 2026, TODO 6.18 : un modèle stress est livré pour la seule marque « For you », rangé
+parmi les valeurs de la personne, §6.7–§6.8 et §8 ; l'utilisateur garde le choix.)*
 
 **Features v1, validation croisée D-1 + D-2 (TODO 2.8–2.10)** — 20 nov. 2026, scikit-learn 1.5.2,
 `python ml/train.py --features data/features`. 31 301 réponses, 191 participants (`vague + pcode`),
@@ -875,6 +877,16 @@ Swift S9 sont faits avant le 26 nov.
   seulement ; la valence est calculée depuis le JSON). Écart Core ML / scikit-learn sur 100 lignes
   de D-1 : 1e-16. Fixtures `state_cases.json` (version de modèle 3, probabilités de valence) et
   `rank_grid_cases.json` régénérées ; tests Python et Swift verts (240 tests Swift).
+- **Blocs stress (TODO 6.18, 30 nov. 2026)** : `python ml/evaluate_v2.py --add-stress
+  data/models/state_v3.joblib` ajoute au modèle v3 `stress` (17 features) et `stress_time_only`
+  (heure seule), entraînés sur D-1 + D-2 + D-3 (label `stress_high`), **sans réentraîner** énergie
+  ni valence ; puis `ml/export.py --model data/models/state_v3.joblib` (sans `--coreml` : le
+  `StateModel.mlmodel` ne change pas) et `ml/make_fixtures.py`. `model_params.json` : 8,3 Ko (limite
+  portée à 12 Ko), blocs énergie et valence identiques ; fixtures `stress_probability` et
+  `stress_time_only_probability`, les autres valeurs inchangées. Validation croisée D-1 + D-2
+  (5 groupes par participant) : AUROC 0,541 ± 0,019 (règle app) contre 0,543 ± 0,011 pour l'heure
+  seule : **pas mieux que l'heure**, et des probabilités tassées (≈ 0,37–0,53 entre les 5e et
+  95e centiles). D'où le rang personnel ci-dessous (§6.8), jamais la valeur brute.
 - Changer `features.py` ou réentraîner = relancer ces trois commandes.
 
 ### 6.8 Modèle d'état v2 (contrat v3 en vigueur depuis le 25 nov. 2026)
@@ -900,6 +912,11 @@ paquets de travail) ; tâches : TODO Phase 6. Ce paragraphe résume ce qui touch
   Il suit la règle adoptée en 6.3 (« règle app ») : modèle valence si `raw_hr_30` est connu,
   sinon son modèle heure seule (bloc `valence_time_only`, même schéma que `time_only`). Les
   fixtures v3 donnent `valence_probability` et `valence_time_only_probability`.
+- **Stress (TODO 6.18)** : blocs `stress` et `stress_time_only`, même règle app que la valence.
+  Interne, jamais affiché, jamais utilisé pour construire la file : il sert seulement à la
+  suggestion « For you » (§8), sous forme de **rang** parmi les prédictions de la même personne
+  sur la grille de référence (même règle que `e0` sans réponse, dès 32 points, sinon valeur
+  brute). La valence est rangée de la même façon quand `v0` n'existe pas. Pas de question de stress.
 - **`e0` sans réponse** : rang de la prédiction courante parmi les prédictions de la même personne
   sur la grille de référence (§6.4 : toutes les 30 min, 08:00–23:30, 14 jours précédents, montre
   portée), dès 32 points de grille ; sinon la probabilité brute (design v2 §4.3).
@@ -1247,9 +1264,12 @@ Paramètres de départ (à ajuster au pilote) :
   par `GET /tracks/{id}` (titre + artiste), marqué « nouveau ».
 - Explication : phrases fixes (contexte + plan), **jamais** un mot d'émotion.
 
-Suggestion de situation (FR5) : Wake-up dans les 2 h après la fin du sommeil ; Wind-down après
-21 h ; Low energy entre 13 h et 17 h si état < 0,4 ; sinon aucune suggestion. Stress jamais
-suggéré automatiquement (modèle trop faible sur le stress).
+Suggestion de situation (FR5 ; TODO 6.18, 30 nov. 2026 : depuis l'état détecté, jamais l'heure) :
+Wake-up dans les 2 h après la fin du sommeil mesurée ; sinon Stress si le rang du stress ≥ 0,7 et
+l'agrément (`v0`, sinon rang de la valence) ≤ 0,5 ; sinon Wind-down après 14 h d'éveil si
+`e0` < 0,6 ; sinon Low energy si `e0` < 0,4 ; sinon aucune suggestion. Une valeur inconnue ne
+déclenche aucune règle. *(Avant le 30 nov. : Wind-down après 21 h, Low energy entre 13 h et 17 h,
+Stress jamais suggéré.)*
 
 **Règles précisées à l'implémentation (TODO 3.1–3.8, 23 nov. 2026 ; `app/Harmony/Core/Queue/`)** :
 - **Sens de la file** (décision du 23 nov., 4 situations) : Wake-up et Low energy ne font jamais
@@ -1281,8 +1301,11 @@ suggéré automatiquement (modèle trop faible sur le stress).
   « (a little) calmer » (« a little » si l'écart au but ≤ 0,3), ou « all the way » si la file est plate.
   Un test balaie toutes les combinaisons contre une liste de mots interdits (émotions, stress, mots
   médicaux) ; « calm » reste permis car il décrit la musique (design).
-- **Suggestion** : Wind-down de 21:00 à 04:59 ; Wake-up prioritaire (inconnu si la nuit l'est) ;
-  seuil « état < 0,4 » appliqué au `e0` de la file (rang ou brut au pilote, TODO 6.11).
+- **Suggestion** (TODO 6.18) : `SituationSuggester` ne lit plus l'heure. Wake-up prioritaire
+  (inconnu si la nuit l'est) ; Wind-down via `hours_since_wake` (inconnu si la nuit l'est) ; seuils
+  appliqués au `e0` de la file (TODO 6.11), au rang du stress et à l'agrément de la file
+  (`v0`, sinon rang de la valence). « Use suggested tracks » sans suggestion (accueil vide) : Low
+  energy ou Wind-down, celle dont le but est le plus proche de `e0`.
 - **Temps du tap à la file (TODO 3.21, NFR3 : < 2 s)** : mesuré dans l'app du tap sur une
   situation jusqu'à l'ouverture du lecteur avec la file (avant tout appel de lecture ; écran Debug
   « Tap → queue on screen » et console). iPhone 16, bibliothèque de Clément (2 459 titres), état
@@ -1646,6 +1669,14 @@ suggéré automatiquement (modèle trop faible sur le stress).
   décrivent le build du pilote, tableau des check-ins en `\tbd`. Pas d'avis éthique nécessaire (réponse de
   l'enseignant), consentement révisé accepté ; build installé sur l'iPhone 16 le jour même, par-dessus
   l'app, données gardées.
+
+- *Retouches visuelles, 27 nov. 2026 (demande de Clément, branche `ui/retouches-visuelles`)* :
+  écarts voulus au design, listés dans `docs/design/README.md` (« Écarts voulus dans l'app ») :
+  badge de la montre centré sur « Harmony » ; ligne « Energy right now? » réduite à la question,
+  sans le compteur ; lecteur qui monte du bas et se ferme d'un glissement vers le bas (chevron
+  bas au lieu de Back et Change), logo Spotify cliquable à la place de « Play on Spotify », icône
+  de file sous Next ; un tap sur un morceau de « Up next » le joue (`Playback.skip(to:)`) ;
+  icônes dans les vignettes de couleur vides. Tests sur simulateur verts (290).
 
 **Pas encore fait**
 - Démos au customer (1.41, 2.36, 3.24).

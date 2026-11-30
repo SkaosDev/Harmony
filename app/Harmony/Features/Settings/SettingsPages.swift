@@ -140,7 +140,7 @@ struct HealthDataView: View {
     }
 
     private func row(_ signal: HealthSignal, _ color: Color, _ title: String) -> some View {
-        TileRow(color: color, title: title, detail: signal == .hrv ? "Optional, works without it." : days(signal)) {
+        TileRow(color: color, icon: signal.icon, title: title, detail: signal == .hrv ? "Optional, works without it." : days(signal)) {
             if consents.last(where: { $0.source == signal })?.granted == true {
                 Badge("Allowed", background: Theme.accent, foreground: .black)
             } else {
@@ -160,6 +160,18 @@ struct HealthDataView: View {
         case .hrv: count = Set(hours.filter { $0.sdnnHRV != nil }.map { calendar.startOfDay(for: $0.hourStart) }).count
         }
         return count == 1 ? "1 day of data" : "\(count) days of data"
+    }
+}
+
+extension HealthSignal {
+    /// The icon of the signal's tile (here and at the onboarding).
+    var icon: String {
+        switch self {
+        case .heartRate: "heart.fill"
+        case .steps: "figure.walk"
+        case .sleep: "bed.double.fill"
+        case .hrv: "waveform.path.ecg"
+        }
     }
 }
 

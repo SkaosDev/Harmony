@@ -46,6 +46,9 @@ struct StateFixtures: Decodable {
         /// v3 (TODO 6.4): the valence model and its time-of-day model.
         let valenceProbability: Double?
         let valenceTimeOnlyProbability: Double?
+        /// TODO 6.18: the stress model and its time-of-day model.
+        let stressProbability: Double?
+        let stressTimeOnlyProbability: Double?
 
         /// A full night of the 14 previous days: `day` and `wake_minute` count local days and
         /// minutes since 1970-01-01.
@@ -75,6 +78,8 @@ struct StateFixtures: Decodable {
             case timeOnlyProbability = "time_only_probability"
             case valenceProbability = "valence_probability"
             case valenceTimeOnlyProbability = "valence_time_only_probability"
+            case stressProbability = "stress_probability"
+            case stressTimeOnlyProbability = "stress_time_only_probability"
         }
 
         @MainActor var answer: Date { date(minute: answerMinute) }

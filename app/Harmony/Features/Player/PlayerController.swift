@@ -133,6 +133,13 @@ final class PlayerController {
         }
     }
 
+    /// A tap on a song of "Up next": it plays now. The song left is recorded as usual (a skip
+    /// before 30 s); the songs passed over were never heard, so nothing is recorded for them.
+    func jump(to spotifyId: String) async {
+        guard let playback, spotifyId != state?.spotifyId, activeIds.contains(spotifyId) else { return }
+        await run { try await playback.skip(to: spotifyId) }
+    }
+
     /// Adds the playing song to the user's liked songs (TODO 3.14).
     func like() async {
         guard let id = state?.spotifyId, let music, !liked.contains(id) else { return }

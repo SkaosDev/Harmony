@@ -10,10 +10,18 @@ struct CurrentState {
     /// The probabilities of the worn points of the reference grid, scored with the references of
     /// `date` (TODO 6.11, design v2 §4.3).
     var gridProbabilities: [Double] = []
+    /// The valence and stress of the same grid points (TODO 6.18); empty without those models.
+    var gridValence: [Double] = []
+    var gridStress: [Double] = []
 
     /// `e0` without answers: the rank of the estimate among the grid probabilities, or the
     /// estimate itself with fewer than 32 of them.
     var rank: Double { PersonalRank.e0(probability: estimate.value, grid: gridProbabilities) }
+
+    /// The valence and the stress ranked the same way among the person's own (TODO 6.18): their raw
+    /// probabilities stay in a narrow band. nil without the model. Internal, never shown.
+    var valenceRank: Double? { estimate.valence.map { PersonalRank.e0(probability: $0, grid: gridValence) } }
+    var stressRank: Double? { estimate.stress.map { PersonalRank.e0(probability: $0, grid: gridStress) } }
 
     static func compute(provider: any HealthProvider, estimator: StateEstimator, now: Date = .now,
                         calendar: Calendar = .current) async throws -> CurrentState {
@@ -40,8 +48,10 @@ struct CurrentState {
                                                sleepReference: sleepReference, nights: nights, calendar: calendar)
         let rows = PersonalRank.rows(grid: grid, baseline: baseline, sleepReference: sleepReference,
                                      nights: nights, calendar: calendar)
+        let scores = try rows.map { try estimator.gridScores($0.features) }
         return CurrentState(date: now, features: features, estimate: try estimator.estimate(features),
-                            gridProbabilities: try rows.map { try estimator.gridProbability($0.features) })
+                            gridProbabilities: scores.map(\.energy), gridValence: scores.compactMap(\.valence),
+                            gridStress: scores.compactMap(\.stress))
     }
 
     /// `compute`, or, when the health data cannot be read, the same as a phone without a watch:

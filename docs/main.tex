@@ -238,7 +238,7 @@ The app must connect to the user's Spotify account, read the library and play mu
 
 \subsection{Situation and Queue}
 \begin{itemize}
-\item \textbf{FR5. Situation choice (Must):} four one-tap buttons (Table~\ref{tab:situations}), with one suggested from the time, the state and last night's sleep (Should).
+\item \textbf{FR5. Situation choice (Must):} four one-tap buttons (Table~\ref{tab:situations}), with one suggested from the detected state (energy, pleasantness, stress) and last night's sleep (Should).
 \item \textbf{FR8. Queue building (Must):} 3 to 5 songs from the library, starting near the current state and moving toward the goal, with at most two matching songs; at most two MuSe songs when the library is not enough (Should).
 \item \textbf{FR11. Explanation (Should):} a short reason, e.g. ``short night, morning: calm songs first, then more energy''.
 \item \textbf{NFR3. Speed:} a queue within 2 s of the tap; 2,000 songs imported in under 60 s on Wi-Fi.
@@ -464,7 +464,7 @@ return StateModel.predict(x)
 \end{code}
 \end{minipage}\par
 
-\textbf{First results.} On the first EmoPhone wave (92 participants, 10,259 answers), our model reaches an AUROC of 0.573 (balanced accuracy 0.542, Fig.~\ref{fig:wave1}), close to the best published result on this wave (0.576), which uses thousands of phone and watch features and a slightly different label~\cite{emophone}. Heart rate carries most of the signal; trees do no better, and one heart-rate reading every 5 minutes, as the Apple Watch may give, changes nothing. Steps and sleep help only on the three waves (Section~\ref{sec:evalstate}). Stress is barely predictable, so the user chooses the Stress situation.
+\textbf{First results.} On the first EmoPhone wave (92 participants, 10,259 answers), our model reaches an AUROC of 0.573 (balanced accuracy 0.542, Fig.~\ref{fig:wave1}), close to the best published result on this wave (0.576), which uses thousands of phone and watch features and a slightly different label~\cite{emophone}. Heart rate carries most of the signal; trees do no better, and one heart-rate reading every 5 minutes, as the Apple Watch may give, changes nothing. Steps and sleep help only on the three waves (Section~\ref{sec:evalstate}). Stress is barely predictable (0.54, no better than the time of day), so it only marks the Stress situation, ranked among the person's own values; the user can always choose it.
 
 \begin{figure}[!t]
 \centering
@@ -477,7 +477,7 @@ return StateModel.predict(x)
 \goal{Suggest a situation and build a short queue that goes from the current state to the goal.}
 \impl
 \begin{itemize}
-\item \textbf{Home screen:} four buttons; one is suggested: Wake-up within two hours of waking, Wind-down after 21:00, Low energy between 13:00 and 17:00 when the state is below 0.4.
+\item \textbf{Home screen:} four buttons; one may be suggested from the detected state, never the clock: Wake-up within two hours of the measured wake-up; Stress when the stress is in the person's top 30\% and the pleasantness is not high; Wind-down after 14 hours awake when the energy is below 0.6; Low energy when the energy is below 0.4. An unknown value triggers nothing.
 \item \textbf{Queue rules:} target energies go from the state to the goal (e.g.\ 0.2 for Wind-down, 0.7 for Wake-up); each position takes the closest library song, preferring positive songs for Stress and Low energy, avoiding repeated artists and songs of the last 3 days.
 \item \textbf{MuSe fallback:} when no library song is within 0.15 of the target, a MuSe song with a shared artist or genre is checked on Spotify and marked as new (at most two).
 \item \textbf{Explanation:} fixed sentence parts, e.g.\ ``heart rate higher than usual: medium songs first, then calmer''.
@@ -826,6 +826,7 @@ On Nov.\ 26, 2026, the app has 93 Swift files and every requirement is implement
 \item A queue starts from the place of the estimate among the person's own, not from the estimate itself, which varied too little.
 \item The energy question, the personal layer and the bandit come from a new design of the state model (Nov.\ 23); each queue records its estimates for the pilot.
 \item The pilot, planned in shadow mode with two questions a day, runs in active mode with four (amendment of Nov.\ 26).
+\item The ``For you'' mark follows the detected energy, pleasantness and stress instead of fixed hours, with a stress model ranked among the person's own values (Nov.\ 30).
 \end{itemize}
 
 \subsection{Task Distribution}\label{sec:tasks}
@@ -879,7 +880,7 @@ Each use case gives its requirements, then its steps. The screenshots (Fig.~\ref
 \textbf{UC2 -- Music for the moment.} \emph{Requirements:} FR3, FR4, FR5, FR7, FR8, FR9, FR11, NFR3, NFR5, NFR6. \emph{Actor:} user in the evening. \emph{Result:} a short queue plays in Spotify.
 \begin{enumerate}
 \item The app becomes active; new watch samples are summarised (FR3).
-\item Home shows the four situations (Fig.~\ref{fig:screens}b); Wind-down is marked ``For you'' after 21:00 (FR5).
+\item Home shows the four situations (Fig.~\ref{fig:screens}b); the situation that fits the detected state is marked ``For you'' (FR5).
 \item The user taps Wind-down, the second tap after launch (NFR5). The state is computed (FR4, FR7); here the start point is medium, 0.45.
 \item The start is close to the goal 0.2, so the queue has three songs: one that matches, then two steps down (Fig.~\ref{fig:queue}), with the reason ``Evening: medium songs first, then a little calmer.'' (FR8, FR11). It is on screen in well under 2\,s (NFR3).
 \item The player shows the song, its cover, the Spotify logo and the reason (Fig.~\ref{fig:screens}c); ``Up next'' lists the queue (Fig.~\ref{fig:screens}d) (NFR6). The queue plays in Spotify as the ``Harmony'' playlist (FR9).

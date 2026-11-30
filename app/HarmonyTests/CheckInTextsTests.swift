@@ -32,9 +32,4 @@ struct CheckInTextsTests {
         // The exceptions are needed: without them the test would flag the question.
         #expect(!forbiddenWords(in: CheckInTexts.pleasantnessQuestion).isEmpty)
     }
-
-    @Test func learningCounterSaysAnswerOrAnswers() {
-        #expect(CheckInTexts.learning(answersThisWeek: 4) == "Harmony is learning your usual — 4 answers this week")
-        #expect(CheckInTexts.learning(answersThisWeek: 1) == "Harmony is learning your usual — 1 answer this week")
-    }
 }

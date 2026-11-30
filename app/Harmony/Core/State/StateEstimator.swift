@@ -11,6 +11,9 @@ struct StateEstimate: Equatable {
     /// How likely the moment is more pleasant than usual, same mode (TODO 6.4). Internal: never
     /// shown as an emotion, never used alone (PROJECT.md §6.8); nil without a valence model.
     var valence: Double? = nil
+    /// How likely the moment is more stressed than usual, same mode (TODO 6.18). Internal: never
+    /// shown, only ranked for the "For you" suggestion; nil without a stress model.
+    var stress: Double? = nil
 }
 
 /// Which model gave the state; stored with each queue (`QueueRecord.stateMode`).
@@ -44,16 +47,18 @@ struct StateEstimator {
 
     /// Time-only mode when `raw_hr_30` is unknown: no heart rate in the last 30 min. Otherwise
     /// the model, even without a reference yet: unknown z-scores take the training medians
-    /// (v3 rule, PROJECT.md §6.8). The valence follows the same rule.
+    /// (v3 rule, PROJECT.md §6.8). The valence and the stress follow the same rule.
     func estimate(_ features: [String: Double?]) throws -> StateEstimate {
         if (features["raw_hr_30"] ?? nil) == nil {
             let row = try FeatureBuilder.row(features, order: params.timeOnly.features)
             return StateEstimate(value: params.timeOnly.probability(row), mode: .timeOnly,
-                                 valence: try valence(params.valenceTimeOnly, features))
+                                 valence: try optionalProbability(params.valenceTimeOnly, features),
+                                 stress: try optionalProbability(params.stressTimeOnly, features))
         }
         let row = try FeatureBuilder.row(features, order: params.features)
         return StateEstimate(value: try modelProbability(row), mode: .body,
-                             valence: try valence(params.valence, features))
+                             valence: try optionalProbability(params.valence, features),
+                             stress: try optionalProbability(params.stress, features))
     }
 
     /// The energy probability by the same mode rule, from `model_params.json` instead of Core ML:
@@ -63,7 +68,16 @@ struct StateEstimator {
         return model.probability(try FeatureBuilder.row(features, order: model.features))
     }
 
-    private func valence(_ model: LogisticParams?, _ features: [String: Double?]) throws -> Double? {
+    /// Energy, valence and stress of a grid point by the same mode rule, to rank the current
+    /// values among the person's own (TODO 6.11, 6.18).
+    func gridScores(_ features: [String: Double?]) throws -> (energy: Double, valence: Double?, stress: Double?) {
+        let timeOnly = (features["raw_hr_30"] ?? nil) == nil
+        return (try gridProbability(features),
+                try optionalProbability(timeOnly ? params.valenceTimeOnly : params.valence, features),
+                try optionalProbability(timeOnly ? params.stressTimeOnly : params.stress, features))
+    }
+
+    private func optionalProbability(_ model: LogisticParams?, _ features: [String: Double?]) throws -> Double? {
         guard let model else { return nil }
         return model.probability(try FeatureBuilder.row(features, order: model.features))
     }

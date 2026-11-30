@@ -34,6 +34,9 @@ final class SpotifyRemote: NSObject, Playback {
     static let playTries = 3
 
     var onChange: ((PlaybackState) -> Void)?
+    /// The playing "Harmony" playlist and its songs, in order (removed songs taken out).
+    private var playlistURI: String?
+    private var playlistIds: [String] = []
     /// The last player state, and how many came since the connection.
     private var lastState: PlaybackState?
     private var stateCount = 0
@@ -126,6 +129,8 @@ final class SpotifyRemote: NSObject, Playback {
     func start(spotifyIds: [String]) async throws {
         guard let first = spotifyIds.first else { return }
         let uri = Self.playlistURI(try await playlist.fill(with: spotifyIds))
+        playlistURI = uri
+        playlistIds = spotifyIds
         Task { await playlist.removeOthers() }
         if !appRemote.isConnected {
             do {
@@ -159,6 +164,35 @@ final class SpotifyRemote: NSObject, Playback {
     /// Takes a coming song out of the playlist: Spotify will not play it.
     func remove(spotifyId: String) async throws {
         try await playlist.remove(spotifyId)
+        playlistIds.removeAll { $0 == spotifyId }
+    }
+
+    /// Plays the playlist from the song's place in it. App Remote only skips to a place in a
+    /// content item, which it gives for the playlist's URI.
+    func skip(to spotifyId: String) async throws {
+        guard let uri = playlistURI, let index = playlistIds.firstIndex(of: spotifyId) else { return }
+        let item = try await contentItem(uri)
+        try await command("play \(uri) from \(index)") { $0.play(item.value, skipToTrackIndex: index, callback: $1) }
+    }
+
+    /// App Remote's content item for `uri`.
+    private func contentItem(_ uri: String) async throws -> ContentItem {
+        guard appRemote.isConnected, let api = appRemote.contentAPI else { throw Failure.connection("not connected") }
+        return try await withCheckedThrowingContinuation { continuation in
+            api.fetchContentItem(forURI: uri) { @Sendable result, error in
+                if let item = result as? any SPTAppRemoteContentItem {
+                    continuation.resume(returning: ContentItem(value: item))
+                } else {
+                    print("App Remote content item \(uri) failed: \(String(describing: error))")
+                    continuation.resume(throwing: Failure.command("content item: \(error?.localizedDescription ?? "none")"))
+                }
+            }
+        }
+    }
+
+    /// The SDK's content item, handed from its callback to the main actor.
+    private nonisolated struct ContentItem: @unchecked Sendable {
+        let value: any SPTAppRemoteContentItem
     }
 
     func pause() async throws {

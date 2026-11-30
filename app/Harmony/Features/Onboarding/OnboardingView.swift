@@ -74,9 +74,9 @@ struct OnboardingView: View {
                     .foregroundStyle(Theme.textSecondary)
                 VStack(alignment: .leading, spacing: 8) {
                     label("Songs we import")
-                    TileRow(color: Theme.accent, title: "Liked songs")
-                    TileRow(color: Theme.blue, title: "Top tracks")
-                    TileRow(color: Theme.stress, title: "Recent plays")
+                    TileRow(color: Theme.accent, icon: "heart.fill", title: "Liked songs")
+                    TileRow(color: Theme.blue, icon: "chart.bar.fill", title: "Top tracks")
+                    TileRow(color: Theme.stress, icon: "clock.fill", title: "Recent plays")
                 }
             }
         } bottom: {
@@ -97,10 +97,10 @@ struct OnboardingView: View {
                     .designLineHeight(16 * 1.4)
                     .foregroundStyle(Theme.textSecondary)
                 let tiles = CheckInTexts.onboardingTiles
-                TileRow(color: Theme.accent, title: tiles[0].0, detail: tiles[0].1)
-                TileRow(color: Theme.blue, title: tiles[1].0, detail: tiles[1].1)
-                TileRow(color: Theme.wakeUp, title: tiles[2].0, detail: tiles[2].1)
-                TileRow(color: Theme.stress, title: tiles[3].0, detail: tiles[3].1)
+                TileRow(color: Theme.accent, icon: "hand.tap.fill", title: tiles[0].0, detail: tiles[0].1)
+                TileRow(color: Theme.blue, icon: "bell.fill", title: tiles[1].0, detail: tiles[1].1)
+                TileRow(color: Theme.wakeUp, icon: "bell.slash.fill", title: tiles[2].0, detail: tiles[2].1)
+                TileRow(color: Theme.stress, icon: "iphone", title: tiles[3].0, detail: tiles[3].1)
             }
         } bottom: {
             VStack(spacing: 12) {

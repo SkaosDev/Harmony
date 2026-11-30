@@ -15,10 +15,10 @@ struct HealthPermissionView: View {
                     .tracking(-1.2)
                     .designLineHeight(36 * 1.08)
                     .foregroundStyle(Theme.textPrimary)
-                row(Theme.stress, "Heart rate", "Active more or less than usual?")
-                row(Theme.accent, "Steps", "Moving or sitting still?")
-                row(Theme.blue, "Sleep", "How was your last night?")
-                row(Theme.wakeUp, "HRV", "Optional. Helps explain each queue.")
+                row(Theme.stress, HealthSignal.heartRate.icon, "Heart rate", "Active more or less than usual?")
+                row(Theme.accent, HealthSignal.steps.icon, "Steps", "Moving or sitting still?")
+                row(Theme.blue, HealthSignal.sleep.icon, "Sleep", "How was your last night?")
+                row(Theme.wakeUp, HealthSignal.hrv.icon, "HRV", "Optional. Helps explain each queue.")
             }
             .padding(.top, 20)
             Spacer(minLength: 20)
@@ -63,11 +63,12 @@ struct HealthPermissionView: View {
         .frame(height: 32)
     }
 
-    private func row(_ color: Color, _ title: String, _ detail: String) -> some View {
+    private func row(_ color: Color, _ icon: String, _ title: String, _ detail: String) -> some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 4)
                 .fill(color)
                 .frame(width: 48, height: 48)
+                .overlay { TileIcon(name: icon) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(Theme.font(size: 16, bold: true))

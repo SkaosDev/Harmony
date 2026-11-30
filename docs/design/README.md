@@ -65,6 +65,25 @@ Navigation : 3 onglets **Home / Library / Settings** ; le lecteur s'ouvre depuis
 situation) ; l'écran Debug n'est pas dans le design (accessible depuis Settings, build Debug
 seulement, cf. TODO 1.6).
 
+## Écarts voulus dans l'app
+
+L'app suit ces fichiers, sauf les écarts demandés par Clément (à garder, ne pas « corriger ») :
+
+- 23 nov. : mini-lecteur au-dessus des onglets ; pochettes dans « Up next » ; grilles et listes
+  sous le titre au lieu d'être centrées.
+- 27 nov., `V2-Accueil` : le badge « Watch up to date » est centré sur les capitales de
+  « Harmony » (iOS place le texte plus bas que le CSS dans sa ligne de 27 pt).
+- 27 nov., `V2-AccueilEnergie` : la ligne « Energy right now? » n'a plus que la question et le
+  chevron (52 pt de haut) ; plus de sous-titre ni de « Harmony is learning your usual — … ».
+- 27 nov., `V2-Lecture` : le lecteur monte du bas par-dessus les onglets et se ferme d'un
+  glissement vers le bas, comme Spotify ; chevron vers le bas au lieu de Back, plus de
+  « Change » ; le logo Spotify à côté du titre ouvre Spotify, plus de « Play on Spotify » ;
+  « Up next » est une icône de file (triangle et trois lignes) sous Next, à droite de la raison.
+- 27 nov., `V2-File` : un tap sur un morceau le joue tout de suite.
+- 27 nov., vignettes de couleur vides (`V2-Reglages`, `V2-Sante`, `V2-Onb3-Spotify`,
+  `V2-Onb4-Sante`, `V2-Onb4b-Questions`) : une icône SF Symbol blanche dedans, comme Spotify.
+  Les vignettes numérotées et les pochettes ne changent pas.
+
 ## Aide-mémoire (les valeurs exactes restent dans les fichiers)
 
 - Police : Helvetica Neue ; titres en graisse 800 avec interlettrage négatif.
