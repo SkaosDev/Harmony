@@ -19,6 +19,9 @@ struct StateDebugSection: View {
                 LabeledContent("Mode", value: describe(state.estimate.mode))
                 LabeledContent("State, 0…1", value: format(state.estimate.value))
                 LabeledContent("Valence (internal), 0…1", value: format(state.estimate.valence))
+                LabeledContent("Valence rank (internal)", value: format(state.valenceRank))
+                LabeledContent("Stress (internal), 0…1", value: format(state.estimate.stress))
+                LabeledContent("Stress rank (internal)", value: format(state.stressRank))
                 ForEach(order, id: \.self) { name in
                     LabeledContent(name, value: format(state.features[name] ?? nil))
                 }

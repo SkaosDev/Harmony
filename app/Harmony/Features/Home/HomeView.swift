@@ -15,8 +15,8 @@ struct HomeView: View {
     @Query(sort: \CheckIn.answeredAt, order: .reverse) private var checkIns: [CheckIn]
     @State private var asksEnergy = false
     @State private var state: CurrentState?
-    /// The `e0` of a queue started now, for the suggestion (TODO 6.11).
-    @State private var e0: Double?
+    /// The start (`e0`, `v0`) of a queue started now, for the suggestion (TODO 6.11, 6.18).
+    @State private var queueStart: QueueStart?
     @State private var problem: String?
     /// Why "Retry the import" failed (TODO 3.22).
     @State private var importProblem: String?
@@ -107,7 +107,10 @@ struct HomeView: View {
             Spacer(minLength: 20)
             VStack(spacing: 12) {
                 PillButton("Retry the import") { Task { await retryImport() } }
-                PillButton("Use suggested tracks", style: .outline) { Task { await start(suggestion ?? timeOfDaySituation, museOnly: true) } }
+                PillButton("Use suggested tracks", style: .outline) {
+                    Task { await start(suggestion ?? queueStart.map { SituationSuggester.fallback(energy: $0.e0) } ?? .lowEnergy,
+                                       museOnly: true) }
+                }
             }
             .padding(.bottom, 12)
         }
@@ -137,28 +140,20 @@ struct HomeView: View {
 
     // MARK: Logic
 
-    /// The situation of `SituationSuggester` (TODO 3.8), once the state is known.
+    /// The situation of `SituationSuggester` (TODO 3.8, 6.18), from the detected state: the energy
+    /// and pleasantness the queue would start from (the valence rank without answers) and the stress rank.
     private var suggestion: Situation? {
-        guard let state, let e0 else { return nil }
-        return SituationSuggester.suggestion(at: state.date, hoursSinceWake: state.features["hours_since_wake"] ?? nil,
-                                             e0: e0)
-    }
-
-    /// "Use suggested tracks" with no suggestion: the situation of the time of day (Stress is
-    /// never chosen for the user).
-    private var timeOfDaySituation: Situation {
-        switch Calendar.current.component(.hour, from: .now) {
-        case 5..<12: .wakeUp
-        case 12..<21: .lowEnergy
-        default: .windDown
-        }
+        guard let state, let queueStart else { return nil }
+        return SituationSuggester.suggestion(hoursSinceWake: state.features["hours_since_wake"] ?? nil,
+                                             energy: queueStart.e0, pleasantness: queueStart.v0 ?? state.valenceRank,
+                                             stress: state.stressRank)
     }
 
     private func computeState() async {
         do {
             let state = try await CurrentState.computeOrTimeOnly(provider: DemoMode.healthProvider(demoMode), estimator: StateEstimator.bundled())
             self.state = state
-            e0 = try QueueStart.make(state: state, context: context).e0
+            queueStart = try QueueStart.make(state: state, context: context)
         } catch {
             print("State not computed: \(error)")
         }
@@ -195,7 +190,7 @@ struct HomeView: View {
             try CheckInRecorder(context: context).record(energy: energy, pleasantness: pleasantness, channel: .sheet,
                                                          at: .now, common: nil)
             try await CheckInNotifications.shared.complete(context: context)
-            if let state { e0 = try QueueStart.make(state: state, context: context).e0 }
+            if let state { queueStart = try QueueStart.make(state: state, context: context) }
         } catch {
             print("Check-in not stored: \(error)")
         }
