@@ -1207,6 +1207,18 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   le moins (0,003). Réserve pour l'app : l'Apple Watch ne relève la FC qu'environ toutes les 4–5 min
   (§6.4), donc ≈ 80 % des minutes y seraient inconnues ; cette CV est optimiste pour l'app. Figures
   `docs/figures/m4-folds`, `docs/figures/m4-minutes`.
+- **R1 — bandit contextuel (TODO 7.17) : adopté (simulation illustrative).** `python
+  ml/phase7_bandit.py --out data/results/phase7-r1.json` (≈ 9 s ; `--figures-only` redessine).
+  Monde synthétique décrit en clair dans le script (aucune donnée réelle de files) : 3 stratégies,
+  500 files × 200 répétitions, contexte [1, e0, v0, stress] tiré uniforme sur [0, 1], récompense
+  moyenne σ(θ_s · x) avec θ_s ~ N(0, I) par monde, bruit N(0, 0,1²) coupé à [0, 1]. Bandit actuel
+  porté de `QueueBandit.swift` (Beta, sans contexte) contre Thompson linéaire (a priori N(0, I),
+  variance du bruit 0,1²), même plancher 0,45 / 3 = 0,15. Regret cumulé final (moyenne, bande à
+  95 %) : actuel 55,8 (53,1–58,5), Thompson linéaire 49,8 (47,0–52,7) ; écart apparié −6,0 (−7,1 à
+  −4,9). Dans 17 % des files, la meilleure stratégie du contexte n'est pas la meilleure en moyenne :
+  c'est la part qu'un bandit sans contexte ne peut pas saisir. La part uniforme de 0,45 garde les deux
+  courbes presque droites. Critère (regret simulé pas plus haut, et tests `QueueBandit` de plancher et
+  de remise à zéro verts) **atteint** → portage (§8, « Bandit »). Figure `docs/figures/r1-regret`.
 
 ---
 
