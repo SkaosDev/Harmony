@@ -1162,6 +1162,26 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   `PersonalLayer.stressPriorStd` = 2 (= `STRESS_PRIOR_STD`, fixtures) ; `QueueStart.s0` remplace le
   rang du stress dans le « For you » dès 5 réponses de stress étiquetées (§8 ; seuil 0,7 gardé,
   provisoire : il n'a pas été choisi pour une probabilité). Figure `docs/figures/m2-stress`.
+- **M8 — apprentissage Core ML sur l'iPhone (TODO 7.8) : non adopté, en ombre.** `python
+  ml/phase7_sgd.py --out data/results/phase7-m8-cv.json` (≈ 7 s ; `--figures-only` redessine). Même
+  cadre que M3 (D-1 + D-2, 5 plis, 3 graines, 2 réponses/jour, 3 niveaux, étiquette passée ;
+  24 166 réponses étiquetées, le décalage redonne la référence 0,797). Forme résiduelle : score =
+  `z_app` + (w − w₀)·x̃ + (b − b₀), x̃ = les 17 entrées de la LR v3 (imputées, standardisées), refit
+  depuis Δ = 0 à chaque réponse sur les réponses étiquetées des 14 j, descente de gradient sur la
+  log-loss pondérée par exp(−âge/2 j), taux 0,05, 20 époques, sans a priori. La doc Apple (MLUpdateTask)
+  ne permet pas d'apprendre le biais seul d'une couche dense : (a) biais seul est la série du
+  pré-enregistrement, (b) biais + poids est ce que Core ML ferait. Choix fait avant l'exécution, la
+  consigne ne le disant pas : la perte est la moyenne pondérée (Core ML moyenne sa perte sur le lot) ;
+  la somme pondérée est rapportée sans décider. Δ AUROC (toutes périodes) contre le décalage par pli :
+  (a) −0,060 / −0,052 / −0,048 / −0,070 / −0,061 ; (b) −0,096 / −0,090 / −0,076 / −0,087 / −0,100 →
+  0/5 plis ≥ +0,01, critère **non atteint** pour les deux. Somme pondérée : (a) −0,003 à −0,009,
+  (b) −0,064 à −0,082, échoue aussi. Poolé, décalage / (a) / (b) : jours 4–7 0,736 / 0,698 / 0,663 ;
+  8–14 0,820 / 0,753 / 0,707 ; 15+ 0,810 / 0,749 / 0,722. Lecture : 20 pas de 0,05 sur une perte
+  moyenne bougent le biais d'au plus 1 (écart moyen au logit commun : décalage 0,97, (a) 0,26) ; les
+  poids, sans a priori sur moins de 28 réponses, font perdre davantage. Le décalage `b` (Newton + a
+  priori) reste l'estimation personnelle. Selon la spec, le modèle updatable doit tourner **en ombre**
+  sur le téléphone (calculé, journalisé, visible dans Debug, jamais utilisé) : pas encore fait, 7.8
+  reste ouverte. Figure `docs/figures/m8-sgd`.
 
 ---
 
