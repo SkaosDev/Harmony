@@ -149,6 +149,7 @@ d'abord par le canvas (design v2 §5.4, TODO 6.6).
 | Pilote à une personne : Clément (décision de Clément, 23 nov. 2026), **1 semaine, du 26 nov. au 2 déc. 2026, avec les données de la montre tous les jours** (décision de Clément, 24 nov. 2026 : le projet se termine le 4 déc.) ; protocole et consentement : `docs/pilot-protocol.md` (TODO 4.1) | Reste dans les 5 comptes Spotify ; appareil et compte déjà en place, donc 4.2 et 4.3 sans objet. Test de faisabilité seulement : participant développeur, pas de file de comparaison, intervalles par bootstrap sur les **jours** et non sur les personnes ; plan d'analyse fixé avant les données |
 | Pilote sur le modèle commun v3 (17 features + valence, TODO 6.4), figé du 26 nov. au 2 déc. (décision de Clément, 25 nov. 2026) ; remplace le report de l'entraînement final et du port Swift au 2 déc. | v3 a passé le critère 6.2 ; la règle de gel du design v2 (§8) l'admet dans le build du pilote s'il est prêt avant le 26 nov., fixtures golden comprises |
 | LifeSnaps (Fitbit Sense, CC BY 4.0) = test externe secondaire seulement, jamais dans l'entraînement ; facultatif, après le cours (§5.5) | Signaux de nuit sans gain, effet de l'heure inversé par rapport à EmoPhone (design v2 §2) |
+| **Phase 7 en cours (30 nov. 2026, tout pour le 4 déc.)** : IA d'état plus forte, explicable et montrée. Design : `docs/superpowers/specs/2026-11-30-phase7-design.md` ; tâches : TODO Phase 7. **Rien ne change dans les règles de ce document avant l'adoption d'une piste** par son critère écrit | Le cœur de l'app est l'estimation de l'état ; les leviers non essayés (séries brutes, état récent, échelle ordinale, a priori appris, stress personnel, confiance) sont testés avec critères fixés avant les résultats, et chaque piste produit ses figures pour l'article |
 
 ---
 
@@ -891,6 +892,10 @@ Swift S9 sont faits avant le 26 nov.
 
 ### 6.8 Modèle d'état v2 (contrat v3 en vigueur depuis le 25 nov. 2026)
 
+*Phase 7 (30 nov. 2026)* : stress personnel, état récent, séquence de FC minute par minute,
+logistique hiérarchique, couche ordinale, calibration et confiance, Core ML updatable sont des
+**pistes** (spec Phase 7 §3). Le contrat ci-dessous reste en vigueur tant qu'aucune n'est adoptée.
+
 Source détaillée : `docs/superpowers/specs/2026-11-23-modele-etat-v2-design.md` (formules, données,
 paquets de travail) ; tâches : TODO Phase 6. Ce paragraphe résume ce qui touche le contrat §6.
 
@@ -1250,6 +1255,10 @@ Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (
 ---
 
 ## 8. Construction de la file
+
+*Phase 7 (30 nov. 2026)* : préférence par morceau, file ajustée après 2 skips, ancres MuSe pour le
+LLM, renotation automatique, bandit contextuel et abstention du « For you » quand le modèle doute sont
+des **pistes** (spec Phase 7 §3–§5) ; les règles ci-dessous restent en vigueur jusqu'à leur adoption.
 
 Paramètres de départ (à ajuster au pilote) :
 - `e0` = état estimé (0..1) ; `g` = énergie cible de la situation (§2.3).
