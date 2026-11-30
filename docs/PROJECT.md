@@ -1058,6 +1058,23 @@ paquets de travail) ; tâches : TODO Phase 6. Ce paragraphe résume ce qui touch
   - **Reset** : efface `CheckIn` et `PromptLog`, retire `personal.firstDay`, pose `personal.resetAt`
     (le bandit ne lit que les files postérieures) ; les questions restent actives.
 
+### 6.9 Résultats Phase 7 (30 nov. 2026 ; spec `docs/superpowers/specs/2026-11-30-phase7-design.md`)
+
+Réglages fixés avant les résultats en §3 (« Précisions Phase 7 ») : D-1 + D-2, 5 plis par
+participant (`train.folds`), 3 graines, 2 réponses tirées par jour, couche personnelle pure
+(`T` = 2 j, `τ_E` = 2, `τ_V` = 1,5), énergie à 3 niveaux sauf mention. Une piste qui échoue garde
+sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/results/` (ignoré).
+
+- **M3 — terme d'état récent (TODO 7.3) : non adopté.** `python ml/phase7_recent.py --out
+  data/results/phase7-m3-cv.json` (≈ 5 s ; `--figures-only` redessine). La sélection imbriquée
+  (log-loss des plis internes) choisit (h, β) = (1 h, 0) dans les 5 plis : la log-loss interne monte
+  avec β et avec h pour chaque paire. Δ AUROC = 0,000 dans les 5 plis (critère : ≥ +0,01 dans ≥ 4/5,
+  aucun < −0,01). AUROC du référentiel par pli : 0,795 / 0,777 / 0,805 / 0,765 / 0,821 (poolée
+  0,797). En exploratoire, à h = 3 h, β fixé > 0 fait toujours perdre, surtout de 1 à 3 h après la
+  dernière réponse (β = 0,5 : −0,019) : le décalage `b`, avec son oubli de 2 jours, pèse déjà
+  fortement les dernières réponses, le terme les compte deux fois. Série à 7 niveaux (rapportée) :
+  β = 0 partout aussi. Figure `docs/figures/m3-recent`.
+
 ---
 
 ## 7. Scores des morceaux
