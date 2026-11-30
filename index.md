@@ -416,7 +416,7 @@ Both gains come mostly from songs whose artist has other songs in MuSe (1,669 of
 - **Speed.** On an iPhone 16 with a library of 2,459 songs, the queue is on screen 0.28 to 0.37 s after the tap (median 0.34 s over 12 queues; our requirement is under 2 s), plus 0.13 to 0.15 s for the state estimate (Fig. 10).
 - **Effort.** Music starts two taps after opening the app.
 - **When something is missing.** Without recent heart rate, the queue uses the time of day and Home shows "Watch not synced"; without network or the Spotify app, the app says what happens in one sentence and does not crash.
-- **Tests.** On December 1, 341 Swift tests, 196 Python tests and 77 Worker tests pass. Besides the golden tests of Section III-C, they cover the queue rules (for example, a Wind-down queue never ends more energetic than it starts), the bandit, data deletion (all tables are empty afterwards) and the forbidden words in every text.
+- **Tests.** On December 1, 369 Swift tests, 202 Python tests and 77 Worker tests pass. Besides the golden tests of Section III-C, they cover the queue rules (for example, a Wind-down queue never ends more energetic than it starts), the bandit, data deletion (all tables are empty afterwards) and the forbidden words in every text.
 
 <p align="center">
   <img src="docs/figures/latency.svg" width="560" alt="Time from the tap to the queue on an iPhone 16">
