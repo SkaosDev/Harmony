@@ -47,6 +47,15 @@ class FixtureTests(unittest.TestCase):
             self.assertAlmostEqual(case["valence_time_only_probability"],
                                    E.predict(PARAMS["valence_time_only"], row[:3]), delta=1e-12)
 
+    @unittest.skipUnless("stress" in PARAMS, "stress blocks only from TODO 6.18")
+    def test_stress_probabilities_match_the_shipped_model(self):
+        for case in DATA["cases"]:
+            row = [np.nan if v is None else v for v in case["features"].values()]
+            self.assertAlmostEqual(case["stress_probability"], E.predict(PARAMS["stress"], row),
+                                   delta=1e-12)
+            self.assertAlmostEqual(case["stress_time_only_probability"],
+                                   E.predict(PARAMS["stress_time_only"], row[:3]), delta=1e-12)
+
     def test_features_recomputed_from_the_stored_series(self):
         for case in DATA["cases"]:
             origin = case["origin_ms"]

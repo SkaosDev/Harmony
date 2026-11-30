@@ -1,4 +1,7 @@
-"""Compare the fixed WP-A1 candidates. D-3 is only read with --confirm-d3."""
+"""Compare the fixed WP-A1 candidates. D-3 is only read with --confirm-d3.
+
+--add-stress MODEL adds the stress blocks to the saved model (TODO 6.18): it prints the stress CV
+on D-1 + D-2, then fits stress on all waves, without refitting energy or valence."""
 import argparse
 import json
 from pathlib import Path
@@ -58,6 +61,27 @@ def decision(cv, d3):
     }
 
 
+def stress_cv(table):
+    """Stress AUROC of time alone and of the app rule (17 features if raw_hr_30, else time), per
+    participant fold (TODO 6.18). Aggregates only."""
+    sigmoid = lambda z: 1 / (1 + np.exp(-z))
+    out = []
+    for train, test in folds(table.participant):
+        a, b = table.iloc[train], table.iloc[test]
+        time, body = fit(a, TIME, "stress"), fit(a, FEATURES_V2, "stress")
+        out.append((scores(b.stress_high, sigmoid(logits(time, b, TIME)))[0],
+                    scores(b.stress_high, sigmoid(mixed_logits(body, time, b, FEATURES_V2)))[0]))
+    return np.array(out)
+
+
+def add_stress(saved, table):
+    """The saved v3 model plus `stress` and `stress_time_only` fitted on `table` (TODO 6.18).
+    Energy and valence are not refitted: the shared model stays frozen."""
+    if saved["features"] != list(FEATURES_V2):
+        raise ValueError("stress requires the v3 contract")
+    return {**saved, "stress": fit(table, FEATURES_V2, "stress"), "stress_time_only": fit(table, TIME, "stress")}
+
+
 def load(folder, wave):
     return pd.read_csv(folder / f"v2_{wave}.csv")
 
@@ -68,8 +92,20 @@ def main():
     parser.add_argument("--confirm-d3", type=Path, help="new aggregate JSON file for the single D-3 result")
     parser.add_argument("--final", nargs=2, type=Path, metavar=("PROOF", "MODEL"),
                         help="train locally after adoption recorded in PROOF")
+    parser.add_argument("--add-stress", type=Path, metavar="MODEL",
+                        help="add the stress blocks to the saved v3 joblib (in data/)")
     args = parser.parse_args()
     table = pd.concat([load(args.features, wave) for wave in ("D1", "D2")], ignore_index=True)
+    if args.add_stress:
+        if not args.add_stress.resolve().is_relative_to(Path("data").resolve()):
+            parser.error("the trained joblib must stay in data/")
+        cv = stress_cv(table)
+        print(f"stress, CV D-1 + D-2: time AUROC {cv[:, 0].mean():.3f} ± {cv[:, 0].std():.3f}"
+              f" | app rule AUROC {cv[:, 1].mean():.3f} ± {cv[:, 1].std():.3f}")
+        all_waves = pd.concat([table, load(args.features, "D3")], ignore_index=True)
+        # Our own file from --final, kept in data/: never load an unknown joblib.
+        joblib.dump(add_stress(joblib.load(args.add_stress), all_waves), args.add_stress)
+        return
     if args.final:
         if args.confirm_d3:
             parser.error("--final and --confirm-d3 are separate steps")

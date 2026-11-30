@@ -19,7 +19,7 @@ from personal_layer import DECAY_DAYS, ENERGY_PRIOR_STD, Observation, estimate, 
 from simulate_wp_b0 import (NOMINAL, adopt, chronological, held_out_logits, nested_selection, quantized,
                             rank, rank_rows)
 import evaluate_v2
-from evaluate_v2 import TIME, decision, fit, gate, mixed_logits
+from evaluate_v2 import TIME, add_stress, decision, fit, gate, mixed_logits
 
 
 def synthetic_answers(people, days=20, per_day=4, seed=5):
@@ -71,6 +71,31 @@ class WPB0Tests(unittest.TestCase):
         self.assertAlmostEqual(predict(params["valence_time_only"], row[0, :3]),
                                valence_time.predict_proba(row[:, :3])[0, 1], places=12)
         with tempfile.TemporaryDirectory() as folder:   # the v3 file stays under the size limit
+            self.assertLess(write_params(params, Path(folder) / "model_params.json"), MAX_BYTES)
+
+    def test_stress_blocks_are_added_without_refitting_the_others(self):
+        rng = np.random.default_rng(3)
+        table = pd.DataFrame(rng.normal(size=(64, 17)), columns=F.FEATURES_V2)
+        for label, column in (("arousal", "hour_sin"), ("valence", "raw_hr_30"), ("stress", "z_hr_30")):
+            table[f"{label}_high"] = (table[column] > 0).astype(int)
+        saved = {"features": list(F.FEATURES_V2), "label": "arousal_high",
+                 "model": fit(table, F.FEATURES_V2, "arousal"),
+                 "time_only_features": list(TIME), "time_only": fit(table, TIME, "arousal"),
+                 "valence": fit(table, F.FEATURES_V2, "valence"),
+                 "valence_time_only": fit(table, TIME, "valence")}
+        before = build_params(saved)
+        saved = add_stress(saved, table)
+        params = build_params(saved)
+        for key in before:                                # energy and valence untouched
+            self.assertEqual(params[key], before[key])
+        self.assertEqual(params["stress"]["features"], list(F.FEATURES_V2))
+        self.assertEqual(params["stress_time_only"]["features"], list(TIME))
+        row = table.loc[[0], list(F.FEATURES_V2)].to_numpy()
+        self.assertAlmostEqual(predict(params["stress"], row[0]),
+                               saved["stress"].predict_proba(row)[0, 1], places=12)
+        self.assertAlmostEqual(predict(params["stress_time_only"], row[0, :3]),
+                               saved["stress_time_only"].predict_proba(row[:, :3])[0, 1], places=12)
+        with tempfile.TemporaryDirectory() as folder:   # all blocks stay under the size limit
             self.assertLess(write_params(params, Path(folder) / "model_params.json"), MAX_BYTES)
 
     def test_v2_uses_raw_hr_even_without_baseline(self):
