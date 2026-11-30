@@ -2,7 +2,8 @@ import Foundation
 import SwiftData
 
 /// Energy and positivity of each library song (TODO 2.34, PROJECT.md §7): MuSe first, then the
-/// LLM through the Worker, then the neutral 0.5 / 0.5. Results are kept in `SongScore`; a song
+/// LLM through the Worker (with up to 3 MuSe songs of the same artist as anchors, TODO 7.15), then
+/// the neutral 0.5 / 0.5. Results are kept in `SongScore`; a song
 /// that has one is never looked up or sent again, except a neutral one in the daily retry (TODO 7.16).
 /// An LLM score, new or earlier, is averaged with the MuSe neighbours' guess (TODO 7.12, E3).
 struct SongScorer {
@@ -67,7 +68,8 @@ struct SongScorer {
             let batch = toSend[start..<min(start + WorkerClient.batchSize, toSend.count)]
             let pairs: [SongPair?]
             do {
-                pairs = try await worker.score(batch.map(\.song))
+                let anchors = muse.anchors(for: batch.map(\.track.artists))
+                pairs = try await worker.score(zip(batch, anchors).map { $0.song.with(anchors: $1) })
             } catch WorkerError.rejected {
                 pairs = Array(repeating: nil, count: batch.count)
             } catch {

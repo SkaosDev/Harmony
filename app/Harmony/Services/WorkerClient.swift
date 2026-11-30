@@ -1,14 +1,37 @@
 import Foundation
 
-/// A song as the Worker receives it: title and artists only, nothing else leaves the phone
-/// (PROJECT.md §7.1, §11). Cut to the limits the Worker checks (`worker/src/validate.ts`).
-struct WorkerSong: Encodable, Equatable {
+/// A song as the Worker receives it: title and artists, plus up to 3 public MuSe songs of the same
+/// artist with their MuSe scores (A3, TODO 7.15); nothing else leaves the phone (PROJECT.md §7.1,
+/// §11). Cut to the limits the Worker checks (`worker/src/validate.ts`).
+nonisolated struct WorkerSong: Encodable, Equatable {
     static let maxTitle = 200
     static let maxArtists = 10
     static let maxArtist = 100
+    static let maxAnchors = 3
+
+    /// A MuSe song of the same artist and its MuSe percentiles, shown to the LLM as a reference.
+    struct Anchor: Encodable, Equatable {
+        let title: String
+        let artist: String
+        let energy: Double
+        let positivity: Double
+
+        /// Nil when the Worker would refuse it: blank title or artist, a score outside 0…1.
+        init?(title: String, artist: String, energy: Double, positivity: Double) {
+            let title = WorkerSong.cut(title, to: WorkerSong.maxTitle)
+            let artist = WorkerSong.cut(artist, to: WorkerSong.maxArtist)
+            guard !title.isEmpty, !artist.isEmpty, (0...1).contains(energy), (0...1).contains(positivity) else { return nil }
+            self.title = title
+            self.artist = artist
+            self.energy = energy
+            self.positivity = positivity
+        }
+    }
 
     let title: String
     let artists: [String]
+    /// Nil without anchors: the song is then sent as before A3.
+    private(set) var anchors: [Anchor]?
 
     /// Nil when the Worker would refuse the song: blank title or no artist.
     init?(title: String, artists: [String]) {
@@ -19,8 +42,15 @@ struct WorkerSong: Encodable, Equatable {
         self.artists = Array(artists)
     }
 
+    /// The same song with these anchors (at most 3 kept); none gives the song without anchors.
+    func with(anchors: [Anchor]) -> WorkerSong {
+        var song = self
+        song.anchors = anchors.isEmpty ? nil : Array(anchors.prefix(Self.maxAnchors))
+        return song
+    }
+
     /// Trimmed, then at most `max` UTF-16 units (JavaScript's `length`), never inside a character.
-    private static func cut(_ text: String, to max: Int) -> String {
+    fileprivate static func cut(_ text: String, to max: Int) -> String {
         var result = ""
         var length = 0
         for character in text.trimmingCharacters(in: .whitespacesAndNewlines) {
@@ -56,6 +86,8 @@ enum WorkerError: Error, Equatable {
 final class WorkerClient {
     /// Most songs per request, as the Worker accepts.
     static let batchSize = 50
+    /// Largest body the Worker reads (`MAX_BODY_BYTES`).
+    static let maxBodyBytes = 64 * 1024
 
     private let scoreURL: URL
     private let auth: SpotifyAuth
@@ -82,7 +114,11 @@ final class WorkerClient {
     /// valid pair for it. A token Spotify refuses (401) is refreshed once and the request sent again.
     func score(_ songs: [WorkerSong]) async throws -> [SongPair?] {
         precondition((1...Self.batchSize).contains(songs.count), "1 to \(Self.batchSize) songs per request")
-        let body = try JSONEncoder().encode(["songs": songs])
+        var body = try JSONEncoder().encode(["songs": songs])
+        // The Worker refuses a body over 64 KB: such a batch goes without its anchors.
+        if body.count > Self.maxBodyBytes {
+            body = try JSONEncoder().encode(["songs": songs.map { $0.with(anchors: []) }])
+        }
         var refreshed = false
         while true {
             var request = URLRequest(url: scoreURL)

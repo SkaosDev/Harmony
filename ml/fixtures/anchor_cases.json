@@ -1,0 +1,236 @@
+{
+ "source": "ml/make_anchor_cases.py (song_anchors of ml/llm_check.py on app/Harmony/Resources/muse.sqlite)",
+ "cases": [
+  {
+   "title": "Harmony anchor case 1",
+   "artists": [
+    "0167. [1973] Boudewijn de Groot"
+   ],
+   "anchors": [
+    {
+     "title": "Jimmy",
+     "artist": "0167. [1973] Boudewijn de Groot",
+     "energy": 0.399117787580138,
+     "positivity": 0.6536705147720581
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 2",
+   "artists": [
+    "091"
+   ],
+   "anchors": [
+    {
+     "title": "Carne Cruda",
+     "artist": "091",
+     "energy": 0.5407551027210808,
+     "positivity": 0.8237130698547794
+    },
+    {
+     "title": "¿Qué fue del siglo XX_",
+     "artist": "091",
+     "energy": 0.7773246963922623,
+     "positivity": 0.8876512483194631
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 3",
+   "artists": [
+    "10,000 Maniacs"
+   ],
+   "anchors": [
+    {
+     "title": "Circle Dream",
+     "artist": "10,000 Maniacs",
+     "energy": 0.1553982733525183,
+     "positivity": 0.22029755224941944
+    },
+    {
+     "title": "Verdi Cries",
+     "artist": "10,000 Maniacs",
+     "energy": 0.1645648381684648,
+     "positivity": 0.5465272608082132
+    },
+    {
+     "title": "These Are Days",
+     "artist": "10,000 Maniacs",
+     "energy": 0.6311374318063132,
+     "positivity": 0.8427573026966367
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 4",
+   "artists": [
+    "13 & God"
+   ],
+   "anchors": [
+    {
+     "title": "Low Heaven",
+     "artist": "13 & God",
+     "energy": 0.08694347840579549,
+     "positivity": 0.6535705158831568
+    },
+    {
+     "title": "Soft Atlas",
+     "artist": "13 & God",
+     "energy": 0.4043177298030022,
+     "positivity": 0.6679703558849346
+    },
+    {
+     "title": "If",
+     "artist": "13 & God",
+     "energy": 0.5620493105632159,
+     "positivity": 0.5368718125354163
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 5",
+   "artists": [
+    "0lд"
+   ],
+   "anchors": [
+    {
+     "title": "۞",
+     "artist": "0lд",
+     "energy": 0.8478350240552883,
+     "positivity": 0.5285052388306797
+    },
+    {
+     "title": "ÇΣῥhΣŪŠ",
+     "artist": "0lд",
+     "energy": 0.8478350240552883,
+     "positivity": 0.5285052388306797
+    },
+    {
+     "title": "رسالة ● •",
+     "artist": "0lд",
+     "energy": 0.8478350240552883,
+     "positivity": 0.5285052388306797
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 6",
+   "artists": [
+    "9 Lazy 9"
+   ],
+   "anchors": [
+    {
+     "title": "Cosa",
+     "artist": "9 Lazy 9",
+     "energy": 0.058482683525738606,
+     "positivity": 0.1514094287841246
+    },
+    {
+     "title": "5AM",
+     "artist": "9 Lazy 9",
+     "energy": 0.301091098987789,
+     "positivity": 0.4060343773958067
+    },
+    {
+     "title": "It's Late",
+     "artist": "9 Lazy 9",
+     "energy": 0.5124498616682037,
+     "positivity": 0.6156876034710725
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 7",
+   "artists": [
+    "志方あきこ"
+   ],
+   "anchors": [
+    {
+     "title": "Istoria",
+     "artist": "志方あきこ",
+     "energy": 0.2000755547160587,
+     "positivity": 0.17669803668848125
+    },
+    {
+     "title": "フェアリー",
+     "artist": "志方あきこ",
+     "energy": 0.5193164520394218,
+     "positivity": 0.36598482239086233
+    },
+    {
+     "title": "虚実の王",
+     "artist": "志方あきこ",
+     "energy": 0.8512572082532416,
+     "positivity": 0.20089221230875212
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 8",
+   "artists": [
+    "5'nizza"
+   ],
+   "anchors": [
+    {
+     "title": "Зима",
+     "artist": "5'nizza",
+     "energy": 0.12238752902745526,
+     "positivity": 0.7663525960822658
+    },
+    {
+     "title": "Нева",
+     "artist": "5'nizza",
+     "energy": 0.5669770335885157,
+     "positivity": 0.7486916812035422
+    },
+    {
+     "title": "Ja Soldat",
+     "artist": "5'nizza",
+     "energy": 0.8757847135031833,
+     "positivity": 0.9865279274674725
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 9",
+   "artists": [
+    "13 & God feat. Somebody Else"
+   ],
+   "anchors": [
+    {
+     "title": "Low Heaven",
+     "artist": "13 & God",
+     "energy": 0.08694347840579549,
+     "positivity": 0.6535705158831568
+    },
+    {
+     "title": "Soft Atlas",
+     "artist": "13 & God",
+     "energy": 0.4043177298030022,
+     "positivity": 0.6679703558849346
+    },
+    {
+     "title": "If",
+     "artist": "13 & God",
+     "energy": 0.5620493105632159,
+     "positivity": 0.5368718125354163
+    }
+   ]
+  },
+  {
+   "title": "Harmony anchor case 10",
+   "artists": [
+    "Nobody Known At All 406",
+    "5'nizza"
+   ],
+   "anchors": []
+  },
+  {
+   "title": "Harmony anchor case 11",
+   "artists": [
+    "!!!"
+   ],
+   "anchors": []
+  }
+ ]
+}

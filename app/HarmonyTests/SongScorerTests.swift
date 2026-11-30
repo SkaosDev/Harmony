@@ -66,6 +66,24 @@ struct SongScorerTests {
         #expect(stored["id-new"].map { ($0.origin, $0.energy, $0.positivity) } ?? (.neutral, 0, 0) == (.llm, 0.7, 0.2))
     }
 
+    /// TODO 7.15 (A3): a song of an artist MuSe knows goes with that artist's MuSe songs.
+    @Test func songsGoWithTheirArtistsMuseSongs() async throws {
+        defer { try? store.delete() }
+        server.on("/score", body: answer(2))
+        let tracks = [track("id-band", "Another Song", artists: ["Some Band", "Guest"]), track("id-new", "New Song")]
+
+        _ = try await makeScorer().score(tracks, in: context)
+
+        let request = try #require(server.requests.first { $0.url?.path() == "/score" })
+        let data = try #require(request.httpBody)
+        let body = try JSONSerialization.jsonObject(with: data) as? [String: [NSDictionary]]
+        #expect(body?["songs"] == [
+            ["title": "Another Song", "artists": ["Some Band", "Guest"],
+             "anchors": [["title": "Song For Nobody", "artist": "Some Band", "energy": 0.30, "positivity": 0.60]]],
+            ["title": "New Song", "artists": ["Unknown Artist"]],
+        ])
+    }
+
     @Test func sendsBatchesOfFifty() async throws {
         defer { try? store.delete() }
         [50, 50, 20].forEach { server.on("/score", body: answer($0)) }

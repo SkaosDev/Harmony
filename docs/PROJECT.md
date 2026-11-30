@@ -1506,6 +1506,39 @@ pas le modèle de phrases anglais (« Unable to locate Asset for sentence embedd
 de parité ne tourne que là où le modèle existe, et Debug › Scores dit « MuSe neighbours: ready »,
 « no sentence model » ou « missing » ; le reste des tests passe un modèle de remplacement.
 
+**A3 — ancres MuSe dans la requête au LLM (TODO 7.15, 1er déc. 2026)** —
+`python ml/llm_check.py --part test --anchors` (réglages fixés au §3 avant l'essai ; batch
+`msgbatch_01NEBtmgN9bAcfXbaGQkveRe`, 40 requêtes réussies, 2 morceaux sans paire valide comptés 0,5,
+US$0,0172 ; sortie `data/llm_check_v3_test_anchors.log`). Les 2 000 morceaux test de l'essai 3,
+contre MuSe :
+
+| Morceaux | Variante | Spearman énergie | MAE | Spearman positivité | MAE |
+|---|---|---|---|---|---|
+| tous (2 000) | essai 3 | 0,258 | 0,256 | 0,316 | 0,250 |
+| tous (2 000) | **avec ancres** | **0,313** | 0,251 | **0,375** | 0,231 |
+| tous (2 000) | moyenne E3, essai 3 | 0,346 | 0,227 | 0,392 | 0,222 |
+| tous (2 000) | moyenne E3, avec ancres | 0,368 | 0,221 | 0,423 | 0,213 |
+| avec ancres (1 669) | essai 3 → avec ancres | 0,271 → 0,348 | 0,252 → 0,243 | 0,347 → 0,407 | 0,244 → 0,223 |
+| sans ancre (331) | essai 3 → avec ancres | 0,204 → 0,177 | 0,276 → 0,291 | 0,159 → 0,204 | 0,281 → 0,272 |
+
+Critère : moyenne des deux Spearman 0,344 contre 0,287 (+0,057), énergie +0,056 et positivité
++0,059, aucune dimension en baisse → **meilleur, adopté**. Secondaire, sans décider : le gain vient
+des 1 669 morceaux avec ancres ; les 331 sans ancre (requête identique, mais lot différent) perdent
+0,028 en énergie et gagnent 0,045 en positivité, soit du bruit d'un lot à l'autre ; la moyenne E3 gagne
+encore (+0,022 / +0,031). La règle 2.31 (Spearman ≥ 0,4 et MAE < 0,25) n'est toujours pas atteinte
+par le LLM seul.
+Portage (1er déc. 2026) : Worker redéployé avec `npx wrangler deploy` (version `8db70111`, tests
+Worker 77/77, `/health` 200) ; une requête sans ancre reste octet pour octet celle d'avant, donc les
+versions plus anciennes de l'app sont servies comme avant. Dans l'app, `MuseCatalog.anchors` choisit
+les ancres comme `song_anchors` sur tout `muse.sqlite` (un morceau envoyé au Worker n'est pas dans
+MuSe) et `SongScorer` les joint à chaque lot ; `WorkerSong.Anchor` coupe titre et artiste aux
+limites du Worker et refuse une note hors de 0…1 ; un lot dont le corps passerait 64 Ko part sans
+ancres. Parité : `python ml/make_anchor_cases.py` → `ml/fixtures/anchor_cases.json` (11 cas :
+1 à 8 morceaux, l'artiste le plus fréquent, égalités d'énergie, apostrophe, feat., second artiste
+ignoré, artiste inconnu, clé vide) ; tests `MuseAnchorTests`, `WorkerAnchorTests`,
+`SongScorerTests.songsGoWithTheirArtistsMuseSongs`. Les notes LLM déjà en place ne sont pas
+redemandées.
+
 ### 7.1 Le Worker (seul composant cloud)
 Code : `worker/` (TypeScript, Wrangler, SDK Anthropic ; commandes dans `worker/README.md`).
 Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (ignoré par Git).
@@ -1513,7 +1546,9 @@ Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (
 - `POST /score`, en-tête `Authorization: Bearer <jeton d'accès Spotify>`, corps
   `{"songs":[{"title":"…","artists":["…"]}]}` : 1 à 50 morceaux, titre de 1 à 200 caractères,
   1 à 10 artistes de 1 à 100 caractères, corps ≤ 64 Ko (lecture arrêtée au-delà), aucun autre
-  champ (TODO 2.24).
+  champ (TODO 2.24). Depuis le 1er déc. 2026 (A3, TODO 7.15), chaque morceau peut porter
+  `"anchors":[{"title":"…","artist":"…","energy":0.42,"positivity":0.71}]` : 0 à 3 morceaux MuSe
+  publics du même artiste, titre ≤ 200 et artiste ≤ 100 caractères, notes dans 0…1 ; facultatif.
 - Réponse 200 `{"scores":[{"energy":0.42,"positivity":0.71} | null, …]}`, même ordre et même
   longueur que `songs` ; `null` = pas de paire valide pour ce morceau → neutre dans l'app.
 - Codes : 400 entrée invalide · 401 jeton absent ou refusé par Spotify · 403 compte hors liste ·
@@ -1881,7 +1916,8 @@ Stress jamais suggéré.)*
 ## 11. Confidentialité et sécurité (résumé)
 - Santé : sur le téléphone uniquement, résumés horaires/nocturnes, échantillons bruts jetés.
 - Jetons Spotify dans le Keychain ; HTTPS uniquement ; aucune clé dans l'app.
-- Le LLM ne reçoit que titres et artistes.
+- Le LLM ne reçoit que titres et artistes, plus, depuis A3 (1er déc. 2026), jusqu'à 3 morceaux MuSe
+  publics du même artiste avec leurs notes MuSe publiques : rien qui vienne de la personne.
 - L'utilisateur peut tout voir, exporter, supprimer (FR13).
 - Pas de nom d'émotion affiché, pas de promesse médicale (NFR7).
 - **Revue des secrets (TODO 3.23, 23 nov.)** : aucun fichier de secrets suivi ni jamais commité
