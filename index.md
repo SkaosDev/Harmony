@@ -475,7 +475,15 @@ From November 30 to December 1, we tested seven ways to improve the estimate (M2
 - **Recent state (M3).** The offset forgets in about two days, so it already weighs the last answers; a second term counts them twice.
 - **Ordinal layer (M6).** It gains in only 3 of 5 folds on the 7 levels. On the 3-level answers of the app it gains in all five, but that was not the rule; it is left as a new test to write down first.
 - **Minute-by-minute heart rate (M4).** The last five minutes matter most, but the sequence does not beat the 17 inputs, and the Apple Watch measures heart rate only every 4 to 5 minutes, so the app would see less than this simulation.
-- **Training on the phone with Core ML (M8).** Core ML updates a whole layer with small gradient steps; with 20 steps and no prior, the bias barely moves and the weights overfit fewer than 28 answers. The offset, solved by Newton steps with a prior, stays.
+- **Training on the phone with Core ML (M8).** Core ML updates a whole layer with small gradient steps; with 20 steps and no prior, the bias barely moves and the weights overfit fewer than 28 answers. The offset, solved by Newton steps with a prior, stays. The Core ML model only runs in shadow, from a Debug button, and nothing else reads it.
+
+**Other changes to the app.**
+
+- **Song preference (A1).** In the queues of the same situation, a like (-0.10), a song heard to the end (-0.05) and a skip (+0.15) change a song's cost, fading over 14 days and capped at ±0.3. These constants are provisional, chosen without data.
+- **Two skips (A2).** After two skips in a row, the rest of the queue is planned again from the energy of the last song heard in full and played as a new playlist, once per queue.
+- **Daily rescoring (A4).** Once a day, songs left with the neutral score are sent again; a failure of the Worker loses no score.
+- **Your week (B2).** A new page in Settings shows the queues of the last seven days by situation, the "Did it fit?" answers and skips per day, sleep with its gaps (an unknown night is a gap, never 0), the energy rhythm of the day, and how often Harmony matched the person's last answers (M9).
+- **Apple Intelligence (D1).** When the on-device model of iOS 26 is ready, the player's reason and the week summary are rephrased on the phone, from the fixed sentence or the counts alone. A filter keeps one short line with no banned word and no number other than the given counts; otherwise the fixed sentence stays.
 
 ### H. Explaining the Estimate
 
