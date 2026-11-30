@@ -170,6 +170,65 @@ dans le plus de plis externes (égalité : plus petite log-loss interne moyenne)
 log-loss externe moyenne n'est pas inférieure à celle du réglage nominal (`T` = 2, `τ_E` = 1) :
 on garde alors le nominal. `τ_V` reste 1,5 (pilote énergie seulement).
 
+**Précisions Phase 7, fixées avant les résultats (30 nov. 2026).** Les critères d'adoption sont
+ceux de la spec Phase 7 (§3–§5) ; ce bloc fixe les réglages qu'elle laisse ouverts, avant toute
+exécution sur données réelles. Code commun : `ml/phase7_common.py`.
+- **Commun aux pistes M.** D-1 + D-2 (`v2_*.csv`), 5 plis de `train.folds` ; dans chaque pli, les
+  modèles communs (énergie, valence, stress : 17 features et heure seule, règle app) sont refaits
+  sur les seuls participants d'entraînement. Simulation chronologique de WP-B0 : 3 graines (0, 1,
+  2), **2 réponses par jour**, `T` = 2 j, `τ_E` = 2, `τ_V` = 1,5, fenêtre 14 j, étiquette passée
+  (≥ 5 réponses). Jour d'utilisation compté depuis la première réponse tirée. « Groupe » = pli
+  externe ; l'AUROC d'un pli poole ses personnes et ses graines ; Δ = AUROC du candidat − AUROC de
+  la référence, pli par pli. Série principale à **3 niveaux** (−2 / 0 / +2, comme la
+  notification) ; 7 niveaux en secondaire, rapportés sans décider (sauf M6). Score principal =
+  couche personnelle **pure** (`σ(z + b)`, colonne « personnel en ombre » de WP-B0) ; « rang puis
+  personnel » en secondaire. Quand un réglage est choisi « sur plis internes », les logits communs
+  des participants d'entraînement viennent de modèles qui ne les ont pas vus.
+- **D-3.** Ouverte une seule fois, et seulement pour une piste dont un candidat passe son critère
+  CV : preuve `data/results/phase7-<piste>.json` en création exclusive (calcul avant écriture),
+  modèles communs refaits sur D-1 + D-2. Le résultat est rapporté ; il ne décide que pour M4.
+- **M2 (stress).** Étiquette commune aux 4 candidats : réponse de stress au-dessus de la moyenne des
+  réponses de stress tirées des 14 j précédents (≥ 5). a = rang de `σ(z_S)` (bloc stress, règle
+  app) parmi les prédictions stress de la personne sur la grille de référence (≥ 32 points, sinon
+  brut), comme `CurrentState.stressRank` ; b = `1 − σ(z_V + b_V)`, `b_V` appris des réponses
+  d'agrément tirées ; c = `σ(z_S + b_S)`, `b_S` appris des réponses de stress tirées (`τ_S` = 2,
+  `T` = 2) ; d = `σ(w₁·(−(z_V + b_V)) + w₂·(z_E + b_E))`, LR sans intercept ajustée sur les sorties
+  chronologiques des plis internes. Critère sur les jours 4–14.
+- **M3 (état récent).** `d` = dernière réponse tirée avant t (âge > 0) moins la moyenne des réponses
+  tirées des 14 j avant t (≥ 5, sinon pas de terme) ; terme `β · d · exp(−Δt/h)`, Δt en heures,
+  ajouté au logit à la prédiction seulement (`b` appris comme aujourd'hui). Grille `h` ∈ {1, 3, 6}
+  × `β` ∈ {0 ; 0,1 ; 0,2 ; 0,3 ; 0,5} ; dans chaque pli externe, la paire de plus petite log-loss
+  énergie sur plis internes. Critère sur l'AUROC énergie, tous jours.
+- **M5 (hiérarchique).** `y ~ σ(z + c + u_i)`, `u_i ~ N(0, σ²)`, `z` = logit commun hors pli en
+  décalage, `y` = étiquette passée à 3 niveaux calculée sur **toutes** les réponses de la personne ;
+  `c` et `σ` par maximum de la vraisemblance marginale approchée par Laplace (scipy). `τ = σ`.
+  ICC = σ² / (σ² + π²/3) pour énergie, agrément et stress (σ ajusté sur tout D-1 + D-2 pour la
+  valeur rapportée ; σ des plis d'entraînement pour le critère). Critère appliqué séparément à
+  `τ_E` (énergie) et `τ_V` (agrément), tous jours.
+- **M6 (ordinal).** Réponses à **7 niveaux** en série principale (3 niveaux en secondaire).
+  `P(Y ≤ k) = σ(θ_k − γ·z − b)`, seuils θ et échelle γ appris sur les plis d'entraînement ; `b` par
+  Newton (10 pas), a priori N(0, `τ_E`²), oubli `exp(−âge/T)`, sur les niveaux des réponses tirées
+  des 14 j ; sortie `P(Y > m)`, `m` = moyenne des réponses tirées des 14 j précédents. Référence :
+  couche binaire sur les mêmes réponses à 7 niveaux.
+- **M7 (confiance).** Probabilité jugée = celle de l'app (rang puis personnel, énergie 3 niveaux).
+  `p̃ = σ(ℓ / √(1 + π·v/8))`, `ℓ = logit p`, `v` = 1/H au `b` final quand le personnel sert, 0
+  sinon ; confiance `s = |p̃ − 0,5|`. Seuil d'une couverture q = quantile (1 − q) de `s` sur les
+  participants d'entraînement (split conforme) ; q ∈ {60, 70, 80, 90} % choisi par meilleur AUROC
+  couvert sur plis internes. Adopté si l'AUROC couvert externe (5 plis poolés) dépasse de ≥ +0,02
+  l'AUROC à 100 %. Dans l'app, l'abstention ne touche que les règles qui lisent `e0` (Wind-down,
+  Low energy). Fiabilité et ECE à 10 classes égales : modèle commun hors pli (étiquette
+  `arousal_high`) et couche personnelle simulée (étiquette passée).
+- **M4.** 60 min avant la réponse ; FC par minute z-scorée par la référence personnelle 7–14 j ;
+  log des pas par minute ; masque inconnu (jamais 0). MLP : couches {16} ou {32}, `alpha` ∈ {1e-3,
+  1e-2, 1e-1} ; filtres fixes (moyenne, pente, écart sur 5, 15, 30 min) + LR, `C` ∈ {0,01 ; 0,1 ;
+  1} ; choix sur plis internes. Référence : LR v3 règle app.
+- **M8.** Biais seul (variante : biais et poids), SGD, taux 0,05, 20 époques, réponses étiquetées
+  des 14 j, poids d'échantillon `exp(−âge/T)`, départ = LR v3 ; comparé au décalage `b_E` pur.
+- **E3.** `k` ∈ {5, 10, 20, 50} choisi sur les 1 000 morceaux dev de `llm_check.py` ; critère sur
+  les 2 000 morceaux test, jamais voisins d'eux-mêmes.
+- **R1.** Environnement synthétique : récompense = `σ(θ_s · [1, e0, v0, stress])` + bruit, θ tirés
+  par stratégie, 3 stratégies, 500 files × 200 répétitions ; regret cumulé moyen ; illustratif.
+
 ## 4. Architecture
 
 
