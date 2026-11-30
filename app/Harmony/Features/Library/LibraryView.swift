@@ -51,7 +51,7 @@ struct LibraryView: View {
                                 title: track.title, detail: track.artists.joined(separator: ", ")) {
                             switch origins[track.spotifyId] {
                             case .muse: Badge("MUSE", background: Theme.blue, foreground: .black)
-                            case .llm: Badge("Estimated", background: Situation.lowEnergy.color, foreground: Theme.textPrimary)
+                            case .llm, .blend: Badge("Estimated", background: Situation.lowEnergy.color, foreground: Theme.textPrimary)
                             case .neutral, nil: EmptyView()
                             }
                         }

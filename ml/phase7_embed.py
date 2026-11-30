@@ -1,6 +1,6 @@
 """E3 (TODO 7.12): song scores from Apple sentence embeddings and the nearest MuSe songs.
 
-Usage: python ml/phase7_embed.py [--db data/muse/muse.sqlite] [--figures | --redraw]
+Usage: python ml/phase7_embed.py [--db data/muse/muse.sqlite] [--figures | --redraw | --export-app]
 Embeds "title — artists — genre" with NLEmbedding (ml/embed_songs.swift, macOS only), then
 predicts the energy and positivity of the trial-3 songs of ml/llm_check.py from their k nearest
 MuSe songs (cosine-weighted mean). k is chosen on the 1,000 dev songs; the criterion is applied on
@@ -206,13 +206,77 @@ def figure(test: pd.DataFrame, llm: pd.DataFrame, knn: pd.DataFrame, result: dic
     mf.save(fig, "e3-embeddings")
 
 
+APP_VECTORS = ROOT / "app" / "Harmony" / "Resources" / "muse_vectors.f16"
+APP_INFO = ROOT / "app" / "Harmony" / "Resources" / "muse_vectors.json"
+FIXTURE = ROOT / "ml" / "fixtures" / "embed_cases.json"
+
+
+def unit_f16(vectors: np.ndarray) -> np.ndarray:
+    """Rows scaled to length 1, then stored as Float16 (the app's reference, TODO 7.12)."""
+    norm = np.linalg.norm(vectors, axis=1, keepdims=True)
+    return np.divide(vectors, norm, out=np.zeros_like(vectors), where=norm > 0).astype("<f2")
+
+
+def export_app(db: Path) -> dict:
+    """The adopted E3 in the app: every MuSe song's vector (match_key order, unit rows, Float16),
+    its info file, the Float16 check on dev, and the Swift parity fixture."""
+    muse, dev, test, _ = load(db)
+    saved = json.loads(PROOF.read_text())
+    k = {d: saved["k"][d]["k"] for d in DIMENSIONS}
+    genres = artist_genres(muse)
+    vectors = embed(texts(muse, genres))
+    reference = unit_f16(vectors)
+    APP_VECTORS.write_bytes(reference.tobytes())
+    keys = "\n".join(muse.match_key)
+    info = {"count": len(muse), "dimension": int(vectors.shape[1]), "revision": 1, "order": "match_key",
+            "k": k, "keys_sha256": hashlib.sha256(keys.encode()).hexdigest()}
+    APP_INFO.write_text(json.dumps(info, indent=2) + "\n")
+
+    # Float16 against the Float32 run, on dev (reference without dev and test, as in the evaluation).
+    held = set(dev.match_key) | set(test.match_key)
+    sub = muse[~muse.match_key.isin(held)].reset_index(drop=True)
+    sub_genres = artist_genres(sub)
+    # Same texts and order as compute(), so the evaluation's cache is reused.
+    sub_v, dev_v, _ = np.split(embed(texts(sub, sub_genres) + texts(dev, sub_genres) + texts(test, sub_genres)),
+                               [len(sub), len(sub) + len(dev)])
+    check = {}
+    for name, ref in (("float32", sub_v), ("float16", unit_f16(sub_v).astype(np.float32))):
+        index, similarity = neighbours(dev_v, ref)
+        check[name] = {d: spearman(knn_predict(index, similarity, sub[d].to_numpy(), k[d]), dev[d]) for d in DIMENSIONS}
+
+    # Parity fixture: 40 reference rows, 4 queries as the model returns them, expected predictions.
+    rng = np.random.default_rng(406)
+    rows = np.sort(rng.choice(len(muse), 40, replace=False))
+    queries = vectors[rng.choice(len(muse), 4, replace=False)].astype(np.float32)
+    ref = reference[rows].astype(np.float32)
+    values = {d: muse[d].to_numpy()[rows] for d in DIMENSIONS}
+    # The app's definition: unit query against the stored Float16 rows as they are (not renormalized).
+    unit_q = queries / np.linalg.norm(queries, axis=1, keepdims=True)
+    sims = (unit_q @ ref.T).astype(np.float32)
+    index = np.argsort(-sims, axis=1, kind="stable")
+    similarity = np.take_along_axis(sims, index, axis=1)
+    expected = [{d: float(knn_predict(index[i:i + 1], similarity[i:i + 1], values[d], k[d])[0]) for d in DIMENSIONS}
+                for i in range(len(queries))]
+    sample = [song_text(r.title, r.artists, genres.get(artist_key(r.match_key))) for r in muse.iloc[rows[:3]].itertuples()]
+    fixture = {"k": k, "reference": ref.tolist(), "energy": values["energy"].tolist(),
+               "positivity": values["positivity"].tolist(), "queries": queries.tolist(), "expected": expected,
+               "texts": sample, "text_vectors": vectors[rows[:3]].astype(np.float32).tolist()}
+    FIXTURE.write_text(json.dumps(fixture) + "\n")
+    return {"info": info, "dev_spearman": check, "bytes": APP_VECTORS.stat().st_size}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", type=Path, default=ROOT / "data" / "muse" / "muse.sqlite")
     ap.add_argument("--figures", action="store_true", help="also draw docs/figures/e3-embeddings")
     ap.add_argument("--redraw", action="store_true",
                     help="only redraw the figure: recomputes from the cached vectors, checks it against the proof")
+    ap.add_argument("--export-app", action="store_true",
+                    help="write the app's Float16 MuSe vectors, their info file and the Swift fixture")
     args = ap.parse_args()
+    if args.export_app:
+        print(json.dumps(export_app(args.db), indent=2))
+        return
     if args.redraw:
         result, *rest = compute(args.db)
         saved = json.loads(PROOF.read_text())

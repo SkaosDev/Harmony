@@ -62,7 +62,7 @@ enum PilotExport {
 
     struct Item: Codable, Equatable {
         let position: Int
-        /// "muse", "llm", "neutral"; nil for a library song whose score is gone.
+        /// "muse", "llm", "blend", "neutral"; nil for a library song whose score is gone.
         let origin: String?
         let suggestion: Bool
     }

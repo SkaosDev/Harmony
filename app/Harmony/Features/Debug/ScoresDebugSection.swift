@@ -19,12 +19,15 @@ struct ScoresDebugSection: View {
         let library = tracks.compactMap { byId[$0.spotifyId] }
         Section {
             Button("Score songs") { score() }
-            ForEach([ScoreOrigin.muse, .llm, .neutral], id: \.self) { origin in
+            ForEach([ScoreOrigin.muse, .llm, .blend, .neutral], id: \.self) { origin in
                 LabeledContent("Library: \(origin.rawValue)", value: library.count { $0.origin == origin }, format: .number)
             }
             LabeledContent("Library: not scored", value: tracks.count - library.count, format: .number)
             LabeledContent("MuSe coverage", value: LibraryFigures.museCoverage(tracks: tracks, scores: scores)
                 .map { $0.formatted(.percent.precision(.fractionLength(1))) } ?? "–")
+            // E3 (TODO 7.12): the LLM scores are averaged with the MuSe neighbours only when both are here.
+            LabeledContent("MuSe neighbours", value: MuseNeighbours.bundled == nil ? "missing"
+                           : MuseNeighbours.sentenceVectors(["Harmony"]) == nil ? "no sentence model" : "ready")
             if let lastRun {
                 Text(lastRun).font(.caption)
             }
@@ -53,12 +56,13 @@ struct ScoresDebugSection: View {
             do {
                 let clock = ContinuousClock()
                 let start = clock.now
-                let scorer = SongScorer(muse: try MuseCatalog.bundled(), worker: demoMode ? nil : WorkerClient.live())
+                let scorer = SongScorer(muse: try MuseCatalog.bundled(), worker: demoMode ? nil : WorkerClient.live(),
+                                        neighbours: { MuseNeighbours.bundled })
                 let summary = try await scorer.score(tracks, in: context)
                 let duration = (clock.now - start).formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1)))
                 lastRun = "\(tracks.count) songs in \(duration): \(summary.alreadyScored) already scored, "
                     + "MuSe \(summary.museBySpotifyId) by ID + \(summary.museByTitle) by title, "
-                    + "LLM \(summary.llm), neutral \(summary.neutral), not scored \(summary.unscored)."
+                    + "LLM \(summary.llm) (blended \(summary.blended)), neutral \(summary.neutral), not scored \(summary.unscored)."
                 print("Song scores: \(lastRun!)")
                 if let error = summary.workerError {
                     message = "Worker: \(error)"

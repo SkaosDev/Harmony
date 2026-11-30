@@ -121,6 +121,18 @@ nonisolated final class MuseCatalog {
         return songs
     }
 
+    /// Every MuSe song in `match_key` order, the order of the E3 vectors (TODO 7.12).
+    func allSongs() -> [(matchKey: String, genre: String, energy: Double, positivity: Double)] {
+        guard let statement = try? prepare("SELECT match_key, genre, energy, positivity FROM songs ORDER BY match_key") else { return [] }
+        defer { sqlite3_finalize(statement) }
+        var songs: [(matchKey: String, genre: String, energy: Double, positivity: Double)] = []
+        while sqlite3_step(statement) == SQLITE_ROW {
+            songs.append((String(cString: sqlite3_column_text(statement, 0)), String(cString: sqlite3_column_text(statement, 1)),
+                          sqlite3_column_double(statement, 2), sqlite3_column_double(statement, 3)))
+        }
+        return songs
+    }
+
     /// The key gives a different result for a straight `'` (a space) and a curly `’` (`'`), so
     /// "Don’t" would miss "Don't". Both spellings are tried: straight first, as most of MuSe writes
     /// it (6,595 titles with `'`, 62 with `’`), then curly (PROJECT.md §5.2).

@@ -26,7 +26,7 @@ enum DemoMode {
     /// Scores new songs: MuSe, then the LLM through the Worker (none in demo mode, TODO 2.34).
     static func scorer(_ isOn: Bool) -> SongScorer? {
         guard let muse = try? MuseCatalog.bundled() else { return nil }
-        return SongScorer(muse: muse, worker: isOn ? nil : WorkerClient.live())
+        return SongScorer(muse: muse, worker: isOn ? nil : WorkerClient.live(), neighbours: { MuseNeighbours.bundled })
     }
 
     /// An in-memory store holding the demo library and its scores.

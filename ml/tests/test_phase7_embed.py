@@ -58,6 +58,11 @@ class EmbedTests(unittest.TestCase):
         self.assertAlmostEqual(result["all_songs"]["energy"]["blend"]["mae"], np.mean([.05, .0, .1, .05]))
         self.assertEqual(result["artist_in_reference"]["energy"]["knn"]["n"], 2)
 
+    def test_app_vectors_are_unit_float16_rows(self):
+        rows = E.unit_f16(np.array([[3., 4.], [0., 0.]], dtype=np.float32))
+        self.assertEqual(rows.dtype, np.dtype("<f2"))
+        np.testing.assert_allclose(rows.astype(float), [[.6, .8], [0., 0.]], atol=1e-3)
+
     def test_decision_rule(self):
         def main(llm, knn, blend):
             return {d: {"llm": {"spearman": llm[i]}, "knn": {"spearman": knn[i]}, "blend": {"spearman": blend[i]}}

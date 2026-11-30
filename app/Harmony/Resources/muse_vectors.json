@@ -1,0 +1,11 @@
+{
+  "count": 89269,
+  "dimension": 512,
+  "revision": 1,
+  "order": "match_key",
+  "k": {
+    "energy": 5,
+    "positivity": 10
+  },
+  "keys_sha256": "a609aefd1ef5bc05151f5c98a590de0666abc0d3b6bcc736c59d9b0ffabd74d1"
+}

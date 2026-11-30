@@ -1369,7 +1369,7 @@ l'accord monte avec le nombre de tags (essai 3 : 0,39–0,44 sur les morceaux à
 0,18–0,19 sur ceux à 1 tag). Le contrôle mesure donc autant le bruit de MuSe que l'erreur du LLM.
 - Ordre dans l'app (2.34, comme prévu au départ) : MuSe → Worker (Claude Haiku 5.5, prompt v3,
   effort `low`) → neutre 0,5 si le Worker échoue ou rend `null` (`origin` = `muse`, `llm` ou
-  `neutral`). 2.33 et 2.34 restent tels quels dans `docs/TODO.md`.
+  `neutral` ; depuis E3, 7.12, une note LLM moyennée avec les voisins MuSe est `blend`). 2.33 et 2.34 restent tels quels dans `docs/TODO.md`.
 - Échelle : pas de conversion en centiles dans l'app ; les scores du LLM sont déjà sur une échelle
   proche de MuSe (essai 3 : moyenne 0,50 / 0,46, écart-type 0,23 contre 0,29).
 - Pour le rapport : écrire que la règle fixée avant n'est pas atteinte (chiffres des trois essais
@@ -1410,8 +1410,25 @@ moyenne 0,370 / 0,431 (LLM 0,273 / 0,348) ; sur les 329 autres, moyenne 0,225 / 
 0,196 / 0,158 ; kNN seul 0,139 / 0,113, sous le LLM). Le gain vient donc surtout des autres
 morceaux du même artiste ; dans l'app, les morceaux à noter sont hors de MuSe, et la part de leurs
 artistes présents dans MuSe n'est pas mesurée ici. Figure `docs/figures/e3-embeddings` (prédit
-contre MuSe, trois variantes). **Portage en attente** : les vecteurs de référence font 89 269 × 512
-en Float32, ≈ 183 Mo, trop pour l'app telle quelle (choix demandé à Clément).
+contre MuSe, trois variantes).
+
+Portage (30 nov. 2026, Float16 choisi par Clément) — `python ml/phase7_embed.py --export-app` écrit
+`app/Harmony/Resources/muse_vectors.f16` (89 269 × 512 vecteurs unitaires en Float16, ordre
+`match_key`, 91 Mo, ignoré par Git : à régénérer avant un build) et `muse_vectors.json` (nombre,
+dimension, `k` = 5 / 10, empreinte SHA-256 des clés ; l'app refuse des vecteurs qui ne collent pas à
+`muse.sqlite`). Float16 contre Float32 sur dev (même référence que l'évaluation) : Spearman énergie
+0,3161 contre 0,3161, positivité 0,3436 contre 0,3437. Dans l'app (`Core/Scoring/MuseNeighbours.swift`) :
+texte « titre — artistes (séparés par « , ») — genre MuSe le plus fréquent de l'artiste »
+(`SongKey.artist` du premier artiste), vecteur `NLEmbedding` du téléphone, cosinus contre toute la
+table MuSe (Accelerate, hors du fil principal), kNN pondéré comme `knn_predict`. Chaque note LLM,
+nouvelle ou déjà en place (à la prochaine notation : import, renotation quotidienne A4, Debug),
+devient la moyenne LLM + kNN, origine `blend` (badge « Estimated » comme le LLM) ; une note n'est
+jamais moyennée deux fois. Sans vecteurs, sans modèle d'embedding ou pour un texte sans vecteur, la
+note LLM reste seule. Parité : `ml/fixtures/embed_cases.json` (40 lignes, 4 requêtes, à 1e-5) et
+vecteurs du Mac redonnés par le téléphone (à 1e-3) ; tests `MuseNeighboursTests`. Le simulateur n'a
+pas le modèle de phrases anglais (« Unable to locate Asset for sentence embedding model ») : ce test
+de parité ne tourne que là où le modèle existe, et Debug › Scores dit « MuSe neighbours: ready »,
+« no sentence model » ou « missing » ; le reste des tests passe un modèle de remplacement.
 
 ### 7.1 Le Worker (seul composant cloud)
 Code : `worker/` (TypeScript, Wrangler, SDK Anthropic ; commandes dans `worker/README.md`).
