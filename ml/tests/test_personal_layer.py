@@ -17,10 +17,12 @@ class PersonalLayerTests(unittest.TestCase):
 
     def test_header_gives_the_parameters_used(self):
         self.assertEqual((self.fixture["window_days"], self.fixture["decay_days"], self.fixture["prior_std"],
-                          self.fixture["pleasantness_prior_std"], self.fixture["minimum_past_responses"],
-                          self.fixture["newton_steps"]),
+                          self.fixture["pleasantness_prior_std"], self.fixture["stress_prior_std"],
+                          self.fixture["minimum_past_responses"], self.fixture["newton_steps"]),
                          (P.WINDOW.days, P.DECAY_DAYS, P.ENERGY_PRIOR_STD, P.PLEASANTNESS_PRIOR_STD,
-                          P.MIN_LABEL_RESPONSES, P.NEWTON_STEPS))
+                          P.STRESS_PRIOR_STD, P.MIN_LABEL_RESPONSES, P.NEWTON_STEPS))
+        import phase7_stress as S
+        self.assertEqual(P.STRESS_PRIOR_STD, S.TAU_S)        # the value the simulation adopted
 
     @staticmethod
     def date(value):

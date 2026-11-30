@@ -68,9 +68,10 @@ enum DataControl {
             },
             checkIns: try context.fetch(FetchDescriptor<CheckIn>(sortBy: [SortDescriptor(\.answeredAt)])).map {
                 .init(id: $0.id, answeredAt: $0.answeredAt, channel: $0.channel.rawValue, promptedAt: $0.promptedAt,
-                      energy: $0.energy, pleasantness: $0.pleasantness, zEnergy: $0.zEnergy, zPleasantness: $0.zPleasantness,
-                      estimateMode: $0.estimateMode?.rawValue, labelEnergy: $0.labelEnergy,
-                      labelPleasantness: $0.labelPleasantness, usableForLearning: $0.usableForLearning,
+                      energy: $0.energy, pleasantness: $0.pleasantness, stress: $0.stress, zEnergy: $0.zEnergy,
+                      zPleasantness: $0.zPleasantness, zStress: $0.zStress, estimateMode: $0.estimateMode?.rawValue,
+                      labelEnergy: $0.labelEnergy, labelPleasantness: $0.labelPleasantness, labelStress: $0.labelStress,
+                      usableForLearning: $0.usableForLearning,
                       pCommonBefore: $0.pCommonBefore, pPersonalBefore: $0.pPersonalBefore, dayOfUse: $0.dayOfUse)
             },
             prompts: try context.fetch(FetchDescriptor<PromptLog>(sortBy: [SortDescriptor(\.scheduledAt)])).map {
@@ -136,8 +137,9 @@ enum DataControl {
         }
         struct CheckInRow: Encodable {
             let id: UUID, answeredAt: Date, channel: String, promptedAt: Date?
-            let energy: Int, pleasantness: Int?, zEnergy: Double?, zPleasantness: Double?, estimateMode: String?
-            let labelEnergy: Bool?, labelPleasantness: Bool?, usableForLearning: Bool
+            let energy: Int, pleasantness: Int?, stress: Int?, zEnergy: Double?, zPleasantness: Double?
+            let zStress: Double?, estimateMode: String?
+            let labelEnergy: Bool?, labelPleasantness: Bool?, labelStress: Bool?, usableForLearning: Bool
             let pCommonBefore: Double?, pPersonalBefore: Double?, dayOfUse: Int
         }
         struct PromptRow: Encodable {

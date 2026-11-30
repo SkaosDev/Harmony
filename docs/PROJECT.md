@@ -1131,6 +1131,27 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   `PersonalLayer.confidence`, comme `posterior_variance` et `confidence` de `ml/personal_layer.py`
   (fixtures à 1e-6) ; `QueueStart.isConfident` ; `SituationSuggester` (§8). Figures
   `docs/figures/m7-reliability`, `docs/figures/m7-coverage`.
+- **M2 — stress personnel (TODO 7.2) : seul c passe ; adopté sur décision de Clément (30 nov.), avec
+  une question de stress facultative.** `python ml/phase7_stress.py --out
+  data/results/phase7-m2-cv.json` (≈ 2 min) puis `--confirm-d3`. Étiquette commune : réponse de
+  stress au-dessus de la moyenne des 14 j passés (≥ 5). Δ AUROC jours 4–14 contre a (rang du stress
+  commun) par pli, série principale (3 niveaux, couche pure) : b (agrément inversé) +0,081 / −0,021 /
+  −0,015 / −0,030 / −0,019 (1/5) ; c (`b_S` appris des réponses de stress, `τ_S` = 2) +0,319 /
+  +0,137 / +0,240 / +0,199 / +0,244 (**5/5**) ; d (agrément + énergie, poids appris) +0,071 / −0,017 /
+  +0,051 / −0,007 / +0,065 (3/5). Poolé, a / b / c / d : jours 4–7 0,538 / 0,518 / 0,726 / 0,545 ;
+  8–14 0,522 / 0,533 / 0,784 / 0,570 ; 15+ 0,525 / 0,502 / 0,788 / 0,555. Séries secondaires (sans
+  décider) : c passe 5/5 aussi à 7 niveaux (+0,06 à +0,13) et en « rang puis personnel » (3 et
+  7 niveaux) ; b et d nulle part. Lecture : ni l'agrément ni l'énergie ne remplacent une réponse de
+  stress ; le modèle commun du stress reste au niveau de l'heure. La règle (§3, spec §3 M2) demandait
+  à Clément de trancher : il adopte c, ce qui revient sur « pas de question de stress » (spec v2 §5).
+  D-3 ouverte une fois pour c (rapportée, ne décide pas ; preuve `data/results/phase7-m2.json`) :
+  106 personnes, jours 4–14, AUROC a 0,560, c 0,775 (+0,215), « rang puis personnel » 0,735
+  (+0,175). Portage : question facultative « How stressed are you right now? » (Not at all … Very,
+  7 crans) dans la feuille du check-in seulement, jamais dans la notification (maquette `V2-CheckIn`,
+  canvas v86) ; `CheckIn.stress`, `zStress`, `labelStress` (champs facultatifs, export JSON) ;
+  `PersonalLayer.stressPriorStd` = 2 (= `STRESS_PRIOR_STD`, fixtures) ; `QueueStart.s0` remplace le
+  rang du stress dans le « For you » dès 5 réponses de stress étiquetées (§8 ; seuil 0,7 gardé,
+  provisoire : il n'a pas été choisi pour une probabilité). Figure `docs/figures/m2-stress`.
 
 ---
 
@@ -1408,7 +1429,8 @@ Paramètres de départ (à ajuster au pilote) :
 - Explication : phrases fixes (contexte + plan), **jamais** un mot d'émotion.
 
 Suggestion de situation (FR5 ; TODO 6.18, 30 nov. 2026 : depuis l'état détecté, jamais l'heure) :
-Wake-up dans les 2 h après la fin du sommeil mesurée ; sinon Stress si le rang du stress ≥ 0,7 et
+Wake-up dans les 2 h après la fin du sommeil mesurée ; sinon Stress si le stress ≥ 0,7 (`s0` =
+`σ(z_S + b_S)` dès 5 réponses de stress étiquetées, TODO 7.2 ; sinon le rang du stress) et
 l'agrément (`v0`, sinon rang de la valence) ≤ 0,5 ; sinon Wind-down après 14 h d'éveil si
 `e0` < 0,6 ; sinon Low energy si `e0` < 0,4 ; sinon aucune suggestion. Une valeur inconnue ne
 déclenche aucune règle. Wind-down et Low energy, qui lisent `e0`, se taisent quand la confiance de

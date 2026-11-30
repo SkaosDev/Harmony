@@ -2,10 +2,12 @@ import Foundation
 import SwiftData
 
 /// The personal layer at an instant: the energy offset and, when the user answers the optional
-/// pleasantness question, the pleasantness offset (internal, never shown as an emotion, D2).
+/// questions, the pleasantness and stress offsets (internal, never shown as an emotion, D2).
 struct PersonalState: Equatable {
     let energy: PersonalLayer.Estimate
     let pleasantness: PersonalLayer.Estimate
+    /// Nil without a stress model (TODO 7.2).
+    let stress: PersonalLayer.Estimate?
 }
 
 /// Records the answers to "Energy right now?" (TODO 6.8, design v2 §4.4, §6) and computes the
@@ -32,16 +34,21 @@ struct CheckInRecorder {
     /// Records an answer. `common` is the common model's state at the answer; nil when the
     /// health data cannot be read (phone locked): `completePending` fills it later.
     @discardableResult
-    func record(energy: Int, pleasantness: Int? = nil, channel: CheckInChannel, promptedAt: Date? = nil,
-                at date: Date, common: StateEstimate?) throws -> CheckIn {
+    func record(energy: Int, pleasantness: Int? = nil, stress: Int? = nil, channel: CheckInChannel,
+                promptedAt: Date? = nil, at date: Date, common: StateEstimate?) throws -> CheckIn {
         let earlier = try context.fetch(FetchDescriptor<CheckIn>(predicate: #Predicate { $0.answeredAt < date }))
         let checkIn = CheckIn(
             answeredAt: date, channel: channel, promptedAt: promptedAt, energy: energy, pleasantness: pleasantness,
+            stress: stress,
             labelEnergy: PersonalLayer.pastLabel(at: date, value: energy,
                                                  prior: earlier.map { ($0.answeredAt, $0.energy) }),
             labelPleasantness: pleasantness.flatMap { value in
                 PersonalLayer.pastLabel(at: date, value: value,
                                         prior: earlier.compactMap { item in item.pleasantness.map { (item.answeredAt, $0) } })
+            },
+            labelStress: stress.flatMap { value in
+                PersonalLayer.pastLabel(at: date, value: value,
+                                        prior: earlier.compactMap { item in item.stress.map { (item.answeredAt, $0) } })
             },
             usableForLearning: try !Self.isNearQueue(date, in: context),
             dayOfUse: dayOfUse(date))
@@ -80,7 +87,11 @@ struct CheckInRecorder {
                                            observations: Self.energyObservations(answers)),
             pleasantness: PersonalLayer.estimate(now: now, z: Self.pleasantnessZ(common),
                                                  observations: Self.pleasantnessObservations(answers),
-                                                 priorStd: PersonalLayer.pleasantnessPriorStd))
+                                                 priorStd: PersonalLayer.pleasantnessPriorStd),
+            stress: common.stress.map {
+                PersonalLayer.estimate(now: now, z: PersonalLayer.logit($0), observations: Self.stressObservations(answers),
+                                       priorStd: PersonalLayer.stressPriorStd)
+            })
     }
 
     /// Removes check-ins and notification rows older than 30 days.
@@ -143,6 +154,14 @@ struct CheckInRecorder {
         }
     }
 
+    private static func stressObservations(_ answers: [CheckIn]) -> [PersonalObservation] {
+        answers.compactMap { answer in
+            guard let value = answer.stress, let z = answer.zStress else { return nil }
+            return PersonalObservation(answeredAt: answer.answeredAt, value: value, z: z,
+                                       label: answer.labelStress, usable: answer.usableForLearning)
+        }
+    }
+
     private static func pleasantnessZ(_ common: StateEstimate) -> Double {
         PersonalLayer.logit(common.valence ?? constantPleasantness)
     }
@@ -151,6 +170,7 @@ struct CheckInRecorder {
         let z = PersonalLayer.logit(common.value)
         checkIn.zEnergy = z
         checkIn.zPleasantness = Self.pleasantnessZ(common)
+        checkIn.zStress = common.stress.map(PersonalLayer.logit)
         checkIn.estimateMode = common.mode
         checkIn.pCommonBefore = common.value
         checkIn.pPersonalBefore = PersonalLayer.estimate(now: checkIn.answeredAt, z: z,

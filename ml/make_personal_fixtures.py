@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from personal_layer import (DECAY_DAYS, ENERGY_PRIOR_STD, MIN_LABEL_RESPONSES, NEWTON_STEPS,
-                            PLEASANTNESS_PRIOR_STD, WINDOW, Observation, confidence, estimate, past_label,
+                            PLEASANTNESS_PRIOR_STD, STRESS_PRIOR_STD, WINDOW, Observation, confidence, estimate, past_label,
                             posterior_variance)
 
 OUT = Path(__file__).resolve().parent / "fixtures" / "personal_layer_cases.json"
@@ -70,7 +70,7 @@ def main():
                        "label": past_label(answered_at, energy, responses)})
     OUT.write_text(json.dumps({"version": 1, "window_days": WINDOW.days,
                                "decay_days": DECAY_DAYS, "prior_std": ENERGY_PRIOR_STD,
-                               "pleasantness_prior_std": PLEASANTNESS_PRIOR_STD,
+                               "pleasantness_prior_std": PLEASANTNESS_PRIOR_STD, "stress_prior_std": STRESS_PRIOR_STD,
                                "minimum_past_responses": MIN_LABEL_RESPONSES, "newton_steps": NEWTON_STEPS,
                                "cases": output}, indent=2) + "\n")
 

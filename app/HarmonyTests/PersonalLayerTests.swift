@@ -11,6 +11,7 @@ struct PersonalLayerTests {
         let decayDays: Double
         let priorStd: Double
         let pleasantnessPriorStd: Double
+        let stressPriorStd: Double
         let minimumPastResponses: Int
         let newtonSteps: Int
         let cases: [Case]
@@ -57,6 +58,7 @@ struct PersonalLayerTests {
         #expect(fixture.decayDays == PersonalLayer.decayDays)
         #expect(fixture.priorStd == PersonalLayer.energyPriorStd)
         #expect(fixture.pleasantnessPriorStd == PersonalLayer.pleasantnessPriorStd)
+        #expect(fixture.stressPriorStd == PersonalLayer.stressPriorStd)
         #expect(fixture.minimumPastResponses == PersonalLayer.minimumPastAnswers)
         #expect(fixture.newtonSteps == PersonalLayer.newtonSteps)
     }

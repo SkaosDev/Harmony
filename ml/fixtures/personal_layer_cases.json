@@ -4,6 +4,7 @@
   "decay_days": 2.0,
   "prior_std": 2.0,
   "pleasantness_prior_std": 1.32,
+  "stress_prior_std": 2.0,
   "minimum_past_responses": 5,
   "newton_steps": 5,
   "cases": [

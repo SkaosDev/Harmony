@@ -16,6 +16,7 @@ MIN_LABEL_RESPONSES = 5
 DECAY_DAYS = 2.0
 ENERGY_PRIOR_STD = 2.0                  # TODO 6.5: nested selection, PROJECT.md §6.8
 PLEASANTNESS_PRIOR_STD = 1.32           # TODO 7.5 (M5): sigma of the random intercept, PROJECT.md §6.9
+STRESS_PRIOR_STD = 2.0                  # TODO 7.2 (M2 c): tau_S of the simulation, PROJECT.md §6.9
 NEWTON_STEPS = 5
 
 

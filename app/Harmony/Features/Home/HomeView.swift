@@ -141,12 +141,13 @@ struct HomeView: View {
     // MARK: Logic
 
     /// The situation of `SituationSuggester` (TODO 3.8, 6.18), from the detected state: the energy
-    /// and pleasantness the queue would start from (the valence rank without answers) and the stress rank.
+    /// and pleasantness the queue would start from (the valence rank without answers) and the stress
+    /// from the answers (TODO 7.2), else the stress rank.
     private var suggestion: Situation? {
         guard let state, let queueStart else { return nil }
         return SituationSuggester.suggestion(hoursSinceWake: state.features["hours_since_wake"] ?? nil,
                                              energy: queueStart.e0, pleasantness: queueStart.v0 ?? state.valenceRank,
-                                             stress: state.stressRank, energyIsConfident: queueStart.isConfident)
+                                             stress: queueStart.s0 ?? state.stressRank, energyIsConfident: queueStart.isConfident)
     }
 
     private func computeState() async {

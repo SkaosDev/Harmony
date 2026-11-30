@@ -25,6 +25,8 @@ nonisolated enum PersonalLayer {
     /// Gaussian prior on the offset (6.5: τ_E = 2; 7.5, M5: τ_V = σ of the random intercept, 1.32).
     static let energyPriorStd = 2.0
     static let pleasantnessPriorStd = 1.32
+    /// 7.2 (M2, candidate c): the stress offset, same form and prior as the energy one (τ_S = 2).
+    static let stressPriorStd = 2.0
     static let newtonSteps = 5
 
     struct Estimate: Equatable {
