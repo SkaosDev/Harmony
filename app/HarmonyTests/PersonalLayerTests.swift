@@ -10,6 +10,7 @@ struct PersonalLayerTests {
     private struct Fixture: Decodable {
         let decayDays: Double
         let priorStd: Double
+        let pleasantnessPriorStd: Double
         let minimumPastResponses: Int
         let newtonSteps: Int
         let cases: [Case]
@@ -20,6 +21,7 @@ struct PersonalLayerTests {
         let now: Date
         let zEnergy: Double?
         let observations: [Observation]?
+        let priorStd: Double?
         let offset: Double?
         let probability: Double?
         let usableLabelledCount: Int?
@@ -52,16 +54,19 @@ struct PersonalLayerTests {
         let fixture = try fixture()
         #expect(fixture.decayDays == PersonalLayer.decayDays)
         #expect(fixture.priorStd == PersonalLayer.energyPriorStd)
+        #expect(fixture.pleasantnessPriorStd == PersonalLayer.pleasantnessPriorStd)
         #expect(fixture.minimumPastResponses == PersonalLayer.minimumPastAnswers)
         #expect(fixture.newtonSteps == PersonalLayer.newtonSteps)
     }
 
     @Test func offsetsMatchPython() throws {
-        let cases = try fixture().cases.filter { $0.observations != nil }
-        #expect(cases.count == 5)
+        let fixture = try fixture()
+        let cases = fixture.cases.filter { $0.observations != nil }
+        #expect(cases.count == 6)
         for item in cases {
             let estimate = PersonalLayer.estimate(now: item.now, z: try #require(item.zEnergy),
-                                                  observations: item.observations!.map(\.personal))
+                                                  observations: item.observations!.map(\.personal),
+                                                  priorStd: item.priorStd ?? fixture.priorStd)
             expectClose(estimate.offset, item.offset, "\(item.name) offset")
             expectClose(estimate.probability, item.probability, "\(item.name) probability")
             #expect(estimate.count == item.usableLabelledCount, "\(item.name)")

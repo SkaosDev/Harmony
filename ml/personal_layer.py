@@ -15,6 +15,7 @@ WINDOW = timedelta(days=14)
 MIN_LABEL_RESPONSES = 5
 DECAY_DAYS = 2.0
 ENERGY_PRIOR_STD = 2.0                  # TODO 6.5: nested selection, PROJECT.md §6.8
+PLEASANTNESS_PRIOR_STD = 1.32           # TODO 7.5 (M5): sigma of the random intercept, PROJECT.md §6.9
 NEWTON_STEPS = 5
 
 
@@ -40,16 +41,18 @@ def past_label(answered_at: datetime, energy: int, prior: Iterable[Observation])
     return energy > sum(values) / len(values)
 
 
-def estimate(now: datetime, z_energy: float, observations: Iterable[Observation]) -> tuple[float, float, int]:
-    """Return (offset, personalised probability, usable labelled response count)."""
+def estimate(now: datetime, z_energy: float, observations: Iterable[Observation],
+             prior_std: float = ENERGY_PRIOR_STD) -> tuple[float, float, int]:
+    """Return (offset, personalised probability, usable labelled response count); the pleasantness
+    layer is the same with `prior_std=PLEASANTNESS_PRIOR_STD`."""
     usable = [item for item in observations
               if item.usable and item.label is not None and now - WINDOW <= item.answered_at < now]
     if not usable:
         return 0.0, sigmoid(z_energy), 0
     offset = 0.0
     for _ in range(NEWTON_STEPS):
-        gradient = offset / ENERGY_PRIOR_STD ** 2
-        hessian = 1.0 / ENERGY_PRIOR_STD ** 2
+        gradient = offset / prior_std ** 2
+        hessian = 1.0 / prior_std ** 2
         for item in usable:
             age_days = (now - item.answered_at).total_seconds() / 86_400
             weight = math.exp(-age_days / DECAY_DAYS)

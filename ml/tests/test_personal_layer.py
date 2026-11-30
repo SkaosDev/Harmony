@@ -17,9 +17,10 @@ class PersonalLayerTests(unittest.TestCase):
 
     def test_header_gives_the_parameters_used(self):
         self.assertEqual((self.fixture["window_days"], self.fixture["decay_days"], self.fixture["prior_std"],
-                          self.fixture["minimum_past_responses"], self.fixture["newton_steps"]),
-                         (P.WINDOW.days, P.DECAY_DAYS, P.ENERGY_PRIOR_STD, P.MIN_LABEL_RESPONSES,
-                          P.NEWTON_STEPS))
+                          self.fixture["pleasantness_prior_std"], self.fixture["minimum_past_responses"],
+                          self.fixture["newton_steps"]),
+                         (P.WINDOW.days, P.DECAY_DAYS, P.ENERGY_PRIOR_STD, P.PLEASANTNESS_PRIOR_STD,
+                          P.MIN_LABEL_RESPONSES, P.NEWTON_STEPS))
 
     @staticmethod
     def date(value):
@@ -32,7 +33,8 @@ class PersonalLayerTests(unittest.TestCase):
     def test_golden_offsets_and_probabilities(self):
         for case in (c for c in self.cases if "observations" in c):
             offset, probability, count = P.estimate(self.date(case["now"]), case["z_energy"],
-                                                     [self.observation(x) for x in case["observations"]])
+                                                     [self.observation(x) for x in case["observations"]],
+                                                     case.get("prior_std", P.ENERGY_PRIOR_STD))
             self.assertAlmostEqual(offset, case["offset"], places=12, msg=case["name"])
             self.assertAlmostEqual(probability, case["probability"], places=12, msg=case["name"])
             self.assertEqual(count, case["usable_labelled_count"], case["name"])

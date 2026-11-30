@@ -22,9 +22,9 @@ nonisolated enum PersonalLayer {
     static let minimumPastAnswers = 5
     /// Forgetting: an answer weighs exp(−age / 2 days), half after ≈ 1.4 day (6.5: T = 2).
     static let decayDays = 2.0
-    /// Gaussian prior on the offset (6.5: τ_E = 2, τ_V = 1.5).
+    /// Gaussian prior on the offset (6.5: τ_E = 2; 7.5, M5: τ_V = σ of the random intercept, 1.32).
     static let energyPriorStd = 2.0
-    static let pleasantnessPriorStd = 1.5
+    static let pleasantnessPriorStd = 1.32
     static let newtonSteps = 5
 
     struct Estimate: Equatable {

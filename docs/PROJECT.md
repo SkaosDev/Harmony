@@ -1091,6 +1091,27 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   piste pré-enregistrée sur les réponses à 3 niveaux de l'app. Matrice de confusion : le niveau 0
   n'est jamais le plus probable (13 % des réponses contre 26–27 % pour −1 et +1). Figures
   `docs/figures/m6-ordinal`, `docs/figures/m6-confusion`.
+- **M5 — a priori appris par une logistique à effet aléatoire (TODO 7.5) : `τ_V` adopté (1,32),
+  `τ_E` non adopté (reste 2).** `python ml/phase7_hierarchical.py --out
+  data/results/phase7-m5-cv.json` puis `--confirm-d3 pleasantness`. Modèle `y ~ σ(z + c + u_i)`,
+  `u_i ~ N(0, σ²)`, `z` = logit commun hors personne, `y` = étiquette passée à 3 niveaux ; σ par
+  vraisemblance marginale de Laplace (écart à Gauss-Hermite < 0,005 ; σ synthétique retrouvé à
+  ±0,12). Sur D-1 + D-2 (191 personnes, 30 329 réponses étiquetées) : énergie σ = 1,20, ICC = 0,30 ;
+  agrément σ = 1,32, ICC = 0,35 ; stress σ = 1,10, ICC = 0,27 : environ un tiers de la variance
+  latente tient à la personne. Critère (σ appris sur les participants d'entraînement de chaque pli,
+  `τ = σ` contre le `τ` réglé ; moyenne des Δ AUROC ≥ −0,005 et au plus un pli < −0,01) :
+  énergie, Δ par pli −0,007 / −0,003 / −0,003 / −0,009 / −0,009, moyenne −0,0060 → **échoue**
+  (σ de pli 1,16–1,27 contre `τ_E` = 2 ; poolé 0,791 contre 0,797) ; agrément, Δ −0,001 / −0,002 /
+  −0,001 / −0,001 / −0,001, moyenne −0,0014 → **passe** (σ de pli 1,25–1,34 ; poolé 0,818 contre
+  0,819). D-3 ouverte une fois pour `τ_V` (rapportée, ne décide pas, §3 ; preuve
+  `data/results/phase7-m5.json`, modèles communs refaits sur D-1 + D-2) : 106 personnes, 17 172
+  réponses étiquetées, AUROC 0,812 avec `τ_V` = 1,32 contre 0,813 avec 1,5 (Δ −0,001), comme en CV.
+  Lecture : le `τ` appris ne gagne rien ; il remplace un réglage à la main par une valeur mesurée
+  sans rien coûter, ce que la règle demandait. Portage : `PersonalLayer.pleasantnessPriorStd` et
+  `ml/personal_layer.py` (`PLEASANTNESS_PRIOR_STD`) à 1,32, cas de fixture `pleasantness_prior`
+  (Swift contre Python à 1e-6). Effet dans l'app : la probabilité d'agrément personnelle, qui
+  donne le départ `v0` des files en mode actif (`QueueStart`). Figures `docs/figures/m5-icc`,
+  `docs/figures/m5-shrinkage`.
 
 ---
 
