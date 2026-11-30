@@ -40,6 +40,21 @@ struct StateEstimatorTests {
                         fixture.valenceTimeOnlyProbability, "\(fixture.name) valence time only")
         }
     }
+
+    /// TODO 6.18: the stress models (internal, never shown) match Python too.
+    @Test func stressModelsMatchTheGoldenFixtures() throws {
+        let params = try ModelParams.bundled()
+        let stress = try #require(params.stress)
+        let stressTimeOnly = try #require(params.stressTimeOnly)
+        #expect(stress.features == params.features)
+        #expect(stressTimeOnly.features == ["hour_sin", "hour_cos", "weekend"])
+        for fixture in try StateFixtures.load().cases {
+            expectClose(stress.probability(stress.features.map { fixture.expected($0) }),
+                        fixture.stressProbability, "\(fixture.name) stress")
+            expectClose(stressTimeOnly.probability(stressTimeOnly.features.map { fixture.expected($0) }),
+                        fixture.stressTimeOnlyProbability, "\(fixture.name) stress time only")
+        }
+    }
 }
 
 /// TODO 2.21, 6.4: time-only mode (`prior(hour)` of the report) without a heart rate in the last
@@ -77,6 +92,7 @@ struct TimeOnlyModeTests {
         #expect(estimate.mode == .timeOnly)
         expectClose(estimate.value, fixture.timeOnlyProbability, fixture.name)
         expectClose(estimate.valence, fixture.valenceTimeOnlyProbability, "\(fixture.name) valence")
+        expectClose(estimate.stress, fixture.stressTimeOnlyProbability, "\(fixture.name) stress")
     }
 
     @Test func recentHeartRateGivesTheBodyModeEvenWithoutAReference() throws {
@@ -87,6 +103,7 @@ struct TimeOnlyModeTests {
             #expect(estimate.mode == .body, "\(name)")
             expectClose(estimate.value, fixture.probability, name)
             expectClose(estimate.valence, fixture.valenceProbability, "\(name) valence")
+            expectClose(estimate.stress, fixture.stressProbability, "\(name) stress")
         }
     }
 }

@@ -69,6 +69,8 @@ struct CurrentStateTests {
             expectClose(state.estimate.value, body ? fixture.probability : fixture.timeOnlyProbability, fixture.name)
             expectClose(state.estimate.valence, body ? fixture.valenceProbability : fixture.valenceTimeOnlyProbability,
                         "\(fixture.name) valence")
+            expectClose(state.estimate.stress, body ? fixture.stressProbability : fixture.stressTimeOnlyProbability,
+                        "\(fixture.name) stress")
         }
     }
 
@@ -94,5 +96,30 @@ struct CurrentStateTests {
         #expect(grid.count >= PersonalRank.minimumRows && grid.count <= 14 * 32)
         #expect(grid.allSatisfy { $0 > 0 && $0 < 1 })
         #expect(state.rank == Double(grid.filter { $0 <= state.estimate.value }.count) / Double(grid.count))
+    }
+
+    /// TODO 6.18: the valence and the stress are ranked among the same grid points.
+    @Test func demoDataGiveTheValenceAndStressRanks() async throws {
+        let calendar = StateFixtures.calendar
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 16))!
+        let provider = try DemoHealthProvider(now: now, calendar: calendar)
+        let state = try await CurrentState.compute(provider: provider, estimator: try StateEstimator.bundled(),
+                                                   now: now, calendar: calendar)
+        #expect(state.gridValence.count == state.gridProbabilities.count)
+        #expect(state.gridStress.count == state.gridProbabilities.count)
+        let stress = try #require(state.estimate.stress)
+        let valence = try #require(state.estimate.valence)
+        #expect(state.stressRank == Double(state.gridStress.filter { $0 <= stress }.count) / Double(state.gridStress.count))
+        #expect(state.valenceRank == Double(state.gridValence.filter { $0 <= valence }.count) / Double(state.gridValence.count))
+    }
+
+    /// Below 32 grid points the rank is the raw probability, as for the energy.
+    @Test func fewGridPointsKeepTheRawValenceAndStress() {
+        let state = CurrentState(date: .now, features: [:],
+                                 estimate: StateEstimate(value: 0.5, mode: .body, valence: 0.56, stress: 0.47),
+                                 gridProbabilities: [0.4], gridValence: [0.5], gridStress: [0.4])
+        #expect(state.valenceRank == 0.56)
+        #expect(state.stressRank == 0.47)
+        #expect(CurrentState(date: .now, features: [:], estimate: StateEstimate(value: 0.5, mode: .body)).stressRank == nil)
     }
 }
