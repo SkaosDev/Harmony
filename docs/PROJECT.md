@@ -227,6 +227,16 @@ exécution sur données réelles. Code commun : `ml/phase7_common.py`.
   des 14 j, poids d'échantillon `exp(−âge/T)`, départ = LR v3 ; comparé au décalage `b_E` pur.
 - **E3.** `k` ∈ {5, 10, 20, 50} choisi sur les 1 000 morceaux dev de `llm_check.py` ; critère sur
   les 2 000 morceaux test, jamais voisins d'eux-mêmes.
+  *Précisions du 30 nov. 2026, avant toute exécution :* texte « titre — artistes — genre », le
+  genre étant le genre MuSe le plus fréquent des morceaux de référence du même artiste (clé
+  d'artiste de `match_key` ; égalité : ordre alphabétique), omis s'il n'y en a pas. Référence =
+  MuSe moins les morceaux dev et test. Similarité cosinus, poids `max(cos, 0)` (moyenne simple si
+  tous nuls). `k` choisi par dimension au meilleur Spearman dev (égalité : plus petit `k`).
+  Évaluation principale sur les morceaux test que le LLM a notés, les mêmes pour les trois
+  variantes ; moyenne = (LLM + kNN) / 2. Variante candidate = celle des deux (kNN, moyenne) dont la
+  moyenne des deux Spearman est la plus haute, puis critère de la spec. Secondaire : les 2 000
+  morceaux (LLM nul → 0,5, moyenne → kNN seul), et selon que l'artiste a ou non des morceaux de
+  référence.
 - **R1.** Environnement synthétique : récompense = `σ(θ_s · [1, e0, v0, stress])` + bruit, θ tirés
   par stratégie, 3 stratégies, 500 files × 200 répétitions ; regret cumulé moyen ; illustratif.
 
