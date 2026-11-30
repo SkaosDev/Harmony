@@ -239,6 +239,25 @@ exécution sur données réelles. Code commun : `ml/phase7_common.py`.
   référence.
 - **R1.** Environnement synthétique : récompense = `σ(θ_s · [1, e0, v0, stress])` + bruit, θ tirés
   par stratégie, 3 stratégies, 500 files × 200 répétitions ; regret cumulé moyen ; illustratif.
+- **A3 (ancres MuSe ; fixé le 30 nov. avant l'essai).** Ancres d'un morceau = jusqu'à 3 morceaux
+  MuSe **du même artiste** (`artist_key` de la clé MuSe, soit `SongKey.artist` du premier artiste),
+  pris dans MuSe (`muse_with_tags`) sans les 1 000 dev et 2 000 test de l'essai 3, sans le morceau
+  lui-même ; plus de 3 : ceux d'énergie la plus basse, médiane (inférieure) et la plus haute
+  (égalités par `match_key`). Clé d'artiste vide : pas d'ancre. **Écart à la spec, décidé par
+  Clément le 30 nov. :** pas de repli « même genre ». Dans l'app, le genre d'un morceau hors MuSe
+  ne se connaît que par les morceaux MuSe de son artiste ; un genre connu implique donc des ancres du
+  même artiste, et le repli ne pourrait jamais servir. L'essai mesure ce que l'app enverrait
+  (1 669 morceaux test sur 2 000 avec 1 à 3 ancres, 331 sans). Chaque ancre = titre, artiste,
+  énergie, positivité (centiles MuSe, montrés au modèle en entiers 0–100 comme la réponse) : une
+  ligne « ref » sous le morceau, et un paragraphe ajouté au prompt système seulement quand une ancre
+  est présente (`ml/prompts/score_anchors.txt`) ; sans ancre, la requête est identique octet pour
+  octet (fixture `score_cases.json` partagée avec le Worker). Essai : les 2 000 morceaux test de
+  l'essai 3, mêmes réglages (Haiku 5.5, effort `low`), `python ml/llm_check.py --part test
+  --anchors` (sortie `data/llm_check_v3_test_anchors`). Critère : « meilleur » = moyenne des deux
+  Spearman (2 000 morceaux, un morceau sans note compté 0,5) au-dessus de celle de l'essai 3, sans
+  perdre plus de 0,02 sur une dimension. Secondaire, sans décider : morceaux avec / sans ancre ;
+  moyenne E3 (LLM ancré + kNN) contre (essai 3 + kNN). Worker redéployé et app modifiée seulement
+  si « meilleur » ; sinon le Worker reste tel quel et son code revient à l'état d'avant.
 
 ## 4. Architecture
 

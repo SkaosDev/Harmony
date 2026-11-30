@@ -28,6 +28,12 @@ class SharedCasesTests(unittest.TestCase):
             with self.subTest(case["name"]):
                 self.assertEqual(L.user_message(case["songs"]), case["expected"])
 
+    def test_system_prompt(self):
+        for case in CASES["messages"]:
+            with self.subTest(case["name"]):
+                extra = L.load_anchor_prompt() if case["anchored_prompt"] else ""
+                self.assertEqual(L.system_prompt(case["songs"]), L.load_prompt() + extra)
+
     def test_parse_scores(self):
         for case in CASES["parses"]:
             with self.subTest(case["name"]):
@@ -49,6 +55,15 @@ class RequestTests(unittest.TestCase):
     def test_effort_can_be_overridden_for_the_trial_3_comparison(self):
         params = L.request_params([{"title": "T", "artists": ["A"]}], effort="medium")
         self.assertEqual(params["output_config"]["effort"], "medium")
+
+    def test_anchors_add_ref_lines_and_the_anchor_paragraph(self):
+        anchor = {"title": "R", "artist": "A", "energy": 0.125, "positivity": 0.5}
+        params = L.request_params([{"title": "T", "artists": ["A"], "anchors": [anchor]}])
+        self.assertEqual(params["system"][0]["text"], L.load_prompt() + L.load_anchor_prompt())
+        self.assertEqual(params["messages"][0]["content"], "0\tT\tA\n  ref\tR\tA\te=13\tp=50")
+
+    def test_percent_rounds_half_up_like_javascript(self):
+        self.assertEqual([L._percent(x) for x in (0, 0.125, 0.285, 0.375, 0.999, 1)], [0, 13, 28, 38, 100, 100])
 
 
 def synthetic_db(path: Path, n: int = 120) -> None:
@@ -150,6 +165,63 @@ class Trial3Tests(unittest.TestCase):
     def test_prompt_holds_the_reference_songs_of_the_script(self):
         anchors = A.select_anchors(A.muse_with_tags(MUSE / "muse.sqlite", MUSE / "muse_v3.csv"))
         self.assertIn("\n" + A.anchor_block(anchors) + "\n", L.load_prompt())
+
+
+def reference_songs(rows: list[tuple[str, float]]) -> pd.DataFrame:
+    """Synthetic MuSe rows from (match_key, energy)."""
+    return pd.DataFrame({"match_key": [k for k, _ in rows], "title": [k.split("\t")[0].title() for k, _ in rows],
+                         "artists": [k.split("\t")[1].title() for k, _ in rows],
+                         "energy": [e for _, e in rows], "positivity": [1 - e for _, e in rows]})
+
+
+class AnchorTests(unittest.TestCase):
+    """A3 (TODO 7.15): per-song MuSe anchors."""
+
+    def test_same_artist_lowest_median_highest_energy(self):
+        reference = reference_songs([("a\tband", .5), ("b\tband", .1), ("c\tband", .9), ("d\tband", .3),
+                                     ("e\tband", .7), ("f\tduo", .4), ("g\tduo", .2), ("h\t", .5), ("i\t", .6)])
+        songs = pd.DataFrame({"match_key": ["new\tband", "x\tduo", "y\tsolo", "z\t"]})
+        band, duo, solo, no_artist = L.song_anchors(songs, reference)
+        # 5 songs: lowest (b), lower median (a), highest (c), in energy order.
+        self.assertEqual([a["title"] for a in band], ["B", "A", "C"])
+        self.assertEqual(band[0], {"title": "B", "artist": "Band", "energy": .1, "positivity": .9})
+        self.assertEqual([a["title"] for a in duo], ["G", "F"])               # 3 or fewer: all of them
+        self.assertEqual(solo, [])
+        self.assertEqual(no_artist, [])                                      # an empty artist key is no artist
+
+    def test_lower_median_ties_by_match_key_and_the_song_itself_left_out(self):
+        reference = reference_songs([("a\tband", .1), ("c\tband", .5), ("b\tband", .5), ("d\tband", .9),
+                                     ("e\tband", .95)])
+        songs = pd.DataFrame({"match_key": ["e\tband"]})                     # itself in the reference
+        (anchors,) = L.song_anchors(songs, reference)
+        # without e: a .1, b .5, c .5, d .9 -> lower median is b (energy tie, b before c)
+        self.assertEqual([a["title"] for a in anchors], ["A", "B", "D"])
+
+    def test_batch_requests_carry_anchors_and_keep_songs_without_them_unchanged(self):
+        sample = pd.DataFrame({"title": ["T0", "T1"], "artists": ["A", "B"], "energy": .1, "positivity": .9,
+                               "anchors": [[{"title": "R", "artist": "A", "energy": .2, "positivity": .8}], []]})
+        (request,) = L.batch_requests(sample)
+        self.assertEqual(request["params"]["messages"][0]["content"], "0\tT0\tA\n  ref\tR\tA\te=20\tp=80\n1\tT1\tB")
+        self.assertEqual(request["params"]["system"][0]["text"], L.load_prompt() + L.load_anchor_prompt())
+        plain = L.batch_requests(sample.drop(columns="anchors").iloc[1:])[0]["params"]
+        self.assertEqual(plain["system"][0]["text"], L.load_prompt())
+
+    def test_metrics_count_null_pairs_as_neutral(self):
+        truth = pd.DataFrame({"energy": np.linspace(0, 1, 11), "positivity": np.linspace(1, 0, 11)})
+        llm = truth.copy()
+        llm.loc[0] = np.nan
+        m = L.run_metrics(llm, truth)
+        self.assertAlmostEqual(m["energy"]["mae"], 0.5 / 11)
+        self.assertLess(m["energy"]["spearman"], 1)
+
+    def test_criterion_written_before_the_run(self):
+        def run(e, p):
+            return {"energy": {"spearman": e}, "positivity": {"spearman": p}}
+        trial3 = run(.258, .316)
+        self.assertTrue(L.anchors_better(run(.30, .30), trial3))            # mean up, positivity -0.016
+        self.assertFalse(L.anchors_better(run(.35, .29), trial3))           # positivity loses 0.026
+        self.assertFalse(L.anchors_better(run(.258, .316), trial3))         # equal is not better
+        self.assertFalse(L.anchors_better(run(.26, .30), trial3))           # mean down
 
 
 if __name__ == "__main__":

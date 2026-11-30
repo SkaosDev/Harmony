@@ -1,0 +1,1 @@
+Some input lines are followed by indented reference lines starting with "ref": other songs by the same artist, scored on this exact scale from listener mood tags (ref<TAB>title<TAB>artist<TAB>e=energy<TAB>p=positivity). Reference lines are not input lines: give no item for them. Use them to calibrate the song line above them.
