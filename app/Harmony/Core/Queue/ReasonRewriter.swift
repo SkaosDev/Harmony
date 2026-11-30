@@ -9,8 +9,9 @@ protocol PhoneTextModel: Sendable {
 }
 
 /// What a generated text must pass before it is shown (TODO 7.20): one line, at most 140
-/// characters, no digit (so no health value), and no word starting like one of the TODO 3.7 list
-/// (an emotion, a state of mind, a medical claim). Same list and same matching as `ExplainerTests`.
+/// characters, no digit (so no health value) except the numbers of its prompt, written as in it,
+/// and no word starting like one of the TODO 3.7 list (an emotion, a state of mind, a medical
+/// claim). Same list and same matching as `ExplainerTests`.
 nonisolated enum TextFilter {
     static let maxLength = 140
     static let forbidden = [
@@ -21,9 +22,12 @@ nonisolated enum TextFilter {
         "disorder", "insomnia", "illness", "sick", "disease", "doctor", "wellness",
     ]
 
-    static func accepts(_ text: String) -> Bool {
+    /// `numbers`: the counts the text may give (the "Your week" summary); none for the reason.
+    static func accepts(_ text: String, numbers: Set<Int> = []) -> Bool {
         guard !text.isEmpty, text.count <= maxLength, !text.contains(where: \.isNewline),
-              !text.contains(where: \.isNumber) else { return false }
+              text.split(whereSeparator: { !$0.isNumber }).allSatisfy({ written in
+                  numbers.contains { String($0) == written }
+              }) else { return false }
         let words = text.lowercased().split { !$0.isLetter }
         return !words.contains { word in forbidden.contains { word.hasPrefix($0) } }
     }
@@ -46,11 +50,18 @@ nonisolated enum ReasonRewriter {
 
     /// The rephrased reason, or nil when there is no model, it fails, or its answer is refused.
     static func rewrite(_ reason: String, model: (any PhoneTextModel)?) async -> String? {
-        guard let model, let answer = try? await model.respond(instructions: instructions, prompt: prompt(for: reason)) else {
+        await answer(instructions: instructions, prompt: prompt(for: reason), model: model)
+    }
+
+    /// The model's answer without quotes or spaces around it, or nil when there is no model, it
+    /// fails, or `TextFilter` refuses the answer. Also the "Your week" summary (TODO 7.20).
+    static func answer(instructions: String, prompt: String, model: (any PhoneTextModel)?,
+                       numbers: Set<Int> = []) async -> String? {
+        guard let model, let answer = try? await model.respond(instructions: instructions, prompt: prompt) else {
             return nil
         }
         let text = answer.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"“”")))
-        return TextFilter.accepts(text) ? text : nil
+        return TextFilter.accepts(text, numbers: numbers) ? text : nil
     }
 
     /// The phone's model when Apple Intelligence is ready and speaks English; nil otherwise (iOS

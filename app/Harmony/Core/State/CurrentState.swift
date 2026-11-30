@@ -13,6 +13,9 @@ struct CurrentState {
     /// The valence and stress of the same grid points (TODO 6.18); empty without those models.
     var gridValence: [Double] = []
     var gridStress: [Double] = []
+    /// The time of each grid point, in the order of `gridProbabilities`: the energy rhythm by hour
+    /// of "Your week" (TODO 7.11, E2).
+    var gridTimes: [Date] = []
 
     /// `e0` without answers: the rank of the estimate among the grid probabilities, or the
     /// estimate itself with fewer than 32 of them.
@@ -51,7 +54,7 @@ struct CurrentState {
         let scores = try rows.map { try estimator.gridScores($0.features) }
         return CurrentState(date: now, features: features, estimate: try estimator.estimate(features),
                             gridProbabilities: scores.map(\.energy), gridValence: scores.compactMap(\.valence),
-                            gridStress: scores.compactMap(\.stress))
+                            gridStress: scores.compactMap(\.stress), gridTimes: rows.map(\.time))
     }
 
     /// `compute`, or, when the health data cannot be read, the same as a phone without a watch:

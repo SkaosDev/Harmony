@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings tab (TODO 3.19, 6.13, `docs/design/V2-Reglages.dc.html`): the five pages, the Demo mode
+/// Settings tab (TODO 3.19, 6.13, 7.19, `docs/design/V2-Reglages.dc.html`): the six pages, the Demo mode
 /// switch and, in Debug builds only, the Debug screen. The design centres the list in the free
 /// space; it sits under the title, as Clément asked for Home (23 Nov.).
 struct SettingsView: View {
@@ -14,6 +14,7 @@ struct SettingsView: View {
                     page(Theme.accent, "person.fill", "Spotify account") { SpotifyAccountView() }
                     page(Theme.stress, "heart.fill", "Health data") { HealthDataView() }
                     page(Situation.windDown.color, "questionmark.bubble.fill", CheckInTexts.questions) { QuestionsView() }
+                    page(Color(hex: 0x27856A), "chart.bar.fill", WeekTexts.title) { YourWeekView() }
                     page(Theme.blue, "tray.full.fill", "My data") { MyDataView() }
                     page(Theme.wakeUp, "lock.fill", "About & privacy") { AboutView() }
                     TileRow(color: Situation.lowEnergy.color, icon: "recordingtape", title: "Demo mode", detail: "Recorded data, no watch needed.") {

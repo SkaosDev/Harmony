@@ -338,7 +338,7 @@
 
 ### 7.EXPLAIN — IA explicable
 - [x] **7.10** (P0) E1 : contributions par groupe d'entrées (heure, FC, pas, sommeil, réponses) dans l'app, importances et effets dans le rapport. — ✔ somme des contributions = logit (1e-12) ; capture conforme à la maquette ; figures.
-- [ ] **7.11** (P0) E2 : rythme d'énergie par heure (grille 14 j + réponses) dans « Your week » ; rythmes agrégés EmoPhone dans le rapport. — ✔ trous pour les heures inconnues (test) ; figure agrégée.
+- [x] **7.11** (P0) E2 : rythme d'énergie par heure (grille 14 j + réponses) dans « Your week » ; rythmes agrégés EmoPhone dans le rapport. — ✔ trous pour les heures inconnues (test) ; figure agrégée.
 - [x] **7.12** (P1) E3 : notes par embeddings (`NLEmbedding` + kNN MuSe) contre LLM et combinaison. — ✔ Spearman et MAE sur le jeu de `llm_check.py` notés ; critère appliqué ; figure.
 
 ### 7.MUSIC — Musique et file
@@ -350,7 +350,7 @@
 
 ### 7.SHOW — Vitrine
 - [x] **7.18** (P0) B1 : courbe de la file dans le lecteur (Swift Charts). — ✔ capture conforme à la maquette.
-- [ ] **7.19** (P0) B2 : écran « Your week » (`WeekSummary` testé). — ✔ tests (jours vides, nuits inconnues) ; capture conforme.
+- [x] **7.19** (P0) B2 : écran « Your week » (`WeekSummary` testé). — ✔ tests (jours vides, nuits inconnues) ; capture conforme.
 - [ ] **7.20** (P1) D1 : Apple Intelligence sur le téléphone (raison reformulée, résumé de la semaine), repli sur les phrases fixes. — ✔ tests (filtre, repli, prompt sans valeur brute) ; vérifié sur l'iPhone 16 et en repli sur le simulateur.
 
 ### 7.REPORT — Pilote et rapport

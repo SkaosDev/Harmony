@@ -141,7 +141,7 @@ private struct AnswerMarks: View {
 }
 
 /// White 13 pt bold sentence (line height 1.4).
-private struct Headline: View {
+struct Headline: View {
     let text: String
     var body: some View {
         Text(text).font(Theme.font(size: 13, bold: true)).designLineHeight(13 * 1.4).foregroundStyle(Theme.textPrimary)
@@ -149,7 +149,7 @@ private struct Headline: View {
 }
 
 /// Grey 11 pt label of the chart (line height 1.2).
-private struct SmallText: View {
+struct SmallText: View {
     let text: String
     var bold = false
     var body: some View {

@@ -1261,6 +1261,28 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   nomme les deux groupes les plus lourds. Tests `StateContributionsTests` : somme = logit à 1e-12
   sur tous les cas de `state_cases.json` dans les deux modes, probabilité Python à 1e-6, entrée
   inconnue = sa médiane, chaque entrée a son groupe, mots interdits.
+- **E2 — rythme d'énergie par heure (TODO 7.11, 1er déc. 2026).** Rapport : même commande que E1
+  (`ml/phase7_explain.py`), figure `docs/figures/e2-rhythm`, comptes par heure dans
+  `data/results/phase7-e2-rhythm.json` (agrégats). D-1 + D-2, heure locale KST, réponse d'énergie
+  moins la moyenne du participant, moyenne par heure entre participants, heures avec ≥ 10
+  participants seulement (10 h–23 h ; les autres sont des trous) : −0,40 à 10 h, −0,12 à 12 h,
+  −0,01 à 15 h, +0,16 à 18 h, +0,07 à 20 h, +0,19 à 22–23 h (61 et 32 participants). App (« Your
+  week », carte « Your energy over the day ») : pour chaque heure de 8 h à 23 h, moyenne du rang
+  personnel (`PersonalRank.e0` parmi tous les points) des points de grille des 14 jours de cette
+  heure ; `CurrentState.gridTimes` garde l'heure de chaque point, sans nouvelle lecture HealthKit ;
+  moins de 32 points : pas de ligne. Les réponses des 14 jours sont placées à leur rang parmi elles
+  (égalités comptées à moitié, 0,5 = habitude) et moyennées par heure. Une heure sans donnée est un
+  trou, jamais 0 (`EnergyRhythmTests`) ; une heure seule entre deux trous est un point. Swift Charts,
+  0,5 en pointillé (« Your usual »).
+- **M9 — « What Harmony knows about you » (TODO 7.9, 1er déc. 2026).** Dans « Your week » : sur les
+  réponses étiquetées (`labelEnergy`) des 14 derniers jours qui ont leur estimation d'avant, part de
+  celles dont `pPersonalBefore` (sinon `pCommonBefore`) était du bon côté de 0,5 (> 0,5 si au-dessus
+  de l'habitude, < 0,5 sinon ; 0,5 exactement compte comme raté). Affiché dès 6 réponses (seuil de
+  « Your answers ») : « Harmony matched N of your last M answers. » et un rond par réponse, du plus
+  ancien au plus récent (plein = juste ; retour à la ligne au-delà d'environ 21). En dessous de 6 :
+  « After 6 check-ins, Harmony shows how often it matched your answers. » « Reset what Harmony
+  learned » efface les réponses : la carte revient à ce texte. Tests `AnswerMatchTests` (vide, < 6,
+  dès 6, réponses de plus de 14 jours, après la remise à zéro).
 
 ---
 
@@ -1692,6 +1714,32 @@ Stress jamais suggéré.)*
   `TextFilter` : une ligne, ≤ 140 caractères, aucun chiffre, aucun mot de la liste ci-dessus (même
   règle de préfixe que les tests). Le prompt est la phrase fixe seule (aucune valeur brute) ;
   `QueueRecord.reason` garde la phrase fixe. Sans modèle, en cas d'erreur ou de refus : phrase fixe.
+- **« Your week »** (TODO 7.19, B2, 1er déc. 2026 ; maquette `V2-Semaine`) : page ouverte depuis la
+  ligne « Your week » de Settings (tuile `#27856A`, entre Questions et My data). `WeekSummary` (pur,
+  testé) lit le store sur les 7 jours qui finissent aujourd'hui : files par situation ; par jour, les
+  « Yes » sur les files répondues à « Did it fit? » (dernière réponse de la file) et les morceaux
+  passés sur passés + écoutés jusqu'au bout ; une file compte le jour où elle démarre, avec tout son
+  retour ; durée de sommeil et heure de réveil de la nuit d'avant chaque jour (`NightSummary.date` =
+  jour du réveil ; la nuit en cours, ouverte la nuit, est coupée à « maintenant », comme
+  `SummaryStore`). Un jour sans file (ou sans réponse) et une nuit inconnue sont des trous (« – »),
+  jamais 0 ; un 0 connu est un trait de 2 pt ; « X of Y » sans Y est « – ». Phrase fixe de « This
+  week », faite de ces seuls faits : « N queues, most of them S. » (S seulement si une situation a
+  strictement le plus de files ; sinon « N queues this week. » ; sans file « No queue this week. »),
+  puis « You skipped fewer (more) songs after <jour>. » quand le jour au taux de passes le plus haut
+  (bas) est suivi d'au moins deux jours avec morceaux, tous plus bas (hauts). En-tête fixe, cartes
+  qui défilent dessous (comme Library). Mode démo : 14 files inventées sur 7 jours
+  (`DemoMode.seedWeek`, morceaux hors bibliothèque, sans stratégie : bandit, préférences et
+  exclusions inchangés) ; les nuits viennent du fichier de santé démo (une nuit inconnue il y a
+  4 jours). Tests `WeekSummaryTests` (semaine vide, nuits inconnues ou absentes, jour sans file, 0
+  connu, fenêtre de 7 jours, semaine démo, variantes de phrase, mots interdits hors noms de
+  situation).
+- **Résumé reformulé** (TODO 7.20, D1, partie résumé) : même chemin que la raison
+  (`ReasonRewriter.answer` : modèle sur l'appareil, filtre, repli sur la phrase fixe). Le prompt ne
+  contient que les faits ci-dessus (nombre de files, files par situation, situation la plus
+  fréquente, tendance des passes), jamais de sommeil, d'heure ni de valeur de santé. `TextFilter` y
+  accepte des chiffres seulement s'ils sont exactement l'un des comptes du prompt (« 05 », « 5:05 »
+  refusés ; la raison n'en accepte toujours aucun) ; « Stress » dans la réponse est refusé par la
+  liste et la phrase fixe reste. Pas de file : rien n'est envoyé au modèle.
 - **Suggestion** (TODO 6.18) : `SituationSuggester` ne lit plus l'heure. Wake-up prioritaire
   (inconnu si la nuit l'est) ; Wind-down via `hours_since_wake` (inconnu si la nuit l'est) ; seuils
   appliqués au `e0` de la file (TODO 6.11), au rang du stress et à l'agrément de la file
