@@ -30,6 +30,7 @@ struct RootView: View {
             switch scenePhase {
             case .active:
                 updateHealth()
+                rescore()
                 Task { await player.enterForeground() }
                 Task { await CheckInNotifications.shared.refresh(context: context) }
             case .background:
@@ -77,6 +78,12 @@ struct RootView: View {
         .ignoresSafeArea(edges: .bottom)
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
+    }
+
+    /// Once a day, songs without an estimate or with the neutral one are tried again (TODO 7.16).
+    private func rescore() {
+        guard onboarded, library.importedAt != nil, let scorer = DemoMode.scorer(demoMode) else { return }
+        Task { await library.rescoreIfDue(with: scorer, context: context) }
     }
 
     /// Apple Health cannot be read while the phone is locked, so this runs when the app comes to

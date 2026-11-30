@@ -1173,6 +1173,10 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
    et renvoie `{energy, positivity}` entre 0 et 1 en JSON. Réponse invalide → 0,5 / 0,5, origine
    « neutre » (`SongScore.origin = neutral`), utilisé en dernier.
 4. Mettre en cache : chaque morceau n'est envoyé qu'une fois.
+5. Renotation (TODO 7.16, A4, 30 nov. 2026) : à l'ouverture de l'app, au plus une fois par jour
+   (jour calendaire), on retente les morceaux sans note et les `neutral` ; une nouvelle note MuSe ou
+   LLM remplace la note neutre, sinon elle reste. Un échec du Worker ne perd aucune note et s'affiche
+   une fois dans Library (alerte existante « Something went wrong »). Aucun changement de schéma.
 5. **Contrôle hors ligne** : le même prompt sur 2 000 morceaux MuSe (scores cachés au LLM) →
    corrélation et erreur moyenne, via l'API Batch (moitié prix).
 

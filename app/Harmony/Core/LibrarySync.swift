@@ -9,6 +9,8 @@ import SwiftData
 final class LibrarySync {
     /// `UserDefaults` key of the date of the last complete import.
     static let importDateKey = "libraryImportedAt"
+    /// `UserDefaults` key of the day the scores were last tried again (TODO 7.16).
+    static let rescoreDateKey = "libraryRescoredAt"
 
     private(set) var isImporting = false
     /// Songs read so far, and out of how many (0 / 0 before the first page).
@@ -19,6 +21,9 @@ final class LibrarySync {
     private(set) var problem: String?
     /// When the library was last imported in full; nil if never.
     private(set) var importedAt: Date?
+    /// Why the Worker could not score some songs, shown in Library (TODO 7.16); nil when it
+    /// worked or once read.
+    var scoringProblem: String?
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -66,17 +71,35 @@ final class LibrarySync {
         }
     }
 
-    /// Scores the songs that have no score yet (MuSe, else the LLM, else neutral).
-    func score(with scorer: SongScorer, context: ModelContext) async {
+    /// Scores the songs that have no score yet (MuSe, else the LLM, else neutral); with
+    /// `retryNeutral`, the neutral ones too.
+    func score(with scorer: SongScorer, context: ModelContext, retryNeutral: Bool = false) async {
         guard !isScoring else { return }
         isScoring = true
         defer { isScoring = false }
         do {
-            let summary = try await scorer.score(try context.fetch(FetchDescriptor<Track>()), in: context)
+            let summary = try await scorer.score(try context.fetch(FetchDescriptor<Track>()), in: context,
+                                                 retryNeutral: retryNeutral)
             print("Song scores: LLM \(summary.llm), MuSe \(summary.museBySpotifyId + summary.museByTitle), "
                   + "neutral \(summary.neutral), not scored \(summary.unscored)")
+            scoringProblem = summary.workerError.map {
+                "Harmony could not estimate \(summary.unscored) songs yet. " + UserMessage.text(for: $0)
+            }
         } catch {
             print("Scoring failed: \(error)")
+            scoringProblem = UserMessage.text(for: error)
         }
+    }
+
+    /// TODO 7.16 (A4): when the app opens, at most once a calendar day, tries again the songs
+    /// without a score and the neutral ones. A failure keeps every score already stored.
+    func rescoreIfDue(with scorer: SongScorer, context: ModelContext, now: Date = .now,
+                      calendar: Calendar = .current) async {
+        if let last = defaults.object(forKey: Self.rescoreDateKey) as? Date, calendar.isDate(last, inSameDayAs: now) {
+            return
+        }
+        guard !isScoring, !isImporting else { return }
+        defaults.set(now, forKey: Self.rescoreDateKey)
+        await score(with: scorer, context: context, retryNeutral: true)
     }
 }
