@@ -54,7 +54,8 @@ enum DataControl {
                       startEnergy: queue.startEnergy, stateMode: queue.stateMode?.rawValue,
                       strategy: queue.strategy?.rawValue, strategyProbability: queue.strategyProbability,
                       e0Source: queue.e0Source?.rawValue, pCommon: queue.pCommon, pPersonal: queue.pPersonal,
-                      v0: queue.v0, reason: queue.reason,
+                      v0: queue.v0, banditValence: queue.banditValence, banditStress: queue.banditStress,
+                      reason: queue.reason,
                       items: queue.items.sorted { $0.position < $1.position }.map {
                           .init(position: $0.position, spotifyId: $0.spotifyId, targetEnergy: $0.targetEnergy,
                                 isSuggestion: $0.isSuggestion)
@@ -126,6 +127,7 @@ enum DataControl {
             let id: UUID, createdAt: Date, situation: String, startEnergy: Double, stateMode: String?
             let strategy: String?, strategyProbability: Double?, e0Source: String?
             let pCommon: Double?, pPersonal: Double?, v0: Double?
+            let banditValence: Double?, banditStress: Double?
             let reason: String
             let items: [ItemRow]
         }

@@ -17,6 +17,9 @@ struct PreparedQueue: Equatable {
     /// The targets' strategy and the probability it had of being chosen (TODO 6.12).
     var strategy: QueueStrategy = .s1
     var strategyProbability = 1.0
+    /// Pleasantness and stress the strategy was chosen from (R1, TODO 7.17), nil when unknown.
+    var banditValence: Double? = nil
+    var banditStress: Double? = nil
 }
 
 /// Builds a queue from what is stored on the phone (TODO 3.2–3.8): library songs with a score,
@@ -73,6 +76,7 @@ struct QueueMaker {
                                  stateMode: queue.stateMode, strategy: queue.strategy,
                                  strategyProbability: queue.strategyProbability, e0Source: queue.start?.e0Source,
                                  pCommon: queue.start?.pCommon, pPersonal: queue.start?.pPersonal, v0: queue.start?.v0,
+                                 banditValence: queue.banditValence, banditStress: queue.banditStress,
                                  reason: queue.reason, items: items)
         context.insert(record)
         try context.save()
@@ -84,9 +88,13 @@ struct QueueMaker {
         let start = try QueueStart.make(state: state, context: context, mode: mode)
         let e0 = start.e0
         // Shadow mode (the pilot): always S1, so the pilot's queues stay comparable (design v2 §4.6).
+        // The context is logged in both modes, so shadow queues count once the mode is active.
+        let valence = start.v0 ?? state.valenceRank
+        let stress = start.s0 ?? state.stressRank
         var rng = SystemRandomNumberGenerator()
         let choice = mode == .active
-            ? try QueueBandit.choose(for: situation, since: CheckInRecorder(context: context).resetAt, in: context, using: &rng)
+            ? try QueueBandit.choose(for: situation, context: QueueBandit.context(e0: e0, valence: valence, stress: stress),
+                                     since: CheckInRecorder(context: context).resetAt, in: context, using: &rng)
             : QueueBandit.Choice(strategy: .s1, probability: 1)
         let exclusions = try QueueHistory.exclusions(for: situation, now: state.date, in: context)
         // Like the personal layer, what was learned per song only acts in active mode (TODO 7.13).
@@ -110,7 +118,8 @@ struct QueueMaker {
         return PreparedQueue(situation: situation, e0: e0,
                              reason: Explainer.reason(situation: situation, e0: e0, context: context, calendar: calendar),
                              entries: entries, songs: songs, stateMode: state.estimate.mode, start: start,
-                             strategy: choice.strategy, strategyProbability: choice.probability)
+                             strategy: choice.strategy, strategyProbability: choice.probability,
+                             banditValence: valence, banditStress: stress)
     }
 
     /// The HRV of the last hours against the person's usual (`Explainer.hrvZ`).

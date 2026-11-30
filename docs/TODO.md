@@ -346,7 +346,7 @@
 - [ ] **7.14** (P2) A2 : file ajustée après 2 skips de suite. — ✔ tests (monotone, 1 skip sans effet, Wind-down ne remonte pas) ; migration vérifiée si le schéma change.
 - [ ] **7.15** (P2) A3 : ancres MuSe envoyées au Worker. — ✔ Spearman avant et après noté ; tests Worker verts ; déploiement seulement si meilleur.
 - [x] **7.16** (P1) A4 : renotation automatique une fois par jour, erreur du Worker visible dans Library. — ✔ tests (une fois par jour, échec sans perte).
-- [ ] **7.17** (P2) R1 : bandit contextuel (Thompson linéaire), regret simulé (illustratif). — ✔ figure de regret ; critère appliqué ; tests `QueueBandit` verts.
+- [x] **7.17** (P2) R1 : bandit contextuel (Thompson linéaire), regret simulé (illustratif). — ✔ figure de regret ; critère appliqué ; tests `QueueBandit` verts.
 
 ### 7.SHOW — Vitrine
 - [ ] **7.18** (P0) B1 : courbe de la file dans le lecteur (Swift Charts). — ✔ capture conforme à la maquette.

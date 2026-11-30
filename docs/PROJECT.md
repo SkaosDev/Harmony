@@ -1666,9 +1666,17 @@ Stress jamais suggéré.)*
   0,2 × |positivité − cible| remplace le +0,2 fixe ; cibles régulières de `v0` à max(`v0`, 0,7).
 - **Bandit** (`QueueBandit`) : récompense r d'une file = « Did it fit? » (Yes 1, Nope 0), sinon
   1 − part des skips parmi les morceaux passés ou finis ; + 0,2 par like, au plus 1 ; aucune
-  récompense sans réponse ni morceau passé ou fini. Beta(1 + Σr, 1 + Σ(1 − r)) par stratégie,
-  files postérieures à `personal.resetAt` seulement. Tirage uniforme avec probabilité 0,45, sinon
-  Thompson : chaque stratégie garde ≥ 0,15 ; probabilité journalisée estimée sur 2 000 tirages.
+  récompense sans réponse ni morceau passé ou fini. Depuis R1 (TODO 7.17, 30 nov. 2026) : Thompson
+  linéaire, une régression linéaire bayésienne de r par stratégie sur le contexte x = [1, `e0`,
+  agrément, stress] (agrément = `v0`, sinon rang de l'agrément ; stress = `s0`, sinon rang du stress ;
+  valeur inconnue = 0,5, le milieu de l'échelle, jamais 0), a priori N(0, I), variance du bruit
+  0,1² : précision A = I + Σ x xᵀ / 0,01, moyenne A⁻¹ Σ r x / 0,01 ; on tire des coefficients par
+  stratégie et on prend la plus haute valeur en x. Files de la même situation postérieures à
+  `personal.resetAt` seulement ; leur contexte est journalisé (`QueueRecord.banditValence`,
+  `banditStress`, facultatifs, export JSON ; `startEnergy` pour `e0` ; file d'avant R1 : `v0` s'il
+  existe, sinon 0,5). Tirage uniforme avec probabilité 0,45, sinon Thompson : chaque stratégie
+  garde ≥ 0,15 ; probabilité journalisée estimée sur 2 000 tirages. Avant R1 : Beta(1 + Σr,
+  1 + Σ(1 − r)) par stratégie, sans contexte.
 - **Questions du jour** (`CheckInSchedule`, `Services/CheckInNotifications.swift`) : une question
   à heure tirée au hasard dans chaque plage (par défaut 10:00–13:00 et 15:00–19:00 ; plages
   choisies dans 07:00–22:00, d'au moins 60 min), ≥ 2 h d'écart, aucune dans les 80 min après le
