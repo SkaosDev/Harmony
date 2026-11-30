@@ -20,6 +20,8 @@ struct PreparedQueue: Equatable {
     /// Pleasantness and stress the strategy was chosen from (R1, TODO 7.17), nil when unknown.
     var banditValence: Double? = nil
     var banditStress: Double? = nil
+    /// What moved the energy guess (E1, TODO 7.10): "What counts now", opened from the reason.
+    var contributions: StateContributions? = nil
 }
 
 /// Builds a queue from what is stored on the phone (TODO 3.2–3.8): library songs with a score,
@@ -115,7 +117,8 @@ struct QueueMaker {
         return PreparedQueue(situation: queue.situation, e0: queue.e0, reason: queue.reason, entries: kept + added,
                              songs: Array(queue.songs[..<position]) + songs, stateMode: queue.stateMode, start: queue.start,
                              strategy: queue.strategy, strategyProbability: queue.strategyProbability,
-                             banditValence: queue.banditValence, banditStress: queue.banditStress)
+                             banditValence: queue.banditValence, banditStress: queue.banditStress,
+                             contributions: queue.contributions)
     }
 
     /// Notes the adjustment in the stored queue (TODO 7.14): its items from `position` on become
@@ -171,7 +174,8 @@ struct QueueMaker {
                              reason: Explainer.reason(situation: situation, e0: e0, context: context, calendar: calendar),
                              entries: entries, songs: songs, stateMode: state.estimate.mode, start: start,
                              strategy: choice.strategy, strategyProbability: choice.probability,
-                             banditValence: valence, banditStress: stress)
+                             banditValence: valence, banditStress: stress,
+                             contributions: StateContributions.forQueue(state: state, offset: start.energyOffset))
     }
 
     /// The HRV of the last hours against the person's usual (`Explainer.hrvZ`).

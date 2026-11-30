@@ -337,7 +337,7 @@
 - [ ] **7.9** (P0) M9 : « Harmony matched N of your last M answers » sur 14 jours, dès 6 réponses étiquetées. — ✔ tests (vide, < 6, purge) ; texte relu, sans mot interdit.
 
 ### 7.EXPLAIN — IA explicable
-- [ ] **7.10** (P0) E1 : contributions par groupe d'entrées (heure, FC, pas, sommeil, réponses) dans l'app, importances et effets dans le rapport. — ✔ somme des contributions = logit (1e-12) ; capture conforme à la maquette ; figures.
+- [x] **7.10** (P0) E1 : contributions par groupe d'entrées (heure, FC, pas, sommeil, réponses) dans l'app, importances et effets dans le rapport. — ✔ somme des contributions = logit (1e-12) ; capture conforme à la maquette ; figures.
 - [ ] **7.11** (P0) E2 : rythme d'énergie par heure (grille 14 j + réponses) dans « Your week » ; rythmes agrégés EmoPhone dans le rapport. — ✔ trous pour les heures inconnues (test) ; figure agrégée.
 - [x] **7.12** (P1) E3 : notes par embeddings (`NLEmbedding` + kNN MuSe) contre LLM et combinaison. — ✔ Spearman et MAE sur le jeu de `llm_check.py` notés ; critère appliqué ; figure.
 

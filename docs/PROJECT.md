@@ -1238,6 +1238,28 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   c'est la part qu'un bandit sans contexte ne peut pas saisir. La part uniforme de 0,45 garde les deux
   courbes presque droites. Critère (regret simulé pas plus haut, et tests `QueueBandit` de plancher et
   de remise à zéro verts) **atteint** → portage (§8, « Bandit »). Figure `docs/figures/r1-regret`.
+- **E1 — ce qui pèse maintenant (TODO 7.10, 1er déc. 2026).** Rapport : `python -W ignore
+  ml/phase7_explain.py` (coefficients publics de `model_params.json` seulement ; tests
+  `ml/tests/test_phase7_explain.py`). `e1-importances` : coefficients standardisés des blocs énergie,
+  agrément et stress ; les plus grands en valeur absolue sont, pour l'énergie, `raw_hr_30` +0,21,
+  `z_hr_30` −0,19, `z_hr_15` +0,13 ; pour l'agrément `raw_log_steps_60` +0,16, `raw_hr_30` +0,14,
+  `z_hr_30` −0,14 ; pour le stress `weekend` −0,13, `hour_cos` −0,11, `raw_log_steps_30` −0,10.
+  `e1-hour` : probabilité « au-dessus de son habitude » sur 24 h d'un jour de semaine, autres entrées à
+  leur moyenne, modèle montre et modèle horaire ; `e1-hr` : la même contre la FC des 30 et 60
+  dernières minutes, à 15:00. App : `LogisticParams.terms` donne le terme de chaque entrée,
+  `coef × (valeur − moyenne) / écart` après imputation par la médiane, et le logit en est la somme
+  plus l'intercept (même ordre d'addition qu'avant : probabilités inchangées). `StateContributions`
+  les regroupe en heure (`hour_*`, `weekend`), FC (`z_hr_*`, `zb_hr_30`, `raw_hr_*`), pas
+  (`*log_steps*`), sommeil (`z_sleep_min`, `hours_since_wake`, `sleep_unknown`), plus `b_E`
+  (« Your answers », 0 quand les réponses n'ont pas choisi `e0`) ; bloc du mode de l'estimation
+  (montre ou horaire, comme `StateEstimator`). Chaque file garde ses contributions
+  (`PreparedQueue.contributions`, aussi après un ajustement A2) ; la raison du lecteur ouvre « What
+  counts now » (`V2-CeQuiCompte`) : une barre par groupe autour de « Your usual », verte vers plus
+  d'énergie, bleue vers moins, la plus grande touchant le bord (taille relative, aucune valeur de
+  santé) ; en mode horaire, FC, pas et sommeil « Not used: no recent watch data ». La phrase du haut
+  nomme les deux groupes les plus lourds. Tests `StateContributionsTests` : somme = logit à 1e-12
+  sur tous les cas de `state_cases.json` dans les deux modes, probabilité Python à 1e-6, entrée
+  inconnue = sa médiane, chaque entrée a son groupe, mots interdits.
 
 ---
 

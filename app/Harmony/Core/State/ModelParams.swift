@@ -56,13 +56,16 @@ struct LogisticParams: Decodable {
     let coefficients: [Double]
     let intercept: Double
 
+    /// One logit term per input, in `features` order: `coefficient × (value − mean) / scale`, an
+    /// unknown value (nil) taking its median. The logit is the intercept plus their sum (E1, TODO 7.10).
+    func terms(_ row: [Double?]) -> [Double] {
+        precondition(row.count == features.count, "one value per feature")
+        return row.indices.map { coefficients[$0] * ((row[$0] ?? medians[$0]) - means[$0]) / scales[$0] }
+    }
+
     /// Probability of class 1 for a row in `features` order; nil = unknown (median).
     func probability(_ row: [Double?]) -> Double {
-        precondition(row.count == features.count, "one value per feature")
-        var logit = intercept
-        for i in row.indices {
-            logit += coefficients[i] * ((row[i] ?? medians[i]) - means[i]) / scales[i]
-        }
+        let logit = terms(row).reduce(intercept, +)
         return 1 / (1 + exp(-logit))
     }
 }
