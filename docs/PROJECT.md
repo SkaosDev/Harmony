@@ -1387,6 +1387,32 @@ restent et les morceaux restants partent à la prochaine fois, sans être mis à
 l'écran Debug (section « Song scores » : origines, couverture MuSe, 10 derniers morceaux) ;
 l'onboarding (3.16) l'appellera après l'import.
 
+**E3 — notes par embeddings (TODO 7.12, 30 nov. 2026)** — `python ml/phase7_embed.py --figures`
+(macOS : `ml/embed_songs.swift`, `NLEmbedding.sentenceEmbedding(for: .english)`, 512 dimensions ;
+réglages fixés avant l'exécution, §3 ; une seule exécution, preuve `data/results/phase7-e3.json` ;
+`--redraw` refait la figure depuis le cache `data/embed/` et vérifie la preuve). Référence :
+86 269 morceaux MuSe (sans les 3 000 dev et test) ; 0 texte sans vecteur. `k` choisi sur dev :
+énergie 5 (Spearman dev 0,316 ; 10 : 0,311 ; 20 : 0,297 ; 50 : 0,295), positivité 10 (5 : 0,305 ;
+10 : 0,344 ; 20 : 0,324 ; 50 : 0,326). Test : 2 000 morceaux, tous notés par le LLM (la série
+secondaire « 2 000 morceaux avec replis » est donc identique) ; le LLM seul redonne exactement
+l'essai 3.
+
+| Variante (test, 2 000) | Spearman énergie | MAE énergie | Spearman positivité | MAE positivité |
+|---|---|---|---|---|
+| LLM seul (essai 3) | 0,258 | 0,256 | 0,316 | 0,250 |
+| Embeddings, kNN | 0,313 | 0,228 | 0,346 | 0,225 |
+| Moyenne LLM + kNN | **0,346** | 0,227 | **0,392** | 0,222 |
+
+Critère : la candidate est la moyenne (meilleure moyenne des deux Spearman) ; elle bat le LLM seul
+de +0,088 en énergie et +0,076 en positivité → **critère atteint, adopté** (origine `blend`).
+Secondaire : sur les 1 671 morceaux test dont l'artiste a d'autres morceaux dans la référence,
+moyenne 0,370 / 0,431 (LLM 0,273 / 0,348) ; sur les 329 autres, moyenne 0,225 / 0,185 (LLM
+0,196 / 0,158 ; kNN seul 0,139 / 0,113, sous le LLM). Le gain vient donc surtout des autres
+morceaux du même artiste ; dans l'app, les morceaux à noter sont hors de MuSe, et la part de leurs
+artistes présents dans MuSe n'est pas mesurée ici. Figure `docs/figures/e3-embeddings` (prédit
+contre MuSe, trois variantes). **Portage en attente** : les vecteurs de référence font 89 269 × 512
+en Float32, ≈ 183 Mo, trop pour l'app telle quelle (choix demandé à Clément).
+
 ### 7.1 Le Worker (seul composant cloud)
 Code : `worker/` (TypeScript, Wrangler, SDK Anthropic ; commandes dans `worker/README.md`).
 Déployé le 23 nov. 2026 (TODO 2.28) ; l'URL n'est que dans `Config.xcconfig` (ignoré par Git).
