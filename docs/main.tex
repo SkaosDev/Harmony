@@ -926,7 +926,7 @@ Each use case gives its requirements, then its steps. The screenshots (Fig.~\ref
 \section{Testing and Evaluation}\label{sec:eval}
 %=====================================================================
 \subsection{Automated Tests}\label{sec:tests}
-On Nov.\ 26, 2026, all 281 Swift tests (46 files), 89 Python tests and 51 Worker tests pass. They cover, for example, the 60\,\% rule, the queue rules (``Wind-down never ends more energetic''), the bandit, the Worker limits and ``Delete everything''. Shared test files written by Python check that the app computes the same inputs, probabilities and personal offset (difference below $10^{-6}$).
+On Dec.\ 1, 2026, all 341 Swift tests (53 files), 196 Python tests and 77 Worker tests pass. They cover, for example, the 60\,\% rule, the queue rules (``Wind-down never ends more energetic''), the bandit, the Worker limits and ``Delete everything''. Shared test files written by Python check that the app computes the same inputs, probabilities and personal offset (difference below $10^{-6}$).
 
 \subsection{Shared State Model}\label{sec:evalstate}
 The AUROC is the chance that the model gives a higher number to a moment when the person was above their usual than to one when they were below (0.5 is chance, 1 is perfect). Every test uses people the model has never seen (Fig.~\ref{fig:eval}): cross-validation on waves 1 and 2 (191 participant-waves, 31,301 answers), then one test on wave 3 (106 participants, 21,838 answers), kept apart from every choice. Each group of inputs adds a little. The final model (17 inputs) reaches 0.572 in cross-validation and 0.597 on wave 3 (balanced accuracy 0.545 and 0.556), above the time of day alone (0.534) and at the level of the best published models (about 0.58~\cite{emophone}); it does not transfer to UC Irvine (24 participants, Samsung watch and Oura ring: 0.496). This is the ceiling of a model that only knows other people.
@@ -968,6 +968,84 @@ The app also has a \emph{shadow mode}, in which the personal estimate is compute
 \subsection{Song Scores}
 On a 2,045-song library, 11.4\,\% are found in MuSe and the rest are scored by the LLM (158\,s, in the background). On 2,000 MuSe songs given without their scores, the LLM's order agrees weakly with MuSe's (Spearman correlation 0.26--0.28 for energy, 0.32--0.34 for positivity, over three trials), below the threshold set beforehand (0.4), and its mean error is larger than that of a constant neutral score. We still use it, because MuSe itself is weak: 65\,\% of its songs have at most three tags.
 
+Two additions tested in Phase~7 (Section~\ref{sec:phase7}) raise the agreement, on the same 2,000 songs, with their criteria fixed before the runs. \emph{Neighbours (E3)}: the phone turns ``title --- artists --- genre'' into a sentence vector (Apple NaturalLanguage, 512 dimensions), finds the most similar of 86,269 MuSe songs and averages their scores; the mean of this estimate and the LLM's gives a Spearman correlation of 0.346 for energy and 0.392 for positivity, against 0.258 and 0.316 for the LLM alone (Fig.~\ref{fig:e3}). \emph{Anchors (A3)}: the Worker now also receives up to three public MuSe songs of the same artist with their scores; the LLM alone then reaches 0.313 and 0.375, and its mean with the neighbours 0.368 and 0.423. Both are in the app. Both gains come mostly from songs whose artist has other songs in MuSe (1,669 of the 2,000); for the other songs they are small or absent, and how many of a user's songs have such an artist is not measured.
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/e3-embeddings.pdf}
+\caption{Song scores predicted for 2,000 MuSe songs given without their scores, against MuSe: the LLM alone, the MuSe neighbours found by sentence vectors on the phone, and their mean (E3). $\rho$: Spearman correlation; MAE: mean absolute error.}
+\label{fig:e3}
+\end{figure*}
+
+\subsection{Phase 7: Pre-Registered Tracks}\label{sec:phase7}
+From Nov.\ 30 to Dec.\ 1, 2026, we tested seven ways to improve the estimate (M2--M8), the two song-score additions above (E3, A3) and a contextual bandit (R1). For each track, the criterion and every setting were written in \texttt{docs/PROJECT.md} before any result. The estimate tracks use the simulation of Section~\ref{sec:evalperso}: waves 1 and 2, five folds of whole participants, three seeds, two answers a day, the 3-level answer. Wave 3 was opened once, only for a candidate that had already passed, and is reported without deciding. A track that fails keeps its figure and its result and does not change the app. Table~\ref{tab:phase7} lists the tracks; Figs.~\ref{fig:phase7a} and~\ref{fig:phase7b} show them.
+
+\begin{table*}[!tbp]
+\centering
+\caption{Phase 7 Tracks: Criterion Fixed Before the Results, Result on Waves 1--2 (Five Folds of People Kept Apart), Decision}
+\label{tab:phase7}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.5cm}@{}}
+\toprule
+\textbf{Track} & \textbf{What was tried} & \textbf{Criterion} & \textbf{Result} & \textbf{Decision} \\
+\midrule
+M2 & Stress from the person's own stress answers, against the shared stress model, inverted pleasantness and a mix of pleasantness and energy & AUROC $\ge +0.05$ on days 4--14 in $\ge 4/5$ folds & Own answers: $+0.14$ to $+0.32$, 5/5 (wave 3: 0.775 vs 0.560); the others 1/5 and 3/5 & Adopted, with an optional question \\
+M3 & Last answer as an extra short-lived term & $\ge +0.01$ in $\ge 4/5$ folds, none $< -0.01$ & Weight 0 chosen in 5/5; gain 0.000 & Not adopted \\
+M4 & Heart rate and steps minute by minute over 60 min (MLP, fixed filters) & $\ge +0.01$ in $\ge 4/5$ folds, then wave 3 & Filters 0.567, MLP 0.534, current 0.572; 1/5 & Not adopted; wave 3 not opened \\
+M5 & Prior spread learned by a random-effect logistic model & Mean $\ge -0.005$, at most one fold $< -0.01$ & Pleasantness $-0.001$; energy $-0.006$ & Pleasantness prior 1.32 adopted; energy kept at 2 \\
+M6 & Ordinal layer on the 7 levels & $\ge +0.01$ on days 4--7 in $\ge 4/5$ folds & $-0.016$ to $+0.029$; 3/5 & Not adopted \\
+M7 & Confidence from the posterior; abstain when unsure & Covered AUROC $\ge +0.02$ & 0.828 on the 60\,\% kept vs 0.776 on all (wave 3: 0.805 vs 0.749) & Adopted \\
+M8 & Updatable Core ML model trained on the phone (gradient descent) & $\ge +0.01$ in $\ge 4/5$ folds & $-0.05$ to $-0.10$, 5/5 & Not adopted \\
+E3 & Sentence vectors on the phone, MuSe neighbours, mean with the LLM & Better than the LLM alone & Spearman 0.346 / 0.392 vs 0.258 / 0.316 & Adopted \\
+A3 & Up to 3 MuSe songs of the same artist sent to the LLM & Better than without & 0.313 / 0.375 vs 0.258 / 0.316 & Adopted \\
+R1 & Linear Thompson sampling with context, synthetic world & Regret not higher; floor tests pass & 49.8 vs 55.8 after 500 queues & Adopted \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/m2-stress.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/m7-coverage.pdf}\\[6pt]
+\includegraphics[width=0.49\textwidth]{figures/m5-icc.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/m6-ordinal.pdf}
+\caption{Phase 7 tracks on the personal layer (waves 1--2, people kept apart). Top left: only an offset learned from the person's own stress answers predicts them (M2). Top right: keeping only the answers the app is most confident about raises the AUROC; the app keeps 60\,\% (M7). Bottom left: about a third of the variance belongs to the person (intraclass correlation, M5). Bottom right: the ordinal layer starts better with few answers and falls behind later (M6).}
+\label{fig:phase7a}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/m8-sgd.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/r1-regret.pdf}\\[6pt]
+\includegraphics[width=0.49\textwidth]{figures/m3-recent.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/m4-folds.pdf}
+\caption{Tracks that did not change the estimate, and the bandit. Top left: an updatable Core ML model trained on the phone stays below the current offset at every period (M8). Top right: in a synthetic world, a bandit that sees the context has a lower regret than the current one; an illustration, not data from users (R1). Bottom left: nested selection gives the recent-state term a weight of 0, and every fixed weight loses (M3). Bottom right: minute-by-minute heart rate against the current 17-input model, fold by fold (M4).}
+\label{fig:phase7b}
+\end{figure*}
+
+\textbf{What changed in the app.} \emph{Stress (M2).} No estimate built from other people or from the other answers predicts a person's stress answers (AUROC 0.50--0.57 after day 4), but an offset learned from the person's own stress answers does: 0.73 on days 4--7 and 0.78 on days 8--14. This needs a new question, so the team decided: the check-in sheet now ends with an optional ``How stressed are you right now?''. It is never asked in the notification, and the answer is never shown back. \emph{Confidence (M7).} The probabilities are already well calibrated (expected calibration error 0.012). The app now also computes how sure it is, from the spread of the person's offset, and keeps the 60\,\% most confident estimates: on those, the AUROC is 0.828 against 0.776 on all answers. When it is not confident, the ``For you'' suggestion no longer uses the energy estimate. \emph{Learned prior (M5).} Measured on waves 1 and 2, the person accounts for 27--35\,\% of the variance. For pleasantness, the measured prior spread (1.32) costs nothing against the hand-set 1.5 and replaces it; for energy it loses 0.006 and the hand-set 2 stays. \emph{Bandit (R1).} The bandit now sees the context; Fig.~\ref{fig:phase7b} only shows that this can help in a world we made up.
+
+\textbf{What did not.} \emph{Recent state (M3)}: the offset forgets in about two days, so it already weighs the last answers; a second term counts them twice. \emph{Ordinal layer (M6)}: on the 7 levels it gains in only 3 of 5 folds. On the 3-level answers of the app it gains in all five ($+0.05$ to $+0.12$), but that series was not the criterion; it is left as a new test to register. \emph{Minute-by-minute heart rate (M4)}: the last five minutes matter most, but the sequence does not beat the 17 inputs, and the Apple Watch measures heart rate only every 4--5 minutes, so the app would see less than this simulation. \emph{On-phone training (M8)}: Core ML can only update a whole layer by gradient steps; with 20 small steps and no prior, the bias barely moves and the weights overfit fewer than 28 answers. The offset, solved by Newton steps with a prior, stays.
+
+\subsection{Explaining the Estimate}\label{sec:explain}
+The shared model is a logistic regression, so the part of each input in the log-odds is exact: coefficient $\times$ (value $-$ mean) $/$ scale, with an unknown value replaced by its median. The parts add up to the log-odds; a test checks this to $10^{-12}$ on every shared test case. Fig.~\ref{fig:e1} shows the coefficients and two curves of the model. For energy, the heart rate of the last 30 minutes weighs most, in beats per minute ($+0.21$) and against the person's usual ($-0.19$); for stress, the time of day weighs most. In the app, the parts are grouped into time of day, heart rate, steps, sleep and the person's answers, and a new ``What counts now'' screen, opened from the player's reason, shows one bar per group: a direction and a relative size, never a health value. The player also draws the queue's plan: the energy aimed at for each place and the energy of each chosen song. Fig.~\ref{fig:e2} shows what one input does at a time and the daily rhythm of the EmoPhone answers.
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/e1-importances.pdf}\\[6pt]
+\includegraphics[width=\textwidth]{figures/e1-hour.pdf}
+\caption{What the shared model weighs. Top: standardized coefficients of the energy, pleasantness and stress models (change of the log-odds for one standard deviation of the input). Bottom: chance of being above one's usual over a weekday, other inputs at their mean, for the watch model and the clock-only model. EmoPhone answers cover about 10:00--23:00; the night part of the curve is the model's extension.}
+\label{fig:e1}
+\end{figure*}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/e1-hr.pdf}\\[4pt]
+\includegraphics[width=\columnwidth]{figures/e2-rhythm.pdf}
+\caption{Top: chance of being above one's usual against the heart rate of the last 30 and 60 minutes, at 15:00 on a weekday, other inputs at their mean. Bottom: EmoPhone energy answers by hour, minus each participant's mean (waves 1--2, aggregates only; hours with fewer than 10 participants are left out, not set to 0).}
+\label{fig:e2}
+\end{figure}
+
 \subsection{App Performance}
 On the iPhone 16, a queue is on screen 0.28 to 0.37\,s after the tap (median of 12 queues, 2,459 songs), far below the 2\,s of NFR3 (Fig.~\ref{fig:latency}); a fresh state estimate at each tap adds 0.13--0.15\,s. Music starts two taps after launch (NFR5). Without a watch, network or the Spotify app, the app says what happens in one sentence and does not crash (NFR4).
 
@@ -987,13 +1065,19 @@ The pilot follows a protocol written before any data (\texttt{docs/pilot-protoco
 \item \textbf{Transfer.} The model is trained on Fitbit data of Korean students and does not transfer to UC Irvine.
 \item \textbf{Sleep unknown.} This input has one of the largest weights; it reflects EmoPhone participants not wearing the watch at night, not the body.
 \item \textbf{Self-learning.} Its gain is simulated on EmoPhone and depends on the user answering; the bandit has only a few queues per situation to learn from.
+\item \textbf{Phase 7.} Every gain is measured on EmoPhone or on MuSe, not on our users. The confidence rule keeps 54--60\,\% of the answers in practice for a nominal 60\,\%. The stress offset needs a new question. The song-score gains come mostly from artists that MuSe knows.
 \item \textbf{Pilot.} One participant for one week, who is also a developer of the app, and no comparison queue: a demonstration, not a proof. Before and after the switch differ in time as well as in learning, so that comparison stays exploratory.
 \end{itemize}
 
 \subsection{Discussion}
 More watch inputs or larger models barely change the shared model. What changes the result is learning the person. In simulation, two one-tap answers a day lift the AUROC from 0.51 to about 0.82 after a week, on the phone, without sending anything. The design follows: the watch gives a reasonable first day, and the answers, skips and likes make Harmony personal. The pilot, with both loops switched on, begins to check this on a real user.
 
+Phase~7 adds a second lesson: most of what we tried did not help, and writing each criterion first is what let us say so. Of seven ways to improve the estimate, two changed the app (the stress offset and the confidence rule), one replaced a hand-set value with a measured one, and four failed: more detail from the watch (minute-by-minute heart rate), more structure in the answer (the ordinal layer), a second use of the last answer, and training on the phone with Core ML. Each failure points the same way as the main result: the person's own answers carry the information, and a simple offset with a prior uses them well. The song scores, in contrast, improved twice, because the LLM alone was weak and MuSe had more to give than we first used.
+
+As a team, our main difficulty was that only one member had a Mac, which an iPhone app requires. Clément therefore wrote the app, while the other members worked on the model, the datasets, the screens and the review of every text; the shared test files, written in Python and checked in Swift to $10^{-6}$, are what let the two halves meet. A second difficulty came from outside: Spotify had removed the audio features of its Web API and limits development mode to five users, so we built the song scores from MuSe and an LLM and planned a one-person pilot. A third was the data: EmoPhone gives answers from Korean students wearing a Fitbit, not from Apple Watch users, which is why so much of this paper is simulation and why every test keeps whole participants apart. With more time, we would start the pilot earlier and with more people, so that the personal layer is measured on real users and not only replayed.
+
 %=====================================================================
+\clearpage
 \enlargethispage{5\baselineskip}
 \begin{thebibliography}{99}
 \setlength{\itemsep}{0pt}
