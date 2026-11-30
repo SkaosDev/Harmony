@@ -323,7 +323,7 @@
 >   pilote (2 déc.), en mise à jour.
 
 ### 7.DESIGN
-- [ ] **7.0** (P0) Maquettes dans le canvas : B1 courbe de la file, B2 « Your week » (avec M9, E2, résumé D1), E1 « What counts now », D1 raison reformulée. — ✔ validées par Clément ; `.dc.html` copiés dans `docs/design/`, README à jour.
+- [x] **7.0** (P0) Maquettes dans le canvas : B1 courbe de la file, B2 « Your week » (avec M9, E2, résumé D1), E1 « What counts now », D1 raison reformulée. — ✔ validées par Clément ; `.dc.html` copiés dans `docs/design/`, README à jour.
 
 ### 7.ML — Modèle d'état
 - [ ] **7.1** (P0) M1 : AUROC chronologique commune contre personnelle sur le pilote réel (énergie, agrément ; jours 1–3, 4–7, semaine ; bootstrap sur les jours). — ✔ figure dans `docs/figures/` et chiffres dans le rapport et PROJECT.md.
