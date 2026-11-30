@@ -1401,6 +1401,14 @@ Stress jamais suggéré.)*
   (`dayOfUse`, `labelEnergy`, `pCommonBefore`, `pPersonalBefore`) et les comptes des questions
   (`PromptLog`) ; le script en tire le taux de réponse, l'AUROC chronologique commune vs
   personnelle par jours d'utilisation et la récompense par stratégie (protocole §7.3–7.4, §10).
+  Partie exploratoire (TODO 7.22, 30 nov., protocole §10.6–10.7), marquée comme telle dans les
+  tableaux : files par point de départ (`e0Source` rang / brut / personnel, « not logged » pour les
+  files d'avant le champ) et avant / après chaque installation pendant le pilote. Les files sont
+  coupées par jour et heure (celles de l'heure de l'installation sont écartées, l'export n'a pas les
+  minutes) et les réponses par jour d'utilisation (celles du jour de l'installation sont écartées ;
+  jour d'utilisation pris comme jour du pilote, les deux partant du 26 nov.). L'installation du
+  build actif (jour 1, 18:20) est comptée d'office ; chaque installation de §10.7 s'ajoute par
+  `python ml/pilot_analysis.py data/pilot/harmony-pilot.json --install "libellé=jour:HH:MM"`.
 
 **Modèle v2 (§3, §6.8 ; design v2 §4.3–§4.6)** — ce qui change dans la file :
 - **`e0`** : sans check-in étiqueté récent, rang personnel de l'état (§6.8) au lieu de la

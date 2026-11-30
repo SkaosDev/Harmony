@@ -129,6 +129,62 @@ class PilotAnalysisTest(unittest.TestCase):
         self.assertIn("| Whole week | 3 | 2 | 0.50 [", text)
         self.assertIn("| s1 | 4 | 0.50 [", text)
 
+    def test_queues_by_start_point(self):
+        # TODO 7.22, exploratory: the 5 queues of the fixture start from the rank.
+        rows = self.result["exploratory"]["sources"]
+        self.assertEqual([(r["source"], r["n"]) for r in rows], [("rank", 5)])
+        self.assertAlmostEqual(rows[0]["skip_rate"], 5 / 14)
+        self.assertAlmostEqual(rows[0]["fit_rate"], 2 / 4)
+        # Other start points come in the order rank, raw, personal; queues without the field last.
+        queues = [dict(q) for q in self.data["queues"]]
+        queues[0]["e0Source"], queues[1]["e0Source"] = "personal", "raw"
+        del queues[2]["e0Source"]
+        rows = P.by_source(queues)
+        self.assertEqual([(r["source"], r["n"]) for r in rows],
+                         [("rank", 2), ("raw", 1), ("personal", 1), (P.NOT_LOGGED, 1)])
+        # The day-1 queue at 8 h: yes and a like (reward 1), 1 skip out of 3 decided songs.
+        personal = rows[2]
+        self.assertEqual((personal["fit_rate"], personal["reward"]), (1.0, 1.0))
+        self.assertAlmostEqual(personal["skip_rate"], 1 / 3)
+
+    def test_before_and_after_the_active_build(self):
+        # Installed on day 1 at 18:20: the 8 h queue is before, the 4 others after; the answers of
+        # day 1 are left out (the export keeps their day only).
+        before, after = self.result["exploratory"]["installs"]
+        self.assertEqual((before["side"], before["n"], after["side"], after["n"]), ("before", 1, "after", 4))
+        self.assertAlmostEqual(before["skip_rate"], 1 / 3)
+        self.assertAlmostEqual(after["skip_rate"], 4 / 11)
+        self.assertAlmostEqual(after["fit_rate"], 1 / 3)
+        self.assertAlmostEqual(after["reward"], (0 + 2 / 3 + 1 + 0) / 4)
+        self.assertEqual((before["labelled"], after["labelled"]), (0, 3))
+        self.assertTrue(math.isnan(before["common"]))
+
+    def test_queues_and_answers_of_the_installation_time_are_left_out(self):
+        queue = {"day": 2, "hour": 14}
+        self.assertIsNone(P.queue_side(queue, 2, 14, 30))
+        self.assertEqual(P.queue_side(queue, 2, 14, 0), "after")
+        self.assertEqual(P.queue_side(queue, 2, 15, 0), "before")
+        self.assertIsNone(P.check_in_side({"dayOfUse": 2}, 2, 14, 30))
+        self.assertEqual(P.check_in_side({"dayOfUse": 2}, 2, 0, 0), "after")
+        self.assertEqual(P.check_in_side({"dayOfUse": 1}, 2, 14, 30), "before")
+
+    def test_installations_from_the_command_line(self):
+        self.assertEqual(P.parse_install("E1 screen=5:14:05"), ("E1 screen", 5, 14, 5))
+        self.assertEqual(P.parse_install("5:09:00"), ("Day 5, 09:00", 5, 9, 0))
+        for wrong in ("x=0:10:00", "x=5:24:00", "x=5:10"):
+            with self.assertRaises(ValueError):
+                P.parse_install(wrong)
+        rows = P.summary(self.data, P.INSTALLS + (P.parse_install("Later=3:00:00"),))["exploratory"]["installs"]
+        self.assertEqual([(r["install"], r["side"], r["n"]) for r in rows[2:]],
+                         [("Later", "before", 3), ("Later", "after", 2)])
+
+    def test_exploratory_tables(self):
+        text = P.markdown(self.result)
+        self.assertIn("Exploratory (protocol §10.6) — queues by start point", text)
+        self.assertIn("| rank | 5 | 0.36 [", text)
+        self.assertIn("| Active build (§10.6) | before | 1 | 0.33 [", text)
+        self.assertIn("| Active build (§10.6) | after | 4 |", text)
+
     def test_other_formats_are_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "old.json"
