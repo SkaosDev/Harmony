@@ -1074,6 +1074,23 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   dernière réponse (β = 0,5 : −0,019) : le décalage `b`, avec son oubli de 2 jours, pèse déjà
   fortement les dernières réponses, le terme les compte deux fois. Série à 7 niveaux (rapportée) :
   β = 0 partout aussi. Figure `docs/figures/m3-recent`.
+- **M6 — couche personnelle ordinale (TODO 7.6) : non adoptée.** `python ml/phase7_ordinal.py
+  --out data/results/phase7-m6-cv.json` (≈ 5 s). Lien cumulatif `P(Y ≤ k) = σ(θ_k − γz − b)`, θ et
+  γ appris (b = 0) sur toutes les réponses des participants d'entraînement avec `z` hors pli
+  (plis internes) ; `b` par Newton (10 pas) sur les niveaux des réponses tirées des 14 j ; sortie
+  `P(Y > m)`. Série principale à 7 niveaux, Δ AUROC jours 4–7 (ordinale − binaire) par pli :
+  +0,012 / +0,029 / +0,002 / +0,022 / −0,016 → 3/5 plis ≥ +0,01, critère (≥ 4/5) **non atteint**.
+  Poolé, 7 niveaux, binaire / ordinale : jours 1–3 0,525 / 0,609 ; 4–7 0,618 / 0,627 ; 8–14
+  0,655 / 0,649 ; 15+ 0,672 / 0,659 ; ensemble 0,657 / 0,651. L'ordinale part plus vite (elle
+  apprend de toutes les réponses passées, la binaire des seules réponses étiquetées) puis passe
+  sous la binaire après ~15 réponses étiquetées. Série secondaire à 3 niveaux (rapportée sans
+  décider, §3) : +0,108 / +0,069 / +0,123 / +0,089 / +0,054, tous les plis. Lecture : à 3 niveaux,
+  la sortie `P(Y > m)` sait où tombe la moyenne `m` entre les niveaux (si `m` > 0, seul « High »
+  compte comme au-dessus), ce que `σ(z + b)` ignore. Ce n'est pas une fuite (`m` ne dépend que du
+  passé), mais le critère écrit porte sur 7 niveaux : rien ne change dans l'app ; à reprendre comme
+  piste pré-enregistrée sur les réponses à 3 niveaux de l'app. Matrice de confusion : le niveau 0
+  n'est jamais le plus probable (13 % des réponses contre 26–27 % pour −1 et +1). Figures
+  `docs/figures/m6-ordinal`, `docs/figures/m6-confusion`.
 
 ---
 

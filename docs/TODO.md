@@ -331,7 +331,7 @@
 - [x] **7.3** (P0) M3 : terme d'état récent dans la couche personnelle. — ✔ critère appliqué (≥ +0,01, ≥ 4/5 groupes, aucun < −0,01) ; figure ; si adopté, Swift = Python (fixtures).
 - [ ] **7.4** (P2) M4 : séquence FC et pas minute par minute (MLP et filtres fixes, scikit-learn). — ✔ critère CV puis D-3 une fois (preuve `phase7-m4.json`) ; figures par groupe et par minute ; si adopté : bloc JSON, Swift, fixtures, état en < 2 s.
 - [ ] **7.5** (P1) M5 : logistique hiérarchique (effet aléatoire par personne), ICC et τ appris. — ✔ ICC et τ notés ; critère de simulation appliqué ; figures ICC et rétrécissement.
-- [ ] **7.6** (P1) M6 : couche personnelle ordinale (7 niveaux). — ✔ critère appliqué (≥ +0,01 sur les jours 4–7) ; figures ; si adopté, Swift = Python (fixtures).
+- [x] **7.6** (P1) M6 : couche personnelle ordinale (7 niveaux). — ✔ critère appliqué (≥ +0,01 sur les jours 4–7) ; figures ; si adopté, Swift = Python (fixtures).
 - [ ] **7.7** (P0) M7 : calibration (fiabilité, ECE), variance a posteriori, conformal, courbe couverture / AUROC ; abstention du « For you ». — ✔ figures ; seuil choisi en simulation ou « pas de changement » noté ; tests du suggesteur.
 - [ ] **7.8** (P2) M8 : Core ML updatable (`MLUpdateTask`) affiné sur les réponses, en ombre sauf critère. — ✔ simulation contre décalage notée ; mise à jour sur l'appareil vérifiée dans Debug.
 - [ ] **7.9** (P0) M9 : « Harmony matched N of your last M answers » sur 14 jours, dès 6 réponses étiquetées. — ✔ tests (vide, < 6, purge) ; texte relu, sans mot interdit.
