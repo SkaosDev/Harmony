@@ -234,7 +234,7 @@ The queue follows the **iso principle** of music therapy [7]: start with music t
 - **Choosing each song.** For each target, the library song with the closest energy, with penalties: +0.2 for a rather negative song (positivity below 0.5) in Stress or Low energy, +0.3 if the artist is already in the queue. Songs played in the last 3 days, and songs skipped twice in the same moment, are left out.
 - **Suggestions.** If no library song is within 0.15 of a target, the app may add at most 2 MuSe songs by an artist or in a genre of the library, after checking with Spotify that the ID is that song.
 - **The reason.** The player's sentence is built from fixed parts: the time of day, a short or long night, a heart rate higher or lower than usual, *"your answers show more energy than usual"* once the app has learned it, then the plan. A test goes through every possible sentence and checks that none contains an emotion or a medical word.
-- **The suggested moment.** Home may highlight one moment: Wake-up within 2 hours after waking, Wind-down after 9 p.m., Low energy between 1 and 5 p.m. when the state is low. Stress is never suggested, because the model is too weak on stress (Section IV-B).
+- **The suggested moment.** Home may highlight one moment, from what the watch detects and never from the clock: Wake-up within 2 hours after waking; Stress when the stress is in your own top 30% and the moment is not pleasant; Wind-down after 14 hours awake when the energy is not high; Low energy when the energy is low. The stress model is weak (Section IV-B), so it is ranked among your own values and only marks the moment: you always choose.
 
 ### F. Harmony Learns From You
 
@@ -314,7 +314,7 @@ w_i = exp(-age_i / 2 days)
 - **Heart rate carries most of the signal** (Fig. 6); steps, sleep and the raw values add a little.
 - **The level is that of the literature.** The best EmoPhone benchmark models reach about 0.58 for arousal on unseen people, with thousands of phone and watch features [3]; we reach it with 17 inputs that an Apple Watch can provide.
 - **It does not transfer.** On UC Irvine (other students, devices and mood scale), the model is at chance (0.496), and a model trained on UC Irvine gets 0.528 on D-3: each model only works on its own data.
-- **Stress is barely predictable** (0.54 on D-1), so the app never suggests the Stress moment itself.
+- **Stress is barely predictable** (0.54 on D-1, no better than the time of day), so the app uses it only, ranked among the person's own values, to mark the Stress moment.
 - **One heart-rate reading every 5 minutes is enough**: 0.575 against 0.577 with the full Fitbit series on D-1.
 
 <p align="center">
