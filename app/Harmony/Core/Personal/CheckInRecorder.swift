@@ -103,12 +103,14 @@ struct CheckInRecorder {
     }
 
     /// "Reset what Harmony learned": the answers go, the offsets are back to 0, the day of use
-    /// starts again and the strategy choice forgets the earlier queues (TODO 6.13).
+    /// starts again, the strategy choice forgets the earlier queues (TODO 6.13) and the M8 shadow
+    /// forgets its last run (TODO 7.8).
     func reset(now: Date = .now) throws {
         try context.delete(model: CheckIn.self)
         try context.delete(model: PromptLog.self)
         try context.save()
         defaults.removeObject(forKey: Self.firstDayKey)
+        defaults.removeObject(forKey: EnergyShadow.lastRunKey)
         defaults.set(now.timeIntervalSince1970, forKey: Self.resetAtKey)
     }
 

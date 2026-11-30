@@ -1199,9 +1199,37 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   8–14 0,820 / 0,753 / 0,707 ; 15+ 0,810 / 0,749 / 0,722. Lecture : 20 pas de 0,05 sur une perte
   moyenne bougent le biais d'au plus 1 (écart moyen au logit commun : décalage 0,97, (a) 0,26) ; les
   poids, sans a priori sur moins de 28 réponses, font perdre davantage. Le décalage `b` (Newton + a
-  priori) reste l'estimation personnelle. Selon la spec, le modèle updatable doit tourner **en ombre**
-  sur le téléphone (calculé, journalisé, visible dans Debug, jamais utilisé) : pas encore fait, 7.8
-  reste ouverte. Figure `docs/figures/m8-sgd`.
+  priori) reste l'estimation personnelle. Figure `docs/figures/m8-sgd`. Portage en ombre (TODO 7.8,
+  1er déc.) : `python ml/phase7_coreml.py` écrit `app/Harmony/Resources/EnergyShadowModel.mlmodel`
+  (réseau Core ML updatable, poids float32) : entrées `features` (les 17 entrées de la LR v3
+  imputées par la médiane et standardisées) et `logitShift`, concaténées ; couche dense 18 → 2
+  initialisée avec la LR v3 (ligne 0 nulle, ligne 1 = coefficients et 1, biais (0, intercept)),
+  softmax, entropie croisée catégorielle. Contraintes vérifiées (validateur de coremltools 8.3, Core
+  ML macOS) : tous les poids et le biais d'une couche updatable doivent l'être (« has a weight/bias
+  param which is not marked as updatable ») et ni addition ni concaténation ne passent le gradient :
+  le biais seul est impossible, l'app fait tourner la variante (b) ; pas de perte binaire (deux
+  classes + softmax, même log-perte) ; pas de poids d'échantillon. Réglages : SGD 0,025 (Core ML
+  bouge les deux lignes, soit 0,05 sur le logit de la LR), 20 époques, sans moment ni mélange,
+  mini-lot = toutes les lignes, fixé par l'app (un pas par époque comme la simulation ; avec le lot
+  par défaut de 1, la mise à jour serait par ligne). `logitShift` = z_app − logit de la LR : chaque
+  réponse part du logit stocké de l'app (celui du modèle de l'heure sans FC), forme résiduelle de la
+  simulation ; son poids (1 au départ) est appris aussi et ne bouge que là où le décalage n'est pas
+  nul. Oubli exp(−âge/2 j) par répétition : round(1000·w) lignes par réponse (la plus vieille de la
+  fenêtre en garde une) ; sur 600 suites synthétiques (2 et 4 réponses/jour), écart à la moyenne
+  pondérée exacte de `phase7_sgd.fine_tune` ≤ 8,5·10⁻⁴ en probabilité. App (`EnergyShadow`, Debug
+  « On-device model (M8, shadow) ») : bouton « Train now » seulement ; mêmes réponses que
+  `PersonalLayer` (utilisables, étiquetées, [t − 14 j, t)) ; features de chaque réponse refaites à
+  son heure comme `CurrentState.compute` (une lecture HealthKit ; inconnu = médiane, jamais 0) ;
+  `MLUpdateTask` hors du fil principal, chaque fois depuis le modèle livré (rien n'est sauvegardé) ;
+  dernier résultat (heure, réponses, lignes, p ombre, p commun, p personnel σ(z + b_E)) dans
+  `UserDefaults` (`personal.energyShadow`), effacé par « Reset what Harmony learned » et « Delete
+  everything », et une ligne de journal ; rien d'autre ne le lit. Vérifié : modèle non entraîné = LR
+  à 4·10⁻⁸ sur `state_cases.json` (Python ; 1e-5 en Swift) ; mise à jour Core ML = 20 pas de la
+  descente de gradient simulée à 1e-5 ; sans réponse, p ombre = p commun ; l'estimation, la couche
+  personnelle, `QueueStart` et les réponses ne changent pas. Tests : `.venv/bin/python -m unittest
+  ml.tests.test_phase7_coreml`, `EnergyShadowTests`. Simulateur iOS 26.5, mode démo, 1er déc. :
+  « Train now » → 23 réponses (4 324 lignes) en 1,04 s, p ombre 0,596, p personnel 0,461, p commun
+  0,255 (affiché dans Debug seulement). Reste à le vérifier sur l'iPhone (ligne ✔ de 7.8).
 - **M4 — séquence de FC minute par minute (TODO 7.4) : non adopté, D-3 non ouverte.** `python
   ml/phase7_sequence.py --out data/results/phase7-m4-cv.json` (séquences 18 s, puis CV, importances
   et figures ≈ 6 min ; `--figures-only` redessine ; cache `data/features/seq_D*.npz`). D-1 + D-2,
