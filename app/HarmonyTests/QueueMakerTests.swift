@@ -77,8 +77,8 @@ struct QueueMakerTests {
         let context = container.mainContext
         try addLibrary(context, count: 40)
         let ids = ScriptedStressQueue.spotifyIds
-        let energies = [0.61, 0.59, 0.51, 0.52, 0.33]
-        for (index, id) in ids.enumerated() where index != 2 {
+        let energies = [0.61, 0.52, 0.33]
+        for (index, id) in ids.enumerated() {
             context.insert(Track(spotifyId: id, title: "Scripted \(index)", artists: ["Band"], coverURL: nil,
                                  source: .saved, addedAt: now))
             context.insert(SongScore(spotifyId: id, energy: energies[index], positivity: 0.6, origin: .blend))
@@ -88,14 +88,23 @@ struct QueueMakerTests {
         maker.scriptsStress = true
 
         let queue = try await maker.prepare(.stress, state: state(0.2))
-        #expect(queue.entries.map(\.song.spotifyId) == [ids[0], ids[1], ids[3], ids[4]])
-        #expect(queue.songs.map(\.title) == ["Scripted 0", "Scripted 1", "Scripted 3", "Scripted 4"])
+        #expect(queue.entries.map(\.song.spotifyId) == ids)
+        #expect(queue.songs.map(\.title) == ["Scripted 0", "Scripted 1", "Scripted 2"])
         #expect(queue.e0 == 0.61)
-        #expect(zip(queue.entries.map(\.target), [0.61, 0.61, 0.455, 0.3]).allSatisfy { abs($0 - $1) < 1e-9 })
+        #expect(zip(queue.entries.map(\.target), [0.61, 0.455, 0.3]).allSatisfy { abs($0 - $1) < 1e-9 })
         #expect(queue.reason.hasPrefix("Short night"))
-        // With the five songs, the plan is the S1 plan of the Stress queue.
-        #expect(ScriptedStressQueue.targets(e0: 0.61, goal: Situation.stress.goal, count: 5)
-                == QueueTargets.targets(e0: 0.61, situation: .stress))
+        // The plan of three songs is the S1 plan of a Stress queue of three.
+        #expect(ScriptedStressQueue.targets(e0: 0.55, goal: Situation.stress.goal, count: 3)
+                == QueueTargets.targets(e0: 0.55, situation: .stress))
+
+        // A song missing from the library is left out.
+        for score in try context.fetch(FetchDescriptor<SongScore>()) where score.spotifyId == ids[1] {
+            context.delete(score)
+        }
+        try context.save()
+        let shorter = try await maker.prepare(.stress, state: state(0.2))
+        #expect(shorter.entries.map(\.song.spotifyId) == [ids[0], ids[2]])
+        #expect(shorter.entries.map(\.target) == [0.61, 0.3])
 
         // Other situations, and Stress without the switch, are computed as usual.
         let wakeUp = try await maker.prepare(.wakeUp, state: state(0.2))
