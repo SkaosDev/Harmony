@@ -70,6 +70,50 @@ struct QueueMakerTests {
         #expect(fallbackRecord.strategy == .s1 && fallbackRecord.e0Source == .raw && fallbackRecord.pCommon == 0.3)
     }
 
+    /// Debug › Video: Stress plays the scripted library songs in their order, a missing one left
+    /// out, the plan going from the first one's energy to the Stress goal; the rest is unchanged.
+    @Test func scriptedStressQueuePlaysItsSongsInOrder() async throws {
+        let container = try HarmonyStore.container(inMemory: true)
+        let context = container.mainContext
+        try addLibrary(context, count: 40)
+        let ids = ScriptedStressQueue.spotifyIds
+        let energies = [0.99, 0.60, 0.33]
+        for (index, id) in ids.enumerated() {
+            context.insert(Track(spotifyId: id, title: "Scripted \(index)", artists: ["Band"], coverURL: nil,
+                                 source: .saved, addedAt: now))
+            context.insert(SongScore(spotifyId: id, energy: energies[index], positivity: 0.6, origin: .blend))
+        }
+        try context.save()
+        var maker = QueueMaker(context: context, catalog: nil, music: LookUpOnlyProvider(), mode: .shadow)
+        maker.scriptsStress = true
+
+        let queue = try await maker.prepare(.stress, state: state(0.2))
+        #expect(queue.entries.map(\.song.spotifyId) == ids)
+        #expect(queue.songs.map(\.title) == ["Scripted 0", "Scripted 1", "Scripted 2"])
+        #expect(queue.e0 == 0.99)
+        #expect(zip(queue.entries.map(\.target), [0.99, 0.645, 0.3]).allSatisfy { abs($0 - $1) < 1e-9 })
+        #expect(queue.reason.hasPrefix("Short night"))
+        // The plan of three songs is the S1 plan of a Stress queue of three.
+        #expect(ScriptedStressQueue.targets(e0: 0.55, goal: Situation.stress.goal, count: 3)
+                == QueueTargets.targets(e0: 0.55, situation: .stress))
+
+        // A song missing from the library is left out.
+        for score in try context.fetch(FetchDescriptor<SongScore>()) where score.spotifyId == ids[1] {
+            context.delete(score)
+        }
+        try context.save()
+        let shorter = try await maker.prepare(.stress, state: state(0.2))
+        #expect(shorter.entries.map(\.song.spotifyId) == [ids[0], ids[2]])
+        #expect(shorter.entries.map(\.target) == [0.99, 0.3])
+
+        // Other situations, and Stress without the switch, are computed as usual.
+        let wakeUp = try await maker.prepare(.wakeUp, state: state(0.2))
+        #expect(wakeUp.entries.map(\.target) == QueueTargets.targets(e0: 0.2, situation: .wakeUp))
+        maker.scriptsStress = false
+        let stress = try await maker.prepare(.stress, state: state(0.8))
+        #expect(stress.entries.map(\.target) == QueueTargets.targets(e0: 0.8, situation: .stress))
+    }
+
     @Test func museOnlyQueueUsesCheckedSuggestions() async throws {
         let container = try HarmonyStore.container(inMemory: true)
         let rows = (0..<10).map { index in
