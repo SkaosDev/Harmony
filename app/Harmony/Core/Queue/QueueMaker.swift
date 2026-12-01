@@ -34,9 +34,16 @@ struct QueueMaker {
     let music: any MusicProvider
     var calendar: Calendar = .current
     var mode: PersonalMode = .current
+    #if DEBUG
+    /// Debug › Video, for the presentation video: Stress plays `ScriptedStressQueue`.
+    var scriptsStress = false
+    #endif
 
     /// The queue for a situation, from the library (at most two MuSe suggestions).
     func prepare(_ situation: Situation, state: CurrentState) async throws -> PreparedQueue {
+        #if DEBUG
+        if situation == .stress, scriptsStress { return try scriptedStress(state: state) }
+        #endif
         let tracks = try context.fetch(FetchDescriptor<Track>())
         let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
                                 uniquingKeysWith: { first, _ in first })
@@ -177,6 +184,43 @@ struct QueueMaker {
                              banditValence: valence, banditStress: stress,
                              contributions: StateContributions.forQueue(state: state, offset: start.energyOffset))
     }
+
+    #if DEBUG
+    /// The songs of `ScriptedStressQueue` that the library has with a score, in their order (the
+    /// others are left out). The plan goes from the first one's energy to the Stress goal, so the
+    /// curve starts where the music starts; the reason is written as for any queue.
+    private func scriptedStress(state: CurrentState) throws -> PreparedQueue {
+        let tracks = Dictionary(try context.fetch(FetchDescriptor<Track>()).map { ($0.spotifyId, $0) },
+                                uniquingKeysWith: { first, _ in first })
+        let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
+                                uniquingKeysWith: { first, _ in first })
+        let found = ScriptedStressQueue.spotifyIds.compactMap { id in
+            tracks[id].flatMap { track in scores[id].map { (track: track, score: $0) } }
+        }
+        let start = try QueueStart.make(state: state, context: context, mode: mode)
+        guard let e0 = found.first?.score.energy else {
+            return PreparedQueue(situation: .stress, e0: start.e0, reason: "", entries: [], songs: [])
+        }
+        let targets = ScriptedStressQueue.targets(e0: e0, goal: Situation.stress.goal, count: found.count)
+        let entries = zip(found, targets).map { song, target in
+            QueueEntry(song: QueueCandidate(spotifyId: song.track.spotifyId, title: song.track.title,
+                                            artists: song.track.artists, energy: song.score.energy,
+                                            positivity: song.score.positivity, origin: song.score.origin),
+                       target: target, info: nil)
+        }
+        let explained = Explainer.Context(date: state.date, mode: state.estimate.mode,
+                                          zSleep: state.features["z_sleep_min"] ?? nil,
+                                          zHeartRate: state.features["z_hr_30"] ?? nil,
+                                          zHRV: try hrvZ(now: state.date), energyOffset: start.energyOffset)
+        return PreparedQueue(situation: .stress, e0: e0,
+                             reason: Explainer.reason(situation: .stress, e0: e0, context: explained, calendar: calendar),
+                             entries: entries,
+                             songs: found.map { TrackInfo(spotifyId: $0.track.spotifyId, title: $0.track.title,
+                                                          artists: $0.track.artists, coverURL: $0.track.coverURL) },
+                             stateMode: state.estimate.mode,
+                             contributions: StateContributions.forQueue(state: state, offset: start.energyOffset))
+    }
+    #endif
 
     /// The HRV of the last hours against the person's usual (`Explainer.hrvZ`).
     private func hrvZ(now: Date) throws -> Double? {

@@ -168,7 +168,10 @@ struct HomeView: View {
             await computeState()
             guard let state else { throw CocoaError(.featureUnsupported) }
             let music = try DemoMode.musicProvider(demoMode)
-            let maker = QueueMaker(context: context, catalog: try? MuseCatalog.bundled(), music: music)
+            var maker = QueueMaker(context: context, catalog: try? MuseCatalog.bundled(), music: music)
+            #if DEBUG
+            maker.scriptsStress = ScriptedStressQueue.isOn
+            #endif
             let queue = museOnly ? try await maker.prepareMuseOnly(situation, state: state)
                                  : try await maker.prepare(situation, state: state)
             guard !queue.entries.isEmpty else {
