@@ -2,16 +2,16 @@
 
 > Une seule vidéo pour ITE351 (Task 2 : « explaining your tech blog contents and demo », moins de
 > ~10 min) et CSE 406 (« demo video » du 4 déc., liens repris pour LG le 11 déc.).
-> Structure : mise en scène (~1 min, pas dans ce script) puis cette partie : **~7 min 30 de voix
-> off** (~1 000 mots), un peu plus avec les manipulations. Total visé : **~9 min**.
-> Si c'est trop long au montage, couper d'abord la section 9, puis la section 6.
+> Structure : mise en scène (~1 min, pas dans ce script) puis cette partie : **~8 min de voix
+> off** (~1 000 mots à ~125 mots/min), un peu plus avec les manipulations. Total : **~9 min 30**.
+> Si c'est trop long au montage, couper d'abord la section 9, puis la section 6 (~50 s de gagnées).
 > Chiffres tirés de `docs/main.tex` (état du 1er déc. 2026) ; ne pas en citer d'autres.
 
 ## Avant de filmer
 
 - **Switch de la mise en scène.** Settings › Debug › Video › « Scripted Stress queue » : le laisser
   allumé pour la mise en scène, puis **le couper** avant la démo, pour que les files montrées
-  soient de vraies files calculées par l'app (la voix off le dit en section 1).
+  soient de vraies files calculées par l'app.
 - **Données du pilote.** Le pilote tourne jusqu'au 2 déc. Le like, le skip, le « Did it fit? » et
   le check-in faits pendant le tournage entrent dans les données du pilote. Filmer après
   l'export du pilote, ou faire les sections 7 et 8 en Demo mode.
@@ -28,9 +28,9 @@
 
 ## Script
 
-Durées estimées à ~140 mots par minute.
+Durées estimées à ~125 mots par minute (lecture posée, avec des chiffres).
 
-### 1. Transition après la mise en scène · ~0:30
+### 1. Transition après la mise en scène · ~0:25
 
 **À l'écran :** l'app sur l'onglet Home (enregistrement d'écran de l'iPhone).
 
@@ -40,11 +40,9 @@ Durées estimées à ~140 mots par minute.
 **Voix off :**
 > So that's Harmony. We're team FireStarter, and Harmony is an iPhone app that plays a short
 > queue from your own Spotify library, picked for the moment you're in: waking up, stress, low
-> energy or winding down. It reads your Apple Watch for that: heart rate, steps and sleep. Quick
-> note: we fixed the songs in that opening scene for the shot. From here on, the app picks
-> everything itself.
+> energy or winding down. It reads your Apple Watch for that: heart rate, steps and sleep.
 
-### 2. Comment ça marche · ~0:35
+### 2. Comment ça marche · ~0:40
 
 **À l'écran :** figure du blog « System overview » (Fig. 1), puis figure « Overall architecture ».
 
@@ -59,7 +57,7 @@ Durées estimées à ~140 mots par minute.
 > shaped everything: health data never leave the iPhone. Our only server is a Cloudflare Worker
 > that only sees song titles and artists, and it's the only place our LLM key lives.
 
-### 3. Bibliothèque et scores des morceaux · ~1:00
+### 3. Bibliothèque et scores des morceaux · ~1:05
 
 **À l'écran :** onglet Library, puis insert de la figure du blog « Song scores predicted for
 2,000 MuSe songs » (Fig. E3).
@@ -80,7 +78,7 @@ Durées estimées à ~140 mots par minute.
 > the phone now also looks for the closest MuSe songs with sentence vectors, and the LLM gets a
 > few songs by the same artist as examples. That brings energy up to about 0.37.
 
-### 4. Accueil et estimation de l'état · ~1:05
+### 4. Accueil et estimation de l'état · ~1:10
 
 **À l'écran :** onglet Home, puis insert de la figure du blog « Shared state model on people
 kept apart ».
@@ -134,7 +132,7 @@ kept apart ».
 > steps, sleep and your answers. The bars only show a direction and a size, never your actual
 > heart rate or sleep.
 
-### 7. Retours et bandit · ~0:35
+### 7. Retours et bandit · ~0:40
 
 **À l'écran :** lecteur, puis « Did it fit? ».
 
@@ -150,7 +148,7 @@ kept apart ».
 > queue to reach its goal, step by step, half-way at once, or staying a bit longer where you are,
 > and it always keeps exploring a little.
 
-### 8. Check-in et couche personnelle · ~1:00
+### 8. Check-in et couche personnelle · ~1:10
 
 **À l'écran :** Home, feuille de check-in, puis insert de la figure du blog « Self-learning,
 simulated on EmoPhone » (partie a).
@@ -173,7 +171,7 @@ simulated on EmoPhone » (partie a).
 > what makes it personal. For stress, only your own answers predicted it, so there's an optional
 > stress question at the end.
 
-### 9. Ta semaine et tes données · ~0:20
+### 9. Ta semaine et tes données · ~0:25
 
 **À l'écran :** Settings › Your week, puis Settings › My data.
 
@@ -188,7 +186,7 @@ simulated on EmoPhone » (partie a).
 > Harmony matched your answers. A night without the watch is a gap, never zero hours. And in
 > My data you can see everything that's stored, export it as JSON, or delete it all.
 
-### 10. Côté ingénierie · ~0:50
+### 10. Côté ingénierie · ~0:55
 
 **À l'écran :** les tests qui passent (navigateur de tests Xcode, ou terminal), la liste des
 pull requests GitHub, puis le tableau du blog « Phase 7 tracks ».
