@@ -77,7 +77,7 @@ struct QueueMakerTests {
         let context = container.mainContext
         try addLibrary(context, count: 40)
         let ids = ScriptedStressQueue.spotifyIds
-        let energies = [0.61, 0.52, 0.33]
+        let energies = [0.99, 0.60, 0.33]
         for (index, id) in ids.enumerated() {
             context.insert(Track(spotifyId: id, title: "Scripted \(index)", artists: ["Band"], coverURL: nil,
                                  source: .saved, addedAt: now))
@@ -90,8 +90,8 @@ struct QueueMakerTests {
         let queue = try await maker.prepare(.stress, state: state(0.2))
         #expect(queue.entries.map(\.song.spotifyId) == ids)
         #expect(queue.songs.map(\.title) == ["Scripted 0", "Scripted 1", "Scripted 2"])
-        #expect(queue.e0 == 0.61)
-        #expect(zip(queue.entries.map(\.target), [0.61, 0.455, 0.3]).allSatisfy { abs($0 - $1) < 1e-9 })
+        #expect(queue.e0 == 0.99)
+        #expect(zip(queue.entries.map(\.target), [0.99, 0.645, 0.3]).allSatisfy { abs($0 - $1) < 1e-9 })
         #expect(queue.reason.hasPrefix("Short night"))
         // The plan of three songs is the S1 plan of a Stress queue of three.
         #expect(ScriptedStressQueue.targets(e0: 0.55, goal: Situation.stress.goal, count: 3)
@@ -104,7 +104,7 @@ struct QueueMakerTests {
         try context.save()
         let shorter = try await maker.prepare(.stress, state: state(0.2))
         #expect(shorter.entries.map(\.song.spotifyId) == [ids[0], ids[2]])
-        #expect(shorter.entries.map(\.target) == [0.61, 0.3])
+        #expect(shorter.entries.map(\.target) == [0.99, 0.3])
 
         // Other situations, and Stress without the switch, are computed as usual.
         let wakeUp = try await maker.prepare(.wakeUp, state: state(0.2))

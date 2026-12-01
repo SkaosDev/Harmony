@@ -3,7 +3,7 @@ import Foundation
 
 /// Debug builds only, for the presentation video: with Debug › Video › "Scripted Stress queue" on,
 /// Stress plays these library songs in this order instead of a computed queue. Picked from the
-/// library export of 1 Dec 2026 so that their energy follows the Stress plan (0.61 → 0.30) and
+/// library export of 1 Dec 2026 so that their energy follows the Stress plan (0.99 → 0.30) and
 /// their positivity stays at 0.5 or more. Three songs, so the video stays short.
 enum ScriptedStressQueue {
     /// `UserDefaults` key of the Debug switch.
@@ -13,8 +13,8 @@ enum ScriptedStressQueue {
 
     /// Spotify IDs, in queue order (energy and positivity in the export).
     static let spotifyIds = [
-        "5Ohxk2dO5COHF1krpoPigN", // Sign of the Times – Harry Styles (0.61, 0.62)
-        "74X2u8JMVooG2QbjRxXwR8", // Perfect Night – LE SSERAFIM (0.52, 0.69)
+        "4HeCFqiB1rBqGqvE10rF1a", // Side To Side – Ariana Grande, Nicki Minaj (0.99, 0.91)
+        "2WBL9IOMvkG1D2auywV5Og", // DIFFERENT – LE SSERAFIM (0.60, 0.67)
         "4O2vmdmZlmBitzo5adyUrZ", // Fix You – Coldplay (0.33, 0.51)
     ]
 
