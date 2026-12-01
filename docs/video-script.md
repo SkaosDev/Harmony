@@ -2,8 +2,8 @@
 
 > Une seule vidéo pour ITE351 (Task 2 : « explaining your tech blog contents and demo », moins de
 > ~10 min) et CSE 406 (« demo video » du 4 déc., liens repris pour LG le 11 déc.).
-> Structure : mise en scène (~1 min, pas dans ce script) puis cette partie : **~8 min de voix
-> off** (~1 000 mots à ~125 mots/min), un peu plus avec les manipulations. Total : **~9 min 30**.
+> Structure : mise en scène (~1 min, pas dans ce script) puis cette partie : **~8 min 30 de voix
+> off** (~1 050 mots à ~125 mots/min), un peu plus avec les manipulations. Total : **~10 min**.
 > Si c'est trop long au montage, couper d'abord la section 9, puis la section 6 (~50 s de gagnées).
 > Chiffres tirés de `docs/main.tex` (état du 1er déc. 2026) ; ne pas en citer d'autres.
 
@@ -57,26 +57,32 @@ Durées estimées à ~125 mots par minute (lecture posée, avec des chiffres).
 > shaped everything: health data never leave the iPhone. Our only server is a Cloudflare Worker
 > that only sees song titles and artists, and it's the only place our LLM key lives.
 
-### 3. Bibliothèque et scores des morceaux · ~1:05
+### 3. Bibliothèque et scores des morceaux · ~1:25
 
 **À l'écran :** onglet Library, puis insert de la figure du blog « Song scores predicted for
 2,000 MuSe songs » (Fig. E3).
 
 **Actions :**
-1. Taper l'onglet **Library**. Rester 2 s sur la ligne du haut (part trouvée dans MuSe).
-2. Défiler lentement. Montrer un badge **MUSE**, puis un badge **Estimated**.
-3. Taper un artiste dans **Search** (ex. « Coldplay »).
-4. Insert de la figure E3 pendant la deuxième moitié du paragraphe.
+1. Taper l'onglet **Library**, taper « Fix You » dans **Search**.
+2. Pendant « two numbers for every song » : surimpression au montage à côté du morceau,
+   « Energy 0.33 · Positivity 0.51 » (ses vraies notes).
+3. Effacer la recherche. Rester 2 s sur la ligne du haut (« … % found in MUSE ») pendant
+   « only about 11% ».
+4. Défiler lentement. Montrer un badge **MUSE**, puis un badge **Estimated**.
+5. Insert de la figure E3 à partir de « To check it ».
 
 **Voix off :**
-> Let's start with the songs. This is my library, imported from Spotify. The catch is that
-> Spotify stopped giving new apps its audio features in 2024. So we use MuSe, a public dataset of
-> about 90,000 songs scored from Last.fm tags. Only about 11% of my library is in it: those are
-> the MuSe badges. For the rest, marked Estimated, Claude Haiku guesses the scores from the title
-> and the artist. We tested that on 2,000 MuSe songs with their scores hidden, and the LLM alone
-> only reached a Spearman correlation of 0.26 for energy, below the 0.4 we'd set beforehand. So
-> the phone now also looks for the closest MuSe songs with sentence vectors, and the LLM gets a
-> few songs by the same artist as examples. That brings energy up to about 0.37.
+> Let's start with the songs. To build a queue, Harmony needs two numbers for every song,
+> between zero and one: how much energy it has, and how positive it sounds. Spotify used to give
+> apps that, but it stopped for new apps in 2024. So we use MuSe, a public dataset of about
+> 90,000 songs that already have those two scores, built from the tags people put on Last.fm. If
+> one of my songs is in MuSe, we just take its scores from there: that's the MuSe badge. But
+> that's only about 11% of my library. For the rest, marked Estimated, Claude Haiku guesses the
+> two scores from the title and the artist. To check it, we hid the scores of 2,000 MuSe songs:
+> the LLM's scores only matched MuSe with a Spearman correlation of 0.26 for energy, below the
+> 0.4 we'd set beforehand. So the phone now also finds the most similar MuSe songs with sentence
+> vectors, and the LLM gets a few songs by the same artist as examples. That brings energy up to
+> about 0.37.
 
 ### 4. Accueil et estimation de l'état · ~1:10
 
