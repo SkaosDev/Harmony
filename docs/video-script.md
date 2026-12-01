@@ -2,9 +2,8 @@
 
 > Une seule vidéo pour ITE351 (Task 2 : « explaining your tech blog contents and demo », moins de
 > ~10 min) et CSE 406 (« demo video » du 4 déc., liens repris pour LG le 11 déc.).
-> Structure : mise en scène (~1 min, pas dans ce script) puis cette partie : **~8 min 30 de voix
-> off** (~1 050 mots à ~125 mots/min), un peu plus avec les manipulations. Total : **~10 min**.
-> Si c'est trop long au montage, couper d'abord la section 9, puis la section 6 (~50 s de gagnées).
+> Structure : mise en scène (~1 min, pas dans ce script) puis cette partie : **~7 min de voix
+> off** (~880 mots à ~125 mots/min), un peu plus avec les manipulations. Total : **~8 min 30**.
 > Chiffres tirés de `docs/main.tex` (état du 1er déc. 2026) ; ne pas en citer d'autres.
 
 ## Avant de filmer
@@ -23,14 +22,15 @@
   enregistrée à part puis calée au montage. Les inserts « figure du blog » sont des captures
   des figures du rapport/blog.
 - **Mots à éviter** (règles du projet) : ne jamais dire que l'app « détecte le stress » ou « une
-  émotion », ni qu'elle « réduit le stress » ou « soigne ». Dire *energy*, *more activated than
-  usual*.
+  émotion », ni qu'elle « réduit le stress » ou « soigne ». Dire *energy*, *more or less energetic
+  than usual*.
 
 ## Script
 
-Durées estimées à ~125 mots par minute (lecture posée, avec des chiffres).
+Durées estimées à ~125 mots par minute (lecture posée). Ton : on présente l'app à quelqu'un qui
+ne la connaît pas ; les détails techniques et les chiffres complets sont dans le blog.
 
-### 1. Transition après la mise en scène · ~0:25
+### 1. Transition après la mise en scène · ~0:35
 
 **À l'écran :** l'app sur l'onglet Home (enregistrement d'écran de l'iPhone).
 
@@ -38,107 +38,99 @@ Durées estimées à ~125 mots par minute (lecture posée, avec des chiffres).
 1. Ouvrir Harmony sur Home, ne rien toucher.
 
 **Voix off :**
-> So that's Harmony. We're team FireStarter, and Harmony is an iPhone app that plays a short
-> queue from your own Spotify library, picked for the moment you're in: waking up, stress, low
-> energy or winding down. It reads your Apple Watch for that: heart rate, steps and sleep.
+> So that's Harmony. We're team FireStarter. When you're tired or stressed, the last thing you
+> want is to scroll through playlists, and music apps don't know anything about how your body is
+> doing. Harmony does it in one tap: it plays a short queue from your own Spotify library, picked
+> for your moment, waking up, stress, low energy or winding down, using your Apple Watch: heart
+> rate, steps and sleep.
 
-### 2. Comment ça marche · ~0:40
+### 2. L'idée générale · ~0:40
 
-**À l'écran :** figure du blog « System overview » (Fig. 1), puis figure « Overall architecture ».
+**À l'écran :** figure du blog « System overview » (Fig. 1).
 
 **Actions :**
-1. Plan fixe sur « System overview », zoom sur les trois cases (Song scores, State estimate, Song choice).
-2. Passer à « Overall architecture », zoom sur la case Cloudflare Worker.
+1. Plan fixe sur la figure, zoom lent sur les trois cases (Song scores, State estimate, Song
+   choice) au fil de la phrase.
 
 **Voix off :**
-> There are three parts. Every song gets two scores, energy and positivity. A small model
-> estimates whether you're more or less activated than your usual. And a set of rules turns those
-> two into a queue. On top of that, the app keeps learning about you, on the phone. One rule
-> shaped everything: health data never leave the iPhone. Our only server is a Cloudflare Worker
-> that only sees song titles and artists, and it's the only place our LLM key lives.
+> The idea is pretty simple. First, every song gets a score for its energy and for how positive
+> it sounds. Then the app guesses if you're more or less energetic than usual right now, from
+> your watch. With that, it builds a queue that starts where you are and slowly takes you where
+> you want to be. And the more you use it, the more it learns about you. One important thing:
+> your health data never leave your phone.
 
-### 3. Bibliothèque et scores des morceaux · ~1:25
+### 3. Les morceaux et leurs notes · ~1:00
 
-**À l'écran :** onglet Library, puis insert de la figure du blog « Song scores predicted for
-2,000 MuSe songs » (Fig. E3).
+**À l'écran :** onglet Library.
 
 **Actions :**
 1. Taper l'onglet **Library**, taper « Fix You » dans **Search**.
-2. Pendant « two numbers for every song » : surimpression au montage à côté du morceau,
+2. Pendant « how energetic and how positive » : surimpression au montage à côté du morceau,
    « Energy 0.33 · Positivity 0.51 » (ses vraies notes).
-3. Effacer la recherche. Rester 2 s sur la ligne du haut (« … % found in MUSE ») pendant
-   « only about 11% ».
+3. Effacer la recherche. Montrer la ligne du haut (« … % found in MUSE »).
 4. Défiler lentement. Montrer un badge **MUSE**, puis un badge **Estimated**.
-5. Insert de la figure E3 à partir de « To check it ».
 
 **Voix off :**
-> Let's start with the songs. To build a queue, Harmony needs two numbers for every song,
-> between zero and one: how much energy it has, and how positive it sounds. Spotify used to give
-> apps that, but it stopped for new apps in 2024. So we use MuSe, a public dataset of about
-> 90,000 songs that already have those two scores, built from the tags people put on Last.fm. If
-> one of my songs is in MuSe, we just take its scores from there: that's the MuSe badge. But
-> that's only about 11% of my library. For the rest, marked Estimated, Claude Haiku guesses the
-> two scores from the title and the artist. To check it, we hid the scores of 2,000 MuSe songs:
-> the LLM's scores only matched MuSe with a Spearman correlation of 0.26 for energy, below the
-> 0.4 we'd set beforehand. So the phone now also finds the most similar MuSe songs with sentence
-> vectors, and the LLM gets a few songs by the same artist as examples. That brings energy up to
-> about 0.37.
+> Let's start with the songs. To build a queue, Harmony needs to know how energetic and how
+> positive each song is. Spotify doesn't give that to new apps anymore, so we use MuSe, a public
+> dataset of about 90,000 songs that already have those two scores. If my song is in it, we take
+> its scores from there: that's the MuSe badge. But only about one song in ten from my library
+> is in there. For the others, marked Estimated, an AI model guesses the scores from the title
+> and the artist, and the phone mixes that guess with the scores of the most similar songs in
+> MuSe to make it more reliable. All of this runs in the background, right after you connect
+> Spotify.
 
-### 4. Accueil et estimation de l'état · ~1:10
+### 4. L'accueil et la suggestion « For you » · ~1:05
 
-**À l'écran :** onglet Home, puis insert de la figure du blog « Shared state model on people
-kept apart ».
+**À l'écran :** onglet Home.
 
 **Actions :**
 1. Taper l'onglet **Home**. Montrer « Watch up to date ».
 2. Montrer le badge **For you** sur une situation (ne pas taper encore).
-3. Insert de la figure d'évaluation pendant la phrase sur l'AUROC.
 
 **Voix off :**
-> Now Home. There are four situations, and one is marked For you. That comes from the state
-> estimate, a logistic regression trained on EmoPhone: 282 Korean students who wore a Fitbit for
-> four weeks and answered short mood questions several times a day. The app outputs the chance
-> that you're more activated than your usual. Never an emotion, nothing medical. The inputs are
-> the time of day, heart rate, steps and last night's sleep, each compared to your own last two
-> weeks, and no watch data means unknown, never zero. We always tested on people the model had
-> never seen: it gets an AUROC of 0.57 in cross-validation and 0.60 on a held-out group, against
-> 0.53 for the time of day alone. That's low, but it's about the best published result on this
-> dataset. A model that only knows other people can't know what's normal for you.
+> Now the Home screen. You get the four situations, and one is marked For you: that's Harmony's
+> suggestion for right now. To make it, a small model looks at the time of day, your heart rate,
+> your steps and how you slept, each compared to your own normal over the last two weeks. We
+> trained it on EmoPhone, a research dataset of 282 students who wore a fitness tracker for a
+> month and answered short questions about how they felt, several times a day. It never puts a
+> name on an emotion: it only says if you seem more or less energetic than usual. But a model
+> trained on other people can only go so far, because it doesn't know what's normal for you.
+> That's why Harmony also learns from you, and we'll get back to that.
 
-### 5. File et lecteur · ~0:40
+### 5. La file et le lecteur · ~0:45
 
 **À l'écran :** lecteur avec la courbe de la file, puis « Up next ».
 
 **Actions :**
 1. Taper la situation marquée **For you**. La file s'affiche, Spotify démarre.
-2. Montrer la pochette, le logo Spotify et la ligne de raison sous la pochette.
+2. Montrer la pochette, le logo Spotify et la phrase sous la pochette.
 3. Montrer la courbe (**Plan** = la ligne, **Songs** = les points).
 4. Taper **Up next**, montrer la liste, revenir au lecteur.
 
 **Voix off :**
-> Let's tap it. The queue shows up in about a third of a second and plays in Spotify as a
-> private playlist. It's three to five songs, following what music therapy calls the iso
-> principle: the first song matches where you are now, and each next one moves a step toward the
-> goal. That's this curve: the line is the plan, the dots are the songs. Under the cover there's a
-> one-line reason. Apple Intelligence can rephrase it on the device, and a filter checks every
-> new sentence.
+> Let's tap it. The queue is ready in about a third of a second, and it plays right in Spotify.
+> It's three to five songs: the first one matches where you are right now, and each next one
+> moves a step toward the goal, calmer for wind-down, more energetic for waking up. You can see
+> it on this curve: the line is the plan, the dots are the songs. Under the cover, one sentence
+> tells you why you got this queue, and on iPhones with Apple Intelligence, it's rewritten on
+> the phone to sound more natural.
 
-### 6. « What counts now » · ~0:25
+### 6. « What counts now » · ~0:20
 
 **À l'écran :** écran What counts now.
 
 **Actions :**
-1. Taper la ligne de raison sous la pochette.
+1. Taper la phrase sous la pochette.
 2. Rester sur les barres (Time of day, Heart rate, Steps, Sleep, Your answers).
 3. Taper **Back to player**.
 
 **Voix off :**
-> Tap the reason and you get What counts now. Since it's a logistic regression, the output
-> splits exactly into the part of each input, grouped here into time of day, heart rate,
-> steps, sleep and your answers. The bars only show a direction and a size, never your actual
-> heart rate or sleep.
+> If you tap that sentence, you see what counted for this guess: time of day, heart rate,
+> steps, sleep and your own answers, each pushing toward more or less energy. It only shows a
+> direction, never your actual health numbers.
 
-### 7. Retours et bandit · ~0:40
+### 7. Les retours · ~0:35
 
 **À l'écran :** lecteur, puis « Did it fit? ».
 
@@ -148,70 +140,62 @@ kept apart ».
 3. Aller au bout de la file (Next), écran **Did it fit?**, taper **Yes**.
 
 **Voix off :**
-> Then feedback. Plus saves the song to your Spotify library, leaving before 30 seconds counts
-> as a skip, two skips in a row replan the rest of the queue, and at the end it asks: did it fit?
-> That feeds one of our two learning loops: a Thompson-sampling bandit. It learns how you like a
-> queue to reach its goal, step by step, half-way at once, or staying a bit longer where you are,
-> and it always keeps exploring a little.
+> You always stay in control. You can skip a song, save it to your Spotify library with the plus
+> button, and at the end Harmony asks: did it fit? If you skip two songs in a row, it changes the
+> rest of the queue. Harmony uses all of this to learn how you like your queues: getting to the
+> goal slowly, quickly, or after staying where you are a bit longer.
 
-### 8. Check-in et couche personnelle · ~1:10
+### 8. Les questions et l'apprentissage · ~0:55
 
-**À l'écran :** Home, feuille de check-in, puis insert de la figure du blog « Self-learning,
-simulated on EmoPhone » (partie a).
+**À l'écran :** notification, Home, feuille de check-in.
 
 **Actions :**
 1. Insert (2 s) : la notification « Quick check: energy right now? » (capture ou vraie notification).
 2. Sur Home, taper la ligne **Energy right now?**.
-3. Dans la feuille : choisir un niveau d'énergie, montrer « How does right now feel? » et la
-   question optionnelle « How stressed are you right now? », taper **Save**.
-4. Insert de la figure Self-learning (a) pendant les chiffres.
+3. Dans la feuille : choisir un niveau d'énergie, taper **Save**.
+4. Pendant les chiffres : surimpression au montage, « 0.5 = coin flip · 1 = perfect », puis
+   « Other people only: 0.53 → After a week with you: 0.82 ».
 
 **Voix off :**
-> The other loop is the personal layer. Up to twice a day, a notification asks: energy right
-> now? One tap, from the lock screen or the watch, or you just ignore it. You can also answer from
-> Home, like this. Each answer updates one number on the phone, an offset added to the shared
-> model, with recent answers counting more. It's a small Bayesian model, solved in a few Newton
-> steps. We tested it by replaying EmoPhone in time order, predicting each answer only from the
-> earlier ones. After four to seven days, the AUROC goes from 0.53 to 0.74, and after a week it's
-> around 0.82. That's pooled over many people, and the gain for one person is smaller, but that's
-> what makes it personal. For stress, only your own answers predicted it, so there's an optional
-> stress question at the end.
+> The other way Harmony learns is by asking you. Up to twice a day, you get a notification:
+> energy right now? Low, medium or high, one tap from the lock screen or your watch, and you can
+> always ignore it. You can also answer from Home, like this. Each answer teaches Harmony what's
+> normal for you, and it all stays on the phone. We tested this by replaying the students' real
+> answers day by day. We rate the guess from 0.5, which is a coin flip, to 1, which is perfect.
+> A model that only knows other people stays around 0.53. After a week of answers, Harmony gets
+> to 0.82.
 
-### 9. Ta semaine et tes données · ~0:25
+### 9. Ta semaine et tes données · ~0:15
 
 **À l'écran :** Settings › Your week, puis Settings › My data.
 
 **Actions :**
 1. Taper l'onglet **Settings**, puis **Your week**. Défiler : files par situation, « Did it
-   fit? », skips, sommeil (avec un trou s'il y en a un), énergie sur la journée.
+   fit? », sommeil.
 2. Revenir, taper **My data**. Montrer les compteurs, **Export as JSON** et **Delete everything**
    (ne pas taper Delete).
 
 **Voix off :**
-> In Settings, Your week sums up your queues, how often they fit, your sleep, and how often
-> Harmony matched your answers. A night without the watch is a gap, never zero hours. And in
-> My data you can see everything that's stored, export it as JSON, or delete it all.
+> In Settings, Your week shows your queues, how often they fit, and your sleep. And in My data,
+> you can see everything Harmony stores, export it, or delete it all.
 
-### 10. Côté ingénierie · ~0:55
+### 10. Comment on l'a construite · ~0:35
 
-**À l'écran :** les tests qui passent (navigateur de tests Xcode, ou terminal), la liste des
-pull requests GitHub, puis le tableau du blog « Phase 7 tracks ».
+**À l'écran :** les tests qui passent (navigateur de tests Xcode, ou terminal), puis la liste des
+pull requests GitHub.
 
 **Actions :**
 1. Plan sur les tests au vert.
 2. Défiler la liste des PR fusionnées (avec les reviews).
-3. Plan sur le tableau Phase 7 (colonnes Criterion / Decision).
 
 **Voix off :**
-> On the engineering side: Swift and SwiftUI for the app, Python and scikit-learn for
-> training, and Core ML on the phone. We have around 650 automated tests, and some test files are
-> generated by Python, so the app has to match our training code exactly. Spotify and Apple Health
-> sit behind interfaces with a demo version, which gives us a demo mode with no watch or network.
-> Every pull request was reviewed by someone else. And for our last improvements, we wrote each
-> success criterion before running anything. Ideas that failed, like training a Core ML model on
-> the phone, didn't change the app, and their results are in the blog.
+> Under the hood, the app is written in Swift, and the model is trained in Python and runs
+> directly on the iPhone. The only server is a small Cloudflare Worker, and it only ever sees
+> song titles and artists. We have around 650 automated tests, every change was reviewed by
+> another team member, and before each of our final experiments we wrote down what result would
+> count as a success, so we only kept what actually worked.
 
-### 11. Fin · ~0:35
+### 11. Fin · ~0:25
 
 **À l'écran :** haut du blog (titre et membres), puis l'écran Home pour finir.
 
@@ -220,8 +204,6 @@ pull requests GitHub, puis le tableau du blog « Phase 7 tracks ».
 2. Finir sur Home (ou l'icône de l'app).
 
 **Voix off :**
-> We also ran a one-week pilot with one team member, with a protocol written before any data,
-> and the results will be in the final paper. The limits are real: five users max in Spotify's
-> development mode, rough song scores, and it's a wellness demo, not a medical tool. But the idea
-> holds: start where you are, move step by step to where you want to be, and learn what's normal
-> for you. Thanks for watching!
+> We also ran a one-week pilot, with one of us using Harmony every day, and the results will be
+> in our final paper. Harmony isn't a medical tool. It's about the right music at the right
+> moment, in one tap. Everything we talked about is in our blog. Thanks for watching!
