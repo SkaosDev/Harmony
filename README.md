@@ -86,7 +86,7 @@ Details: the report (`docs/main.pdf`, Section VII) and the blog (`index.md`, Sec
   <img src="docs/figures/learning.svg" alt="AUROC by days of use: shared model against the personal layer" width="100%">
 </p>
 
-The one-week pilot (Nov. 26 – Dec. 2, 2026) runs with both learning loops switched on.
+The one-week pilot (Nov. 26 – Dec. 2, 2026) ran with both learning loops switched on, for one participant: the watch data and the questions worked every day (a heart rate for 93% of the hours, 20 of 27 questions answered), but 24 labelled answers are too few to tell the personal estimate from the shared one (AUROC 0.54 against 0.50). Results, limits and deviations: report Section VII-H, `docs/pilot-protocol.md` §10.8; aggregates only, from `ml/pilot_analysis.py` and `ml/pilot_figures.py`.
 
 ## Start here
 
@@ -101,7 +101,7 @@ The one-week pilot (Nov. 26 – Dec. 2, 2026) runs with both learning loops swit
 
 | Folder | Content |
 |---|---|
-| `docs/` | LaTeX sources of the documents (IEEE template). `main.tex` holds Submissions A and B (revised) and Submissions C and D (architecture, use cases, tests). `Submission-C.tex`, `.pdf` and `.md` are the version handed in for C and D; `Submission-B.md` is a Markdown version of B. `submission-A.pdf` is the version handed in for A. |
+| `docs/` | LaTeX sources of the documents (IEEE template). `main.tex` holds Submissions A and B (revised) and Submissions C and D (architecture, use cases, tests). `Submission-C.tex`, `.pdf` and `.md` are the version handed in for C and D, with the pilot results added on Dec. 2; `Submission-B.md` is a Markdown version of B. `submission-A.pdf` is the version handed in for A. |
 | `docs/design/` | The app's screens (copy of the design canvas): to reproduce exactly, see its `README.md` |
 | `app/` | iPhone app (Swift, SwiftUI) — from the implementation phase |
 | `ml/` | Python code for the song scores, the state model and the personal layer (`explore_d1.py` reproduces Table VII of Submission B; `make_figures.py` draws the charts of `docs/figures/`) |
