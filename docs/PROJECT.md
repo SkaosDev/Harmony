@@ -1313,6 +1313,23 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   « After 6 check-ins, Harmony shows how often it matched your answers. » « Reset what Harmony
   learned » efface les réponses : la carte revient à ce texte. Tests `AnswerMatchTests` (vide, < 6,
   dès 6, réponses de plus de 14 jours, après la remise à zéro).
+- **M1 — évaluation sur le pilote réel (TODO 7.1, 2 déc. 2026) : une mesure, sans critère.**
+  `python ml/pilot_analysis.py data/pilot/harmony-pilot.json` (tableaux) et
+  `python ml/pilot_figures.py data/pilot/harmony-pilot.json` (`docs/figures/pilot-m1`). AUROC
+  chronologique de `pCommonBefore` et `pPersonalBefore` contre « au-dessus de l'habitude » (énergie),
+  bootstrap sur les jours d'usage (2 000 tirages, graine 406) :
+
+  | Jours d'usage | Réponses étiquetées (au-dessus) | Commune [IC 95 %] | Personnelle [IC 95 %] | Personnelle − commune [IC 95 %] |
+  |---|---:|---:|---:|---:|
+  | 1–3 | 7 (3) | 0,67 [0,00 ; 1,00] | 0,67 [0,00 ; 1,00] | 0,00 [0,00 ; 0,00] |
+  | 4–7 | 17 (7) | 0,46 [0,13 ; 1,00] | 0,51 [0,35 ; 0,83] | +0,06 [−0,30 ; 0,43] |
+  | Semaine | 24 (10) | 0,50 [0,12 ; 0,86] | 0,54 [0,34 ; 0,75] | +0,04 [−0,18 ; 0,23] |
+
+  Simulation WP-B0 attendue sur les jours 4–7 : 0,534 contre 0,736 (dans l'intervalle de la
+  couche personnelle). Lecture : la journalisation chronologique marche de bout en bout sur une vraie
+  Apple Watch ; avec 24 réponses étiquetées, on ne peut pas distinguer l'estimation personnelle de la
+  commune, ni de la simulation. **Agrément : non mesurable**, l'export ne contient que les paires de
+  l'énergie (la question du pilote porte sur l'énergie, protocole §10.1).
 
 ---
 
@@ -2049,7 +2066,7 @@ Stress jamais suggéré.)*
 
 ---
 
-## 12. Où on en est (26 novembre 2026)
+## 12. Où on en est (2 décembre 2026)
 
 **Fait**
 - Rendu A ; rendu B rédigé (7 pages, `docs/main.tex`, PDF, version Markdown).
@@ -2167,10 +2184,38 @@ Stress jamais suggéré.)*
   de file sous Next ; un tap sur un morceau de « Up next » le joue (`Playback.skip(to:)`) ;
   icônes dans les vignettes de couleur vides. Tests sur simulateur verts (290).
 
+- *Résultats du pilote, 2 déc. 2026 (TODO 4.7–4.9, 6.15, 7.1, 7.21 ; branche `pilot/resultats`)* :
+  export `harmony-pilot-2` du jour 7 rangé dans `data/pilot/` (ignoré) ; écarts notés au protocole
+  §10.8. `python ml/pilot_analysis.py data/pilot/harmony-pilot.json --install "Phase 7 build
+  (§10.7)=6:03:52"` ; figures `python ml/pilot_figures.py data/pilot/harmony-pilot.json`
+  (`docs/figures/pilot-*`). Pour ce seul participant, IC 95 % par bootstrap sur les jours :
+  - **4.7** : 41 files sur 5 jours (aucune les jours 3 et 4) ; 44 morceaux passés ou finis, dont 43
+    passés avant 30 s : **0,98 [0,91 ; 1,00]** ; 24 files sans aucun événement (morceaux quittés entre
+    30 s et la fin ou file non écoutée) ; « Did it fit? » répondu pour 3 files sur 41 (0,07), « Yes » 3
+    fois sur 3. Sensibilité hors protocole (§10.8, sans les 4 files scriptées de Debug › Video) :
+    37 files, 0,97 [0,91 ; 1,00], « Yes » 3/3, récompense moyenne 0,24 [0,03 ; 0,65].
+  - **4.8** : aucune suggestion MuSe (0 file sur 41, 0 morceau sur 147) : la bibliothèque suffisait.
+  - **4.9** : nuits avec sommeil connu 6/7 (0,86) ; heures avec FC 151/162 (0,93) ; files en heure
+    seule 2/41 (0,05).
+  - **6.15** : 27 questions envoyées, 20 répondues (0,74), 7 ignorées, 0 « Not now », 0 en attente ;
+    29 réponses en tout (le reste depuis l'app), 24 étiquetées (10 au-dessus de l'habitude). AUROC
+    chronologique : voir §6.9, M1 (semaine 0,50 commune contre 0,54 personnelle, différence +0,04
+    [−0,18 ; 0,23]). Récompense par stratégie : S1 0,28 [0,07 ; 0,60] (9 files avec récompense), S2
+    0,00 (4), S3 0,25 [0,00 ; 1,00] (4).
+  - **Exploratoire** (§10.6–10.7) : départ du rang 14 files, récompense 0,47 [0,11 ; 1,00] ; départ
+    personnel 23 files, 0,12 [0,00 ; 0,24] ; avant / après le build Phase 7 (jour 6, 03:52) : 15 files
+    et 0,47 contre 25 files et 0,10. Le temps, la vidéo et l'apprentissage se mêlent : aucune
+    conclusion.
+  - Lecture : l'app a tenu toute la semaine sur un vrai iPhone avec une vraie Apple Watch (montre
+    connue presque tout le temps, questions répondues aux trois quarts, journal chronologique complet),
+    mais l'usage a surtout été de lancer des files et de les parcourir : les taux de skip et de « fit »
+    ne disent rien de l'effet des files, et 24 réponses ne permettent pas de distinguer l'estimation
+    personnelle de la commune. Point à mi-pilote non tenu (4.6 ouverte).
+
 **Pas encore fait**
 - Démos au customer (1.41, 2.36, 3.24).
-- Pilote lui-même (26 nov.–2 déc.) : point à mi-pilote (4.6), chiffres de 4.7–4.9 et 6.15, résultats dans le rapport (4.12) ; passage de la
-  couche personnelle en mode actif et démo finale (4.13).
+- Point à mi-pilote (4.6) : non tenu, laissé ouvert (protocole §10.8).
+- Démo finale répétée, couche personnelle en mode actif (4.13).
 
 ## 13. Risques et questions ouvertes
 
