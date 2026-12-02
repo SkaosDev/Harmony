@@ -358,16 +358,16 @@ def phase7(slide):
 
 
 def pilot(slide):
-    text(slide, .70, 1.40, 12.0, .44, "One participant · 26 Nov–2 Dec 2026", 23, WHITE, True)
-    card(slide, .72, 2.02, 5.70, 1.41, "Day 1 · learning on",
-         "Both loops active from the first evening")
-    card(slide, 6.74, 2.02, 5.82, 1.41, "Day 6 · Phase 7 update",
+    text(slide, .70, 1.40, 12.0, .44, "One participant · 23 Nov–2 Dec 2026 · 10 days", 23, WHITE, True)
+    card(slide, .72, 2.02, 5.70, 1.41, "Day 4 · learning on",
+         "Both loops active from the evening of 26 Nov")
+    card(slide, 6.74, 2.02, 5.82, 1.41, "Day 9 · Phase 7 update",
          "Stored data kept · new screens run on the phone")
     card(slide, .72, 3.92, 5.70, 1.79, "Speed on an iPhone 16",
          "Queue on screen: 0.34 s (median of 12)\nFresh estimate: 0.13–0.15 s\nEarlier build, 2,459 songs", BLUE)
-    card(slide, 6.74, 3.92, 5.82, 1.79, "Outcomes: too few answers to tell",
-         "Watch: 6 of 7 nights · questions: 20 of 26\nSkipped < 30 s: 12 of 58 · fit: 10 of 15\n"
-         "Personal 0.76 vs shared 0.74 (15 answers)", AMBER)
+    card(slide, 6.74, 3.92, 5.82, 1.79, "Outcomes: a signal, not yet a proof",
+         "Watch: 9 of 10 nights · questions: 33 of 41\nSkipped < 30 s: 16 of 80 · fit: 15 of 21\n"
+         "Personal 0.76 vs shared 0.58 (28 answers)", AMBER)
 
 
 def conclusion(slide):
