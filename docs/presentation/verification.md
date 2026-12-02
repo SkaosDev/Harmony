@@ -35,12 +35,7 @@ The new presentation is a 45-second introduction, a 4:35 live walkthrough, a tec
 
 ## Edit and regenerate
 
-[presentation.json](presentation.json) is the shared source for speech, timelines, and action cues. [demo-preflight.txt](demo-preflight.txt) holds setup and fallback instructions. [build.py](build.py) contains the editable PowerPoint diagrams, including the architecture adapted from Submission C §V-A, Fig. 3. Slides 4 and 6 embed high-resolution exports of the original [shared-model benchmark](../figures/eval.svg) and [chronological learning replay](../figures/learning.svg) from the blog. Edit those plots in [ml/make_figures.py](../../ml/make_figures.py) and refresh the copies in [figures](figures/) from the matching PDFs with the commands below. Backup images come from [the existing blog captures](../blog/).
-
-```powershell
-pdftoppm -scale-to 2000 -singlefile -png docs/figures/eval.pdf docs/presentation/figures/eval
-pdftoppm -scale-to 2400 -singlefile -png docs/figures/learning.pdf docs/presentation/figures/learning
-```
+[presentation.json](presentation.json) is the shared source for speech, timelines, and action cues. [demo-preflight.txt](demo-preflight.txt) holds setup and fallback instructions. [build.py](build.py) contains the editable PowerPoint diagrams, including the architecture adapted from Submission C §V-A, Fig. 3. The plots on slides 4 and 6 are drawn in PowerPoint shapes using the blog’s Tables IV and VI. The original [benchmark figure](../figures/eval.svg) and [learning replay](../figures/learning.svg) remain the reference. Edit the slide data and annotations in `build.py`. Backup images come from [the existing blog captures](../blog/).
 
 ```powershell
 python -m pip install python-pptx==1.0.2

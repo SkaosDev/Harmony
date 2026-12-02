@@ -1,6 +1,6 @@
 # Harmony oral presentation
 
-*15:00 total · 4:35 live demo · 1,805 spoken words by whitespace count.*
+*15:00 total · 4:35 live demo · 1,801 spoken words by whitespace count.*
 
 Use one presenter throughout, as in the previous script. If someone else drives the demo, keep the narration with the presenter and use the same cues. Speak the unlabelled paragraphs. The slide titles, times, and italicized cues are for rehearsal.
 
@@ -114,13 +114,13 @@ Our training watch sampled more often than the Apple Watch, so we tested using o
 
 ## Slide 4 · The watch adds a modest signal · 7:40–8:55 · 1:15
 
-*On screen — Blog Fig. 5 shows all four feature sets. Grey points and whiskers are cross-validation results, blue diamonds are the held-out wave, and the UC Irvine transfer result is separate.*
+*On screen — Redrawn from blog Fig. 5 and Table IV. Four feature sets, grey points and whiskers for cross-validation, green diamonds for the held-out wave, and a separate UC Irvine result.*
 
-*Presenter cue — Point to the chance line at 0.50 and explain the two series. Follow the blue diamonds down the four rows. Finish on the separate UC Irvine card.*
+*Presenter cue — Point to the chance line at 0.50 and explain the two series. Follow the green diamonds down the four rows. Finish on the separate UC Irvine card.*
 
-This graph asks how much the watch adds beyond the clock. AUROC measures how often an above-usual answer ranks higher than a below-usual one. Point five is chance. The grey dots show the mean of five validation folds that kept whole participants together. The whiskers show how much the scores varied across folds. Each blue diamond is a score from a separate wave we held back and tested once.
+This graph asks how much the watch adds beyond the clock. AUROC measures how often an above-usual answer ranks higher than a below-usual one. Point five is chance. The grey dots show the mean of five validation folds that kept whole participants together. The whiskers show how much the scores varied across folds. Each green diamond is a score from a separate wave we held back and tested once.
 
-Follow the blue diamonds. The clock scored point five three four. Heart rate brought it to point five seven. Adding steps and sleep gave us a smaller gain. Keeping four unnormalized heart-rate and step features brought the final logistic model to point five nine seven. Larger models offered no clear validation gain.
+Follow the green diamonds. The clock scored point five three four. Heart rate brought it to point five seven. Adding steps and sleep gave us a smaller gain. Keeping four unnormalized heart-rate and step features brought the final logistic model to point five nine seven. Larger models offered no clear validation gain.
 
 On a separate UC Irvine dataset with different people, devices and rating scales, performance was around chance. The watch gives us a starting point. To learn the listener’s usual, we needed their answers.
 
@@ -144,11 +144,11 @@ The other loop listens to what you do with the music. A contextual bandit picks 
 
 ## Slide 6 · A small refit learned more from sparse answers · 10:30–11:40 · 1:10
 
-*On screen — Blog Fig. 7 shows learning at one, two or four answers a day and whole-period comparisons for two answers a day. A separate callout covers the Debug Core ML challenger.*
+*On screen — Redrawn from blog Fig. 7 and Table VI. The green two-answer curve is highlighted. Callouts show the whole-period comparison and the Debug Core ML challenger.*
 
-*Presenter cue — Say “offline replay” first. On the left, compare the thick blue line with the grey baseline. On the right, point to the app question versus the clock-only starting model. Finish on the Debug callout.*
+*Presenter cue — Say “offline replay” first. Compare the green two-answer line with the grey baseline. Then point to the whole-period figure at the right and finish on the Debug callout.*
 
-In this offline replay, each prediction could use only earlier EmoPhone answers. On the left, grey is the shared model and thick blue is the personal fit with two answers a day. Both start around point five one. Blue rises to point seven four on days four to seven and point eight two on days eight to fourteen. With four answers a day it learns sooner. With one it takes longer.
+In this offline replay, each prediction could use only earlier EmoPhone answers. Grey is the shared model and green is the personal fit with two answers a day. Both start around point five one. Green rises to point seven four on days four to seven and point eight two on days eight to fourteen. With four answers a day it learns sooner. With one it takes longer.
 
 On the right, the personal fit reaches nearly point eight across the full period even from a clock-only model. That points to the answers as the main source of the gain. These scores pool participants in the replay. An earlier analysis within individuals found a smaller gain.
 

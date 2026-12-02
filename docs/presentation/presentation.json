@@ -43,11 +43,11 @@
       "start": "7:40",
       "end": "8:55",
       "title": "The watch adds a modest signal",
-      "visual": "Blog Fig. 5 shows all four feature sets. Grey points and whiskers are cross-validation results, blue diamonds are the held-out wave, and the UC Irvine transfer result is separate.",
-      "cue": "Point to the chance line at 0.50 and explain the two series. Follow the blue diamonds down the four rows. Finish on the separate UC Irvine card.",
+      "visual": "Redrawn from blog Fig. 5 and Table IV. Four feature sets, grey points and whiskers for cross-validation, green diamonds for the held-out wave, and a separate UC Irvine result.",
+      "cue": "Point to the chance line at 0.50 and explain the two series. Follow the green diamonds down the four rows. Finish on the separate UC Irvine card.",
       "speech": [
-        "This graph asks how much the watch adds beyond the clock. AUROC measures how often an above-usual answer ranks higher than a below-usual one. Point five is chance. The grey dots show the mean of five validation folds that kept whole participants together. The whiskers show how much the scores varied across folds. Each blue diamond is a score from a separate wave we held back and tested once.",
-        "Follow the blue diamonds. The clock scored point five three four. Heart rate brought it to point five seven. Adding steps and sleep gave us a smaller gain. Keeping four unnormalized heart-rate and step features brought the final logistic model to point five nine seven. Larger models offered no clear validation gain.",
+        "This graph asks how much the watch adds beyond the clock. AUROC measures how often an above-usual answer ranks higher than a below-usual one. Point five is chance. The grey dots show the mean of five validation folds that kept whole participants together. The whiskers show how much the scores varied across folds. Each green diamond is a score from a separate wave we held back and tested once.",
+        "Follow the green diamonds. The clock scored point five three four. Heart rate brought it to point five seven. Adding steps and sleep gave us a smaller gain. Keeping four unnormalized heart-rate and step features brought the final logistic model to point five nine seven. Larger models offered no clear validation gain.",
         "On a separate UC Irvine dataset with different people, devices and rating scales, performance was around chance. The watch gives us a starting point. To learn the listener’s usual, we needed their answers."
       ]
     },
@@ -70,10 +70,10 @@
       "start": "10:30",
       "end": "11:40",
       "title": "A small refit learned more from sparse answers",
-      "visual": "Blog Fig. 7 shows learning at one, two or four answers a day and whole-period comparisons for two answers a day. A separate callout covers the Debug Core ML challenger.",
-      "cue": "Say “offline replay” first. On the left, compare the thick blue line with the grey baseline. On the right, point to the app question versus the clock-only starting model. Finish on the Debug callout.",
+      "visual": "Redrawn from blog Fig. 7 and Table VI. The green two-answer curve is highlighted. Callouts show the whole-period comparison and the Debug Core ML challenger.",
+      "cue": "Say “offline replay” first. Compare the green two-answer line with the grey baseline. Then point to the whole-period figure at the right and finish on the Debug callout.",
       "speech": [
-        "In this offline replay, each prediction could use only earlier EmoPhone answers. On the left, grey is the shared model and thick blue is the personal fit with two answers a day. Both start around point five one. Blue rises to point seven four on days four to seven and point eight two on days eight to fourteen. With four answers a day it learns sooner. With one it takes longer.",
+        "In this offline replay, each prediction could use only earlier EmoPhone answers. Grey is the shared model and green is the personal fit with two answers a day. Both start around point five one. Green rises to point seven four on days four to seven and point eight two on days eight to fourteen. With four answers a day it learns sooner. With one it takes longer.",
         "On the right, the personal fit reaches nearly point eight across the full period even from a clock-only model. That points to the answers as the main source of the gain. These scores pool participants in the replay. An earlier analysis within individuals found a smaller gain.",
         "We also tried updating the energy model’s weights. It lost to the offset in all five offline folds. The iPhone can run that experiment from Debug. Everyday queues use the lightweight refit."
       ]

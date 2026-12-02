@@ -187,22 +187,69 @@ def pipeline(slide):
          "No heart rate in the last 30 minutes? Use the clock-only model.", 22, AMBER, True)
 
 
-def blog_figure(slide, name, x, y, width, height):
-    path = HERE / "figures" / f"{name}.png"
-    with Image.open(path) as figure:
-        original_width, original_height = figure.size
-    ratio = min(width / original_width, height / original_height)
-    w, h = original_width * ratio, original_height * ratio
-    slide.shapes.add_picture(str(path), Inches(x + (width - w) / 2),
-                             Inches(y + (height - h) / 2), Inches(w), Inches(h))
+# Values from the project blog, Tables IV and VI. The plots are PowerPoint
+# shapes, so the presenter can edit the curves, labels, and layout.
+BENCHMARK = (
+    ("Time of day", .534, .014, .534),
+    ("+ Heart rate", .554, .012, .570),
+    ("+ Steps and sleep\n13 inputs", .563, .008, .576),
+    ("+ Raw HR and steps\n17 inputs", .572, .018, .597),
+)
+REPLAY = (
+    ("Shared model", MUTED, (0.511, 0.534, 0.516, 0.507), 2.0),
+    ("1 answer/day", AMBER, (None, 0.637, 0.760, 0.769), 1.9),
+    ("4 answers/day", BLUE, (0.694, 0.784, 0.831, 0.833), 1.9),
+    ("2 answers/day", GREEN, (0.511, 0.736, 0.820, 0.810), 3.6),
+)
+
+
+def marker(slide, x, y, ink, shape_kind=MSO_SHAPE.OVAL, size=.13):
+    shape = slide.shapes.add_shape(shape_kind, Inches(x - size / 2), Inches(y - size / 2),
+                                   Inches(size), Inches(size))
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = color(ink)
+    shape.line.fill.background()
+
+
+def plot_legend(slide, x, y, label, ink, shape_kind=MSO_SHAPE.OVAL, weight=2):
+    line(slide, x, y + .16, x + .31, y + .16, ink, weight)
+    marker(slide, x + .155, y + .16, ink, shape_kind)
+    text(slide, x + .40, y, 3.18, .32, label, 15, ink, ink == GREEN)
 
 
 def benchmark(slide):
-    text(slide, .70, 1.32, 8.66, .42, "EmoPhone · energy ranking on unseen people", 21, WHITE, True)
-    blog_figure(slide, "eval", .69, 1.82, 8.89, 4.60)
-    card(slide, 9.79, 1.91, 2.83, 1.41, "Grey · validate", "Mean of five folds; whiskers show spread", MUTED)
-    card(slide, 9.79, 3.49, 2.83, 1.41, "Blue · hold out", "Wave 3 tested once; 17 inputs reach 0.597", BLUE)
-    card(slide, 9.79, 5.07, 2.83, 1.41, "Transfer test", "0.496 on UC Irvine, near chance", AMBER)
+    text(slide, .70, 1.25, 11.7, .35, "EmoPhone · AUROC on unseen participants", 20, WHITE, True)
+    plot_legend(slide, .72, 1.77, "Validation mean ± SD", MUTED)
+    plot_legend(slide, 4.15, 1.77, "Held-out wave 3", GREEN, MSO_SHAPE.DIAMOND)
+
+    x_min, x_max = 3.21, 9.42
+
+    def x_at(value):
+        return x_min + (value - .50) / .12 * (x_max - x_min)
+
+    rect(slide, .70, 4.80, 8.92, .79, PANEL)
+    for tick in (.50, .53, .56, .59, .62):
+        x = x_at(tick)
+        line(slide, x, 2.21, x, 5.63, MUTED if tick == .50 else PANEL2)
+        text(slide, x - .28, 5.70, .56, .29, f"{tick:.2f}", 14, MUTED, align=PP_ALIGN.CENTER)
+    line(slide, x_min, 5.63, x_max, 5.63, MUTED)
+    text(slide, 2.44, 6.12, 1.53, .29, "Chance", 14, MUTED, align=PP_ALIGN.CENTER)
+    text(slide, 5.34, 6.12, 2.25, .29, "AUROC", 15, WHITE, True, PP_ALIGN.CENTER)
+
+    for index, (label, mean, sd, held) in enumerate(BENCHMARK):
+        y = 2.45 + .825 * index
+        text(slide, .83, y - .10, 2.34, .58, label, 17, WHITE, index == 3)
+        center, low, high = x_at(mean), x_at(mean - sd), x_at(mean + sd)
+        line(slide, low, y, high, y, MUTED, 1.6)
+        for cap in (low, high):
+            line(slide, cap, y - .07, cap, y + .07, MUTED, 1.6)
+        marker(slide, center, y, MUTED)
+        text(slide, high + .11, y - .13, .62, .26, f"{mean:.3f}", 14, MUTED)
+        marker(slide, x_at(held), y + .34, GREEN, MSO_SHAPE.DIAMOND, .18)
+        text(slide, x_at(held) + .13, y + .20, .68, .28, f"{held:.3f}", 16, GREEN, True)
+
+    card(slide, 9.94, 2.26, 2.70, 1.40, "Heart rate", "+0.036 over the clock on the held-out wave")
+    card(slide, 9.94, 3.82, 2.70, 1.64, "Transfer test", "0.496 on UC Irvine, close to chance", AMBER)
 
 
 def learning_loop(slide):
@@ -220,10 +267,37 @@ def learning_loop(slide):
 
 
 def replay(slide):
-    text(slide, .70, 1.29, 11.9, .42, "Chronological EmoPhone replay · AUROC pooled across participants", 21, WHITE, True)
-    blog_figure(slide, "learning", .68, 1.80, 11.98, 3.65)
-    card(slide, .69, 5.60, 5.87, .99, "Two answers a day", "0.736 at days 4–7 · 0.820 at days 8–14")
-    card(slide, 6.76, 5.60, 5.87, .99, "Core ML weight updates", "Underperformed in all five folds · Debug only", AMBER)
+    text(slide, .70, 1.25, 11.7, .35, "Chronological EmoPhone replay · pooled AUROC", 20, WHITE, True)
+    for x, series in zip((.73, 2.90, 6.96, 4.88), REPLAY, strict=True):
+        label, ink, _, weight = series
+        plot_legend(slide, x, 1.77, label, ink, weight=weight)
+
+    days = ("1–3", "4–7", "8–14", "15+")
+    positions = (1.83, 3.82, 5.80, 7.79)
+
+    def y_at(value):
+        return 5.54 - (value - .50) / .35 * 3.21
+
+    for tick in (.50, .60, .70, .80):
+        y = y_at(tick)
+        line(slide, 1.45, y, 8.88, y, MUTED if tick == .50 else PANEL2)
+        text(slide, .74, y - .15, .61, .30, f"{tick:.2f}", 15, MUTED, align=PP_ALIGN.RIGHT)
+    for x, day in zip(positions, days, strict=True):
+        text(slide, x - .40, 5.76, .80, .32, day, 17, WHITE, align=PP_ALIGN.CENTER)
+    text(slide, 3.79, 6.19, 2.02, .34, "Days of use", 15, MUTED, align=PP_ALIGN.CENTER)
+    text(slide, 8.05, 5.62, .80, .26, "Chance", 13, MUTED, align=PP_ALIGN.RIGHT)
+
+    for label, ink, values, weight in REPLAY:
+        points = [(x, y_at(value)) for x, value in zip(positions, values, strict=True) if value is not None]
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            line(slide, x1, y1, x2, y2, ink, weight)
+        for x, y in points:
+            marker(slide, x, y, ink, size=.17 if label == "2 answers/day" else .12)
+
+    text(slide, 4.00, y_at(.736) + .11, .73, .29, "0.736", 16, GREEN, True)
+    text(slide, 5.49, y_at(.820) + .15, .78, .29, "0.820", 16, GREEN, True)
+    card(slide, 9.12, 2.29, 3.50, 1.70, "0.797 overall", "Two answers a day. Same score with a watch or clock starting model.")
+    card(slide, 9.12, 4.22, 3.50, 1.67, "Core ML challenger", "Weight updates lost in all five offline folds. Debug only.", AMBER)
 
 
 def queue(slide):
