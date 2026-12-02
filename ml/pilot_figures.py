@@ -68,7 +68,7 @@ def week(result):
     ax.set_xlim(0, 1)
     ax.set_xlabel(f"Share over the week, 95 % interval (days resampled); {table['days']} days with a queue")
     mf.light_grid(ax, "x")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.42), ncol=1, fontsize=6.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=1, fontsize=6.5)
     mf.save(fig, "pilot-week")
     return {**{name: value for name, value, _ in rows},
             **{f"{name}, sensitivity": value for name, value, _ in sensitivity}}

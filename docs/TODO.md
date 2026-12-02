@@ -354,7 +354,8 @@
 - [x] **7.20** (P1) D1 : Apple Intelligence sur le téléphone (raison reformulée, résumé de la semaine), repli sur les phrases fixes. — ✔ tests (filtre, repli, prompt sans valeur brute) ; vérifié sur l'iPhone 16 et en repli sur le simulateur.
 
 ### 7.REPORT — Pilote et rapport
-- [ ] **7.21** (P0) C1 : `ml/pilot_figures.py` (skip et fit avec intervalles, M1, stratégies, couverture). — ✔ figures régénérées depuis l'export, sans donnée brute dans Git.
+- [x] **7.21** (P0) C1 : `ml/pilot_figures.py` (skip et fit avec intervalles, M1, stratégies, couverture). — ✔ figures régénérées depuis l'export, sans donnée brute dans Git.
+  — 2 déc. (branche `pilot/resultats`) : export réel rangé dans `data/pilot/` (ignoré ; il avait été indexé par erreur dans `pilot/`, retiré avant tout commit) ; `python ml/pilot_figures.py data/pilot/harmony-pilot.json` → `docs/figures/pilot-week`, `pilot-m1`, `pilot-strategies`, `pilot-watch` (PDF + SVG, agrégats seulement, aucune date dans les SVG) ; `pilot-week` montre aussi la sensibilité sans les 4 files scriptées (protocole §10.8) ; `git ls-files data/` = `data/README.md`.
 - [x] **7.22** (P0) C2 : partie exploratoire de `ml/pilot_analysis.py` (`e0Source`, avant et après). — ✔ tests sur l'export synthétique.
 - [ ] **7.23** (P0) C3 : rapport et blog (pilote, figures M, E et R, Discussion d'équipe ≥ 200 mots, limites) ; PDF compilé avec `tectonic`. — ✔ PDF sans erreur ; « Results will be in the final paper » supprimé.
 
