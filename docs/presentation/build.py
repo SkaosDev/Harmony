@@ -40,6 +40,11 @@ def timing(item):
     return f'{item["start"]}–{item["end"]} · {duration // 60}:{duration % 60:02}'
 
 
+def spoken(item):
+    """The paragraphs said aloud: a slide's speech, or the lines of a demo step's beats."""
+    return item["speech"] if "speech" in item else [beat["say"] for beat in item["beats"]]
+
+
 def text(slide, x, y, width, height, value, size=19, ink=WHITE, bold=False,
          align=PP_ALIGN.LEFT):
     shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
@@ -103,8 +108,10 @@ def base(deck, item, reference=""):
     notes.text = f'{timing(item)}\n{item["cue"]}\n\n' + "\n\n".join(item["speech"])
     if item["n"] == 1:
         notes.text += "\n\nLIVE DEMO\n" + "\n\n".join(
-            f'{timing(step)} · {step["screen"]}\n{step["action"].replace("**", "")}\n'
-            + "\n".join(step["speech"]) for step in DEMO)
+            f'{timing(step)} · {step["screen"]}\n'
+            + "\n".join(f'▶ {beat["do"].replace("**", "")}\n{beat["say"]}' for beat in step["beats"])
+            + (f'\nIf it fails: {step["fallback"].replace("**", "")}' if "fallback" in step else "")
+            for step in DEMO)
     return slide
 
 
@@ -384,13 +391,13 @@ def build_script():
     assert seconds(schedule[0]["start"]) == 0 and seconds(schedule[-1]["end"]) == 900
     assert all(current["end"] == following["start"] for current, following in zip(schedule, schedule[1:]))
     assert seconds(DEMO[-1]["end"]) - seconds(DEMO[0]["start"]) <= 300
-    words = sum(len(" ".join(item["speech"]).split()) for item in schedule)
+    words = sum(len(" ".join(spoken(item)).split()) for item in schedule)
     document = [
         "# Harmony oral presentation",
         f"*15:00 total · 4:35 live demo · {words:,} spoken words by whitespace count.*",
-        "Use one presenter throughout, as in the previous script. If someone else drives the demo, "
-        "keep the narration with the presenter and use the same cues. Speak the unlabelled paragraphs. "
-        "The slide titles, times, and italicized cues are for rehearsal.",
+        "One presenter throughout, phone mirrored for the demo. Speak the plain paragraphs. "
+        "In the demo, each ▶ line is what you do on the iPhone, and the paragraph under it is what "
+        "you say while doing it. Slide titles, times and italic cues are for rehearsal.",
     ]
     for item in schedule:
         if "n" in item:
@@ -398,18 +405,19 @@ def build_script():
                 f'## Slide {item["n"]} · {item["title"]} · {timing(item)}',
                 f'*On screen — {item["visual"]}*',
                 f'*Presenter cue — {item["cue"]}*',
+                *item["speech"],
             ])
         else:
             document.extend([
                 f'## Live demo · {item["title"]} · {timing(item)}',
                 f'*On screen — {item["screen"]}*',
-                f'*Presenter cue — {item["action"]}*',
             ])
-        document.extend(item["speech"])
+            for beat in item["beats"]:
+                document.extend([f'> ▶ {beat["do"]}', beat["say"]])
+            if "fallback" in item:
+                document.append(f'*If it fails — {item["fallback"]}*')
         if item.get("n", 0) in range(2, 9):
             document.append(f'*Advance to slide {item["n"] + 1} at {item["end"]}.*')
-        if "n" not in item:
-            document.append(f'*Transition — {item["next"]}*')
     document.extend([
         "## Untimed backup",
         "Slide 10 is hidden during the normal show. It contains archived app captures. "
@@ -421,15 +429,17 @@ def build_script():
 
 def build_demo():
     setup = (HERE / "demo-preflight.txt").read_text(encoding="utf-8").strip()
-    header = [
-        "| Timing | Écran | Action à effectuer | Texte à prononcer | Message clé |",
-        "|---|---|---|---|---|",
-    ]
+    order = []
     for step in DEMO:
-        action = f'{step["action"]}<br><br>**Transition** — {step["next"]}'
-        speech = "<br><br>".join(step["speech"])
-        header.append(f'| {timing(step)} | {step["screen"]} | {action} | {speech} | {step["key"]} |')
-    guide = "# Harmony live demo guide\n\n" + setup + "\n\n## Running order\n\n" + "\n".join(header)
+        order.extend([
+            f'### {timing(step)} · {step["title"]}',
+            f'*Écran — {step["screen"]} · Message clé — {step["key"]}*',
+            "| Action à effectuer | Texte à prononcer |\n|---|---|\n" + "\n".join(
+                f'| ▶ {beat["do"]} | {beat["say"]} |' for beat in step["beats"]),
+        ])
+        if "fallback" in step:
+            order.append(f'*If it fails — {step["fallback"]}*')
+    guide = "# Harmony live demo guide\n\n" + setup + "\n\n## Running order\n\n" + "\n\n".join(order)
     (HERE / "demo-guide.md").write_text(guide + "\n", encoding="utf-8")
 
 

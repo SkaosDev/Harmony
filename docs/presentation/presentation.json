@@ -6,11 +6,11 @@
       "end": "0:45",
       "title": "Harmony learns from you",
       "visual": "Harmony title, smartwatch → iPhone → music library, and the privacy line.",
-      "cue": "Point to the smartwatch first. On the last line, switch to the mirrored iPhone with Settings open.",
+      "cue": "Point to the smartwatch, the iPhone, then the library. On \"Let me show you\", switch the projection to the mirrored iPhone, already open on Settings.",
       "speech": [
-        "What if your smartwatch could help pick the right first song? And what if the next queue could learn from this one?",
-        "Harmony turns heart rate, movement and sleep into a starting point for a short queue from your own music library. You choose where the music should take you. Over time, your check-ins and listening choices help Harmony learn how to get you there. The health processing and learning happen on the iPhone.",
-        "The implementation you’ll see uses an Apple Watch and Spotify. Let’s try it at the end of a busy day. I want to wind down, but I’m still wide awake."
+        "Hi everyone, we're team FireStarter. When you're tired or stressed, you don't want to scroll through playlists, and your music app knows nothing about how your body is doing.",
+        "Harmony reads heart rate, steps and sleep from your smartwatch and guesses whether you're more or less energetic than usual. Then it plays a short queue from your own library, toward the moment you pick, and it learns from your answers and skips, all on the iPhone.",
+        "Let me show you. It's the end of a long day: I want to wind down, but I'm still wide awake."
       ]
     },
     {
@@ -19,11 +19,12 @@
       "end": "6:30",
       "title": "Health AI stays on the iPhone",
       "visual": "Seven iPhone modules adapted from Submission C, Fig. 3. The watch, offline training, Spotify and the scoring Worker sit outside the iPhone boundary.",
-      "cue": "Switch back to PowerPoint. Start with Apple Watch → Health connector → State estimate → Queue engine. Point to the store and screens, then trace the two separate paths out to the music services.",
+      "cue": "Back on PowerPoint. Trace the top row from Apple Watch to State estimate, go down to Queue engine and Local store, then follow the blue arrows out to Spotify and the Worker.",
       "speech": [
-        "Follow the watch readings across the top. The health connector reads them through HealthKit, keeps raw samples in memory while it processes them, and saves hourly and nightly summaries. The state module combines the shipped Core ML model with local check-ins. The queue engine uses that estimate, your chosen situation and stored feedback to select tracks and return a reason to the player. The same store keeps each session’s feedback so it is available when we build the next queue.",
-        "On the right, two separate modules handle music. The music connector imports the library and hands playback to Spotify. The song scorer uses MuSe locally. If it needs the Worker, it sends song metadata and any public reference tracks. The phone keeps health readings and check-ins inside this boundary.",
-        "We train the shared model offline and ship it with the app. The active personal fit is small enough to run when it’s needed. Separate health and music interfaces let us test the same logic with real or demo data."
+        "Here's what you just saw, from the inside. The model and the song table are built offline in Python; everything in the green box runs on the iPhone, in Swift.",
+        "Along the top, the health connector reads heart rate, steps and sleep through HealthKit. Raw samples stay in memory; we only store hourly and nightly summaries. The state estimate runs our Core ML model on 17 features and adjusts it with your check-ins. The queue engine turns that estimate, your moment and your past feedback into a queue and its reason.",
+        "On the right, music. Spotify gives us the library and plays the songs. Songs missing from the MuSe table go to our Cloudflare Worker, which holds the language-model key. It gets titles and artists, plus a few public reference songs, never health data.",
+        "Health and music sit behind interfaces, so the same logic runs on real data, demo data and in our tests."
       ]
     },
     {
@@ -32,10 +33,11 @@
       "end": "7:40",
       "title": "From watch readings to an energy estimate",
       "visual": "EmoPhone training path above a four-step runtime path. A clock-only branch handles missing recent heart rate.",
-      "cue": "Start with the paired watch data and self-reports, then follow the live pipeline and its fallback.",
+      "cue": "Start top left with the training data, follow the four steps of the bottom row, and end on the amber fallback line.",
       "speech": [
-        "To build the first estimate, we used EmoPhone. It pairs Fitbit recordings with short answers that students gave about how they felt at the time. Our target was whether someone reported being more activated than their own usual level. On the phone, we turn the watch readings into seventeen inputs. These include time of day, recent heart rate and steps, and last night’s sleep. Where history allows, we compare recent readings with the person’s previous fourteen days. The same heart rate can mean very different things for two people.",
-        "Our training watch sampled more often than the Apple Watch, so we tested using one reading every five minutes. On the first wave the result barely moved. The app can fill missing features with training medians. With no heart-rate reading in the last thirty minutes it uses the clock-only model. Shared test cases check that Swift builds the same inputs and predictions as Python."
+        "Let's zoom in on that estimate. We trained it on EmoPhone: 282 Korean students wore a Fitbit for four weeks and answered short questions about how they felt, about seven times a day. The label: was this answer above or below that person's usual?",
+        "On the phone, it's four steps: read heart rate, steps and sleep; compare them with your own last 14 days, because the same heart rate means different things for different people; build 17 inputs, including the time of day; and estimate the chance that you're above your usual energy.",
+        "The Fitbit measures heart rate every 5 seconds, the Apple Watch every few minutes, so we trained on one reading every 5 minutes, and the score barely moved. With no heart rate in the last 30 minutes, the app falls back to a clock-only model. Shared test files check that Swift and Python give the same inputs and predictions."
       ]
     },
     {
@@ -44,11 +46,11 @@
       "end": "8:55",
       "title": "The watch adds a modest signal",
       "visual": "Redrawn from blog Fig. 5 and Table IV. Four feature sets, grey points and whiskers for cross-validation, green diamonds for the held-out wave, and a separate UC Irvine result.",
-      "cue": "Point to the chance line at 0.50 and explain the two series. Follow the green diamonds down the four rows. Finish on the separate UC Irvine card.",
+      "cue": "Point at the 0.50 chance line first. Explain grey and green, go down the green diamonds row by row, and finish on the amber Transfer test card.",
       "speech": [
-        "This graph asks how much the watch adds beyond the clock. AUROC measures how often an above-usual answer ranks higher than a below-usual one. Point five is chance. The grey dots show the mean of five validation folds that kept whole participants together. The whiskers show how much the scores varied across folds. Each green diamond is a score from a separate wave we held back and tested once.",
-        "Follow the green diamonds. The clock scored point five three four. Heart rate brought it to point five seven. Adding steps and sleep gave us a smaller gain. Keeping four unnormalized heart-rate and step features brought the final logistic model to point five nine seven. Larger models offered no clear validation gain.",
-        "On a separate UC Irvine dataset with different people, devices and rating scales, performance was around chance. The watch gives us a starting point. To learn the listener’s usual, we needed their answers."
+        "Does the watch help? We measure with AUROC. Take one moment above your usual and one below: AUROC is how often the model ranks them the right way round. 0.5 is a coin flip, 1 is perfect. Every test uses people the model never saw. Grey is cross-validation over five folds. Green is a third wave we kept closed and opened only once, at the end.",
+        "Follow the green diamonds. The clock alone gets 0.534, because energy follows the time of day. Heart rate brings it to 0.570, and steps and sleep add a little. The final model, with 17 inputs, reaches 0.597. A neural network on minute-by-minute heart rate and steps didn't beat it, so we kept a small logistic regression we can explain.",
+        "On another dataset, UC Irvine, with other people and devices, it scores 0.496, which is chance. So the watch gives a modest head start on day one. To learn your usual, Harmony needs your answers."
       ]
     },
     {
@@ -57,12 +59,12 @@
       "end": "10:30",
       "title": "Each session feeds two learning loops",
       "visual": "Circular loop from observe to recommend to respond to learn, with separate check-in and listening-feedback branches.",
-      "cue": "Follow the loop clockwise. Point to the check-in and listening branches separately before returning to Recommend.",
+      "cue": "Follow the loop clockwise from Observe. At Respond, go down to the green check-in card, then the blue playback card, and end on Use it next time.",
       "speech": [
-        "Harmony works on day one with the shared estimate. Given enough watch history, it uses the current estimate’s rank among your recent estimates as the queue’s starting energy. Otherwise, it uses the shared probability directly. Once you’ve answered enough check-ins, the personal layer can take over that starting point.",
-        "Here’s what it learns. Each new energy answer is compared with your earlier answers, once there are at least five in the previous fourteen days. That comparison gives us a label for above your usual. For the queue to use the personal estimate, it needs five usable labelled answers. Check-ins recorded near a queue can be kept without being used for learning, so the music itself is less likely to bias the fit.",
-        "When the app needs a fresh estimate, it refits one number, an offset that adjusts the shared model’s prediction. A prior keeps the shift small when evidence is sparse, and recent answers count more. The fit takes five numerical steps over a short window. The shared weights stay fixed. There’s no scheduled full-model retraining behind this flow.",
-        "The other loop listens to what you do with the music. A contextual bandit picks among three ways of shaping a queue. It learns separately by situation from fit answers, skips, completions and likes, and it still tries different approaches. When you come back, both loops have new evidence to work with."
+        "That's why Harmony has two learning loops. On day one, with no answers, the queue starts from your rank: how today's estimate compares with your own estimates over the past two weeks. Without enough watch history, it uses the shared probability directly.",
+        "Loop one is the check-ins, like the one I just gave. Each energy answer is compared with the average of your answers from the last 14 days, once there are at least five. That gives a label: above or below your usual. Answers given during a queue or in the hour after are left out, and after five labels, the personal estimate sets the starting point.",
+        "It learns one number: an offset added to the shared model's score, fitted as a small Bayesian logistic model. A prior keeps it near zero while evidence is thin, and recent answers weigh more, so it forgets in about two days. Five Newton steps, on the phone; the shared weights never change.",
+        "Loop two is the music. A Thompson-sampling bandit picks one of three ways to shape a queue: gradual, early move or longer match. It learns per moment from did-it-fit, skips and likes, and each way keeps at least a 15% chance, so it keeps exploring."
       ]
     },
     {
@@ -71,11 +73,12 @@
       "end": "11:40",
       "title": "A small refit learned more from sparse answers",
       "visual": "Redrawn from blog Fig. 7 and Table VI. The green two-answer curve is highlighted. Callouts show the whole-period comparison and the Debug Core ML challenger.",
-      "cue": "Say “offline replay” first. Compare the green two-answer line with the grey baseline. Then point to the whole-period figure at the right and finish on the Debug callout.",
+      "cue": "Say \"offline replay\" first. Compare green with grey, then point at the 0.797 card, and end on the amber Core ML card.",
       "speech": [
-        "In this offline replay, each prediction could use only earlier EmoPhone answers. Grey is the shared model and green is the personal fit with two answers a day. Both start around point five one. Green rises to point seven four on days four to seven and point eight two on days eight to fourteen. With four answers a day it learns sooner. With one it takes longer.",
-        "On the right, the personal fit reaches nearly point eight across the full period even from a clock-only model. That points to the answers as the main source of the gain. These scores pool participants in the replay. An earlier analysis within individuals found a smaller gain.",
-        "We also tried updating the energy model’s weights. It lost to the offset in all five offline folds. The iPhone can run that experiment from Debug. Everyday queues use the lightweight refit."
+        "Does loop one work? We replayed EmoPhone offline, in time order, as the app would run: each answer is predicted only from the answers before it.",
+        "Grey, the shared model alone, stays around 0.51 to 0.53. Green is Harmony with two answers a day. The first three days are equal, since a label needs five earlier answers. Then green climbs to 0.736 on days 4 to 7, and about 0.82 after a week. More answers a day learn faster.",
+        "Over the whole period it reaches 0.797, and the same 0.797 starting from the clock-only model: the watch helps on day one, the answers make it personal. These scores pool everyone; within one person, an earlier simulation found a smaller gain, 0.56 to 0.60.",
+        "Retraining the Core ML model itself on the phone lost to the offset in all five folds, so it stays a Debug experiment."
       ]
     },
     {
@@ -84,10 +87,11 @@
       "end": "12:55",
       "title": "The queue adapts while you listen",
       "visual": "Track-scoring flow from MuSe lookup to estimates. Queue rules below, with the three strategy choices and the guarded two-skip response.",
-      "cue": "Follow the scoring path first, then trace the two arrows from the listener’s feedback.",
+      "cue": "Follow the top row left to right, then the two bottom cards: blue for across sessions, amber for during a session.",
       "speech": [
-        "The state tells us where to start. The library tells us what we can play. We score tracks on energy and positivity. MuSe, a public catalog based on listener tags, matched eleven percent of a team member’s roughly two thousand tracks. That gap is why the app requests metadata-based estimates, with same-artist reference tracks when available. It can also find similar MuSe entries locally using text embeddings and blends those estimates with the language model’s score. The blend agreed better with MuSe in the benchmark. The tags and estimates are both imperfect descriptions of the music.",
-        "Harmony then finds songs near each step of the energy plan and uses feedback from the same situation to adjust track preferences. Two quick skips in a row can also trigger a one-time rethink of the remaining queue, provided there’s a viable replacement. That’s a response to this session. The offset and the bandit carry information into later ones."
+        "Now the music side. A queue needs an energy and a positivity score for every song. Spotify no longer gives those to new apps, so we start from MuSe, a public dataset of about 90,000 songs scored from listener tags. In one of our libraries, 2,045 songs, only 11.4% were in MuSe.",
+        "For the rest, the phone turns title, artist and genre into a sentence vector and averages the closest MuSe songs, and the Worker asks a language model, with up to three songs by the same artist as references. On 2,000 test songs, averaging the two agrees better with MuSe than the language model alone, though it's still rough.",
+        "Then the queue engine picks the songs closest to each step of the plan, the dashed line from the demo. Likes and full listens make a song more likely next time in that moment, skips less likely. And two quick skips in a row can trigger one replan of the rest."
       ]
     },
     {
@@ -96,11 +100,11 @@
       "end": "14:10",
       "title": "What we verified on a real iPhone",
       "visual": "One-person pilot timeline and separate device-performance measurements from an earlier benchmark build.",
-      "cue": "Point to the two pilot updates, then to the earlier performance benchmark. Keep the distinction between feasibility and outcome visible.",
+      "cue": "Top row: the two pilot milestones. Bottom left: speed. End on the amber card: the pilot shows feasibility, not outcomes.",
       "speech": [
-        "We ran a one-week feasibility pilot with one team member using an Apple Watch. Both learning loops became active on the first evening. On day six, we installed the Phase Seven build over the participant’s existing app. The protocol records that the stored counts were preserved and that the Debug training run and the local weekly summary were checked on that phone. That tells us the more recent implementation ran on a real device with its history intact.",
-        "We also measured responsiveness on an earlier iPhone sixteen build. The median time to show the queue was point three four seconds across twelve library-only runs. A fresh state estimate was measured separately at about point one five seconds. Spotify playback is a separate step. Those timings come from the earlier benchmark build.",
-        "The pilot tracks early skips, fit answers, check-in predictions and watch coverage. We don’t have a verified final aggregate to present here. With one participant and a build change during the week, it is a feasibility check."
+        "Last, what did we check on a real phone? One of us used Harmony every day for a week, from November 26, with an Apple Watch. Both learning loops were on from the first evening. On day six, we installed the latest build over the existing app: the stored data was kept, and the on-phone training test and the weekly summary ran on that phone.",
+        "Speed, on an iPhone 16 with a 2,459-song library: the queue is on screen in 0.34 seconds, the median of 12 runs, far below our 2-second requirement. A fresh estimate adds 0.13 to 0.15 seconds. These come from an earlier build, and Spotify's own start time comes on top.",
+        "What we're not showing yet is outcome numbers. With one person and a build change mid-week, the pilot shows that Harmony holds up day to day; it can't show that the queues work better. The skip and fit numbers will be in our final report."
       ]
     },
     {
@@ -109,90 +113,140 @@
       "end": "15:00",
       "title": "Harmony learns from you. Your health data stays yours.",
       "visual": "Three product outcomes, from smartwatch signal to familiar music to feedback that updates the next choice.",
-      "cue": "Pause briefly between the two closing lines and hold on the slide.",
+      "cue": "Slow down. Pause before the last three short sentences and hold on the slide.",
       "speech": [
-        "We started with one question. What should play first when you want to wind down? Harmony answers with music you know, a starting point informed by your smartwatch, and a queue that takes you toward the goal you chose.",
-        "What we built is a complete flow from watch readings and check-ins to music, explanations and feedback. Each session can inform the next one. Keeping the state model small and the personal fit local let us put that learning inside the iPhone app, alongside controls for your data.",
-        "You choose the moment. Harmony learns from you. Your health data stays yours."
+        "So, back to our question: what should play first when you want to wind down? Harmony's answer is songs you already know, a starting point from your watch, and a queue that moves toward the moment you chose.",
+        "Then it learns: your check-ins tune the estimate, and your skips and fit answers tune the pace. We kept the model small on purpose, so all of that learning fits on the iPhone. Harmony isn't a medical tool. It's about the right music at the right moment.",
+        "You choose the moment. Harmony learns from you. Your health data stays yours. Thank you."
       ]
     }
   ],
   "demo": [
     {
       "start": "0:45",
-      "end": "1:25",
-      "title": "The authorized inputs",
+      "end": "1:20",
+      "title": "What Harmony can read",
       "screen": "Settings → Health data → Home",
-      "action": "Start on Settings. Tap **Health data**. Point at **Heart rate**, **Steps** and **Sleep**, their permission badges and day counts. Tap the back arrow and then **Home**. Pause briefly on the watch-status badge.",
-      "key": "Readings are authorized and processed locally.",
-      "next": "On Home, point at the check-in row.",
-      "speech": [
-        "Here I’ve already given Harmony permission to read heart rate, steps, and sleep through Apple Health. The watch recorded that history before the demo. These counts tell me what’s available. Harmony uses those readings on this phone to work out what’s usual for me.",
-        "The watch gives Harmony a starting point. I can give it a better idea of how I’m doing with a quick answer."
+      "key": "Harmony reads only what you allowed, and reads it on the phone.",
+      "beats": [
+        {
+          "do": "Settings is open. Tap **Health data**.",
+          "say": "Here's Harmony on an iPhone paired with an Apple Watch. Health data shows what it's allowed to read: heart rate, steps and sleep, and how many days of each it has."
+        },
+        {
+          "do": "Tap the back arrow, then the **Home** tab. Point at the **Watch up to date** badge.",
+          "say": "Watch up to date means there's a heart-rate reading from the last 30 minutes. All of this is read from Apple Health, on the phone."
+        }
       ]
     },
     {
-      "start": "1:25",
-      "end": "2:05",
-      "title": "Give it a check-in",
+      "start": "1:20",
+      "end": "1:55",
+      "title": "One quick answer",
       "screen": "Home → Energy right now",
-      "action": "Tap **Energy right now?**. Tap the sixth of the seven energy positions and leave the optional questions blank. Tap **Save** before starting a queue. Wait until the sheet closes.",
-      "key": "Self-reports provide personal labels over time.",
-      "next": "Point to **Wind-down** when the sheet closes.",
-      "speech": [
-        "I’ll say my energy is fairly high. The mark shows my previous answer. I can leave the other questions blank. I’m doing this before starting the music, so this answer describes how I feel going in.",
-        "That answer is stored on the iPhone. The personalization you’ll see comes from a history of earlier answers. Now I’ll tell Harmony what I want from the music."
+      "key": "Check-ins give Harmony personal labels: above or below your usual.",
+      "beats": [
+        {
+          "do": "Tap **Energy right now?**.",
+          "say": "Before the music, a quick question: energy right now? Harmony also asks it by notification, twice a day at most."
+        },
+        {
+          "do": "Tap the sixth of the seven positions, one step below **High**. Leave the two optional questions empty. Tap **Save**.",
+          "say": "I'm still pretty wired, so I'll go high. The small mark shows my last answer. I answer before the music on purpose: Harmony doesn't learn from answers given during a queue or in the hour after, so the music can't bias them."
+        }
       ]
     },
     {
-      "start": "2:05",
-      "end": "3:00",
-      "title": "Play music that meets the moment",
-      "screen": "Home → Wind-down player",
-      "action": "Tap **Wind-down** once. Wait for the track and queue chart. If audio is routed, let it play for about three seconds under silence. Point at track and artist, then the dashed **Plan**, the **Songs** dots and the **Now** dot. Keep an eye on the track timer.",
-      "key": "The learned starting point and the selected goal shape a short queue.",
-      "next": "Point at the reason beneath the controls.",
-      "speech": [
-        "I choose Wind-down. Here’s the first track it chose. Harmony starts with my library. The dashed line is the energy Harmony is aiming for at each position, and the dots are the scores of the songs it chose. The green dot shows where we are now.",
-        "I set the direction when I tapped Wind-down. Harmony picked a place to start and looked for songs close to that plan. A good first song can still have some energy. The rest of the queue can take me somewhere calmer."
+      "start": "1:55",
+      "end": "2:55",
+      "title": "A queue for this moment",
+      "screen": "Home → Wind-down → player",
+      "key": "The estimate sets where the queue starts; my choice sets where it goes.",
+      "beats": [
+        {
+          "do": "Point at the tile marked **For you**, then tap **Wind-down** once.",
+          "say": "One tile is marked For you: that's Harmony's suggestion for right now. But I choose, and tonight it's Wind-down."
+        },
+        {
+          "do": "Wait for the player. Stay quiet for two or three seconds while the music starts, then turn the volume down. Point at the song and the artist.",
+          "say": "The queue was ready in about a third of a second. It plays through Spotify, and every song comes from my own library."
+        },
+        {
+          "do": "Trace the dashed **Plan** line from left to right. Point at the **Songs** circles, then the green **Now** dot.",
+          "say": "The dashed line is the plan: the energy Harmony aims for at each song. It starts from its guess of my energy now and moves down toward calm. The circles are the songs it picked, as close to the plan as my library allows, and the green dot is where we are."
+        },
+        {
+          "do": "Point at the sentence under the controls.",
+          "say": "This sentence says why the queue starts here."
+        }
       ]
     },
     {
-      "start": "3:00",
-      "end": "3:45",
-      "title": "Explain the recommendation",
+      "start": "2:55",
+      "end": "3:35",
+      "title": "What counts now",
       "screen": "Player → What counts now",
-      "action": "Tap the reason row with the chevron. Point to one visible contribution bar, then **Your answers** if displayed. Tap **Back to player** and leave the player visible.",
-      "key": "The app exposes the model inputs that shaped the estimate.",
-      "next": "On return, point to **Up next**; the next step demonstrates explicit feedback.",
-      "speech": [
-        "I can tap the reason to see what counts right now. These bars show how groups of inputs moved the estimate. A bar can push it toward more energy or less energy. The screen keeps the underlying readings private while still giving me a way to understand why the queue starts here.",
-        "The estimate is only part of the story. I can also tell Harmony whether the music actually fit."
+      "key": "The app shows which inputs moved the estimate, never the health values.",
+      "beats": [
+        {
+          "do": "Tap that sentence, the one ending with a chevron.",
+          "say": "If I tap it, I see what counts now."
+        },
+        {
+          "do": "Point at the longest bar, then at the **Less energy** and **More energy** ends.",
+          "say": "Each bar is a group of inputs: time of day, heart rate, steps, sleep, and my answers once there are enough. Right means more energy than my usual, left means less. The model is a logistic regression, so each bar is that group's exact share of the score. And it never shows my heart rate or my sleep, only a direction."
+        },
+        {
+          "do": "Tap **Back to player**.",
+          "say": "Back to the player."
+        }
       ]
     },
     {
-      "start": "3:45",
+      "start": "3:35",
       "end": "4:25",
-      "title": "Give feedback on the music",
+      "title": "Did it fit?",
       "screen": "Player → Up next → Did it fit?",
-      "action": "Tap **Up next**. Tap the last track row, then **Back to player**. Wait for the last track to be current, tap **Next** once and, on **Did it fit?**, tap **Yes** for this demonstration. If the last track is already current, omit the jump. If feedback fails to appear by 4:10, pause and close, then use the fallback line.",
-      "key": "Queue-level feedback helps choose the pace of a future queue.",
-      "next": "From the tab bar, open **Settings**. Fallback line: “At the end of a queue, Harmony asks whether it fit. That answer helps choose the pace next time.”",
-      "speech": [
-        "These are the songs Harmony lined up. I’ll jump to the last one so we can see what the app asks when the queue ends. A fit answer gives Harmony a direct signal. Skips and likes also give it feedback over time. That helps it learn the way I like the music to change."
-      ]
+      "key": "Fit answers, skips and likes teach Harmony the pace you like for each moment.",
+      "beats": [
+        {
+          "do": "Tap the **Up next** icon, right of the sentence.",
+          "say": "Up next shows the whole queue, three to five songs. The first one is playing, and the last one is marked Goal: that's where the queue should leave me."
+        },
+        {
+          "do": "Tap the song marked **Goal**, then **Back to player**. Wait until the player shows that song before tapping anything else.",
+          "say": "I won't make you wait for every song, so let's jump to the end."
+        },
+        {
+          "do": "Tap **Next**. On **Did it fit?**, tap **Yes**.",
+          "say": "At the end, Harmony asks: did it fit? It also counts skips in the first 30 seconds, songs played to the end, and likes, and learns the pace I like for each moment: move gradually, move early, or stay with my energy a bit longer."
+        }
+      ],
+      "fallback": "No **Did it fit?** by 4:15: close the player, open **Settings**, and say: \"At the end of every queue, Harmony asks: did it fit? That answer helps it pick the pace next time.\""
     },
     {
       "start": "4:25",
       "end": "5:20",
-      "title": "See what several days of answers changed",
+      "title": "What my answers changed",
       "screen": "Settings → About & privacy → Your answers",
-      "action": "Tap **Settings**, then **About & privacy**. Find the **Your answers** card below **Your data**. Point to the grey **Watch only** line and the green **With your answers** line, then the answer markers. At 5:20 return projection to slide 2.",
-      "key": "Earlier answers can change the estimate used for the next recommendation.",
-      "next": "On “Let’s look at how we built that”, unmirror or switch input, then show slide 2.",
-      "speech": [
-        "This is the history I prepared before the demo. The grey line shows what the shared estimate gave us. The green line adds what Harmony had learned from this person’s previous answers. The gap shows how those answers can change the starting point.",
-        "One answer can join the history, and the recent ones gradually count more. That gives us a queue that can adapt across sessions, with the learning happening on this phone. Let’s look at how we built that."
+      "key": "Earlier answers moved the estimate away from the watch-only guess.",
+      "beats": [
+        {
+          "do": "Tap the **Settings** tab, then **About & privacy**.",
+          "say": "Last stop, About & privacy. It says it plainly: health data stays on the phone, and only song titles and artists go to our scoring service."
+        },
+        {
+          "do": "Scroll down to the **Your answers** card. Point at the grey **Watch only** line, then the green **With your answers** line.",
+          "say": "This card shows what Harmony learned from my answers over two weeks. Grey is the watch model alone. Green is the same estimate after learning from my answers, and the gap is the personal part."
+        },
+        {
+          "do": "Point at the marks under the chart, then at the right end, **Today**.",
+          "say": "Each mark is one answer, above or below my usual, and the answer I just gave is now part of it. Recent answers count most; older ones fade within a few days."
+        },
+        {
+          "do": "On the last sentence, switch the projection back to PowerPoint, slide 2.",
+          "say": "That's the app. Now let's look inside."
+        }
       ]
     }
   ]
