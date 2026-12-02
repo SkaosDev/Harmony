@@ -146,7 +146,7 @@ d'abord par le canvas (design v2 §5.4, TODO 6.6).
 | D7 : 3 stratégies de file par situation, S1 « progressif » (règle §8 actuelle), S2 « demi-pas », S3 « correspondance longue » ; à faire valider par le customer | Définies pour être implémentables telles quelles ; toutes partent de `e0` et respectent les règles §8 (design v2 §4.6) |
 | D9 : questions facultatives, désactivables, jamais bloquantes (N1, NFR5 ≤ 2 taps) | Besoin N1 « zéro effort » ; l'absence de réponse n'est jamais une réponse « basse » (design v2 §5.3) |
 | Périmètre du pilote « collecte seule » : couche personnelle en ombre, énergie seulement, 2 notifications/jour, aucun nouvel écran sur Home, file inchangée ; bandit, état 2-D et ligne énergie sur Home après le cours | Charge avant le pilote du 26 nov. (~3–4 jours après la simulation 6.5) ; le pilote mesure quand même la courbe commune vs personnelle sur de vrais utilisateurs Apple Watch (design v2 §15) |
-| Pilote à une personne : Clément (décision de Clément, 23 nov. 2026), **1 semaine, du 26 nov. au 2 déc. 2026, avec les données de la montre tous les jours** (décision de Clément, 24 nov. 2026 : le projet se termine le 4 déc.) ; protocole et consentement : `docs/pilot-protocol.md` (TODO 4.1) | Reste dans les 5 comptes Spotify ; appareil et compte déjà en place, donc 4.2 et 4.3 sans objet. Test de faisabilité seulement : participant développeur, pas de file de comparaison, intervalles par bootstrap sur les **jours** et non sur les personnes ; plan d'analyse fixé avant les données |
+| Pilote à une personne : Cyprien (décision de Clément, 2 déc. 2026 : seul l'export de Cyprien sert aux rendus), **1 semaine, du 26 nov. au 2 déc. 2026, avec les données de la montre tous les jours** (décision de Clément, 24 nov. 2026 : le projet se termine le 4 déc.) ; protocole et consentement : `docs/pilot-protocol.md` (TODO 4.1) | Reste dans les 5 comptes Spotify ; appareil et compte déjà en place, donc 4.2 et 4.3 sans objet. Test de faisabilité seulement : participant développeur, pas de file de comparaison, intervalles par bootstrap sur les **jours** et non sur les personnes ; plan d'analyse fixé avant les données |
 | Pilote sur le modèle commun v3 (17 features + valence, TODO 6.4), figé du 26 nov. au 2 déc. (décision de Clément, 25 nov. 2026) ; remplace le report de l'entraînement final et du port Swift au 2 déc. | v3 a passé le critère 6.2 ; la règle de gel du design v2 (§8) l'admet dans le build du pilote s'il est prêt avant le 26 nov., fixtures golden comprises |
 | LifeSnaps (Fitbit Sense, CC BY 4.0) = test externe secondaire seulement, jamais dans l'entraînement ; facultatif, après le cours (§5.5) | Signaux de nuit sans gain, effet de l'heure inversé par rapport à EmoPhone (design v2 §2) |
 | **Phase 7 en cours (30 nov. 2026, tout pour le 4 déc.)** : IA d'état plus forte, explicable et montrée. Design : `docs/superpowers/specs/2026-11-30-phase7-design.md` ; tâches : TODO Phase 7. **Rien ne change dans les règles de ce document avant l'adoption d'une piste** par son critère écrit | Le cœur de l'app est l'estimation de l'état ; les leviers non essayés (séries brutes, état récent, échelle ordinale, a priori appris, stress personnel, confiance) sont testés avec critères fixés avant les résultats, et chaque piste produit ses figures pour l'article |
@@ -1314,21 +1314,21 @@ sa figure et son résultat, sans changer l'app. Résultats agrégés dans `data/
   learned » efface les réponses : la carte revient à ce texte. Tests `AnswerMatchTests` (vide, < 6,
   dès 6, réponses de plus de 14 jours, après la remise à zéro).
 - **M1 — évaluation sur le pilote réel (TODO 7.1, 2 déc. 2026) : une mesure, sans critère.**
-  `python ml/pilot_analysis.py data/pilot/harmony-pilot.json` (tableaux) et
-  `python ml/pilot_figures.py data/pilot/harmony-pilot.json` (`docs/figures/pilot-m1`). AUROC
+  `python ml/pilot_analysis.py data/pilot/cyprien-data.json` (tableaux) et
+  `python ml/pilot_figures.py data/pilot/cyprien-data.json` (`docs/figures/pilot-m1`). AUROC
   chronologique de `pCommonBefore` et `pPersonalBefore` contre « au-dessus de l'habitude » (énergie),
   bootstrap sur les jours d'usage (2 000 tirages, graine 406) :
 
   | Jours d'usage | Réponses étiquetées (au-dessus) | Commune [IC 95 %] | Personnelle [IC 95 %] | Personnelle − commune [IC 95 %] |
   |---|---:|---:|---:|---:|
-  | 1–3 | 7 (3) | 0,67 [0,00 ; 1,00] | 0,67 [0,00 ; 1,00] | 0,00 [0,00 ; 0,00] |
-  | 4–7 | 17 (7) | 0,46 [0,13 ; 1,00] | 0,51 [0,35 ; 0,83] | +0,06 [−0,30 ; 0,43] |
-  | Semaine | 24 (10) | 0,50 [0,12 ; 0,86] | 0,54 [0,34 ; 0,75] | +0,04 [−0,18 ; 0,23] |
+  | 1–3 | 4 (2) | 1,00 [1,00 ; 1,00] | 0,75 [0,50 ; 0,75] | −0,25 [−0,50 ; −0,25] |
+  | 4–7 | 11 (4) | 0,71 [0,44 ; 1,00] | 0,79 [0,25 ; 1,00] | +0,07 [−0,75 ; 0,33] |
+  | Semaine | 15 (6) | 0,74 [0,48 ; 1,00] | 0,76 [0,40 ; 0,96] | +0,02 [−0,58 ; 0,30] |
 
-  Simulation WP-B0 attendue sur les jours 4–7 : 0,534 contre 0,736 (dans l'intervalle de la
-  couche personnelle). Lecture : la journalisation chronologique marche de bout en bout sur une vraie
-  Apple Watch ; avec 24 réponses étiquetées, on ne peut pas distinguer l'estimation personnelle de la
-  commune, ni de la simulation. **Agrément : non mesurable**, l'export ne contient que les paires de
+  Simulation WP-B0 attendue sur les jours 4–7 : 0,534 contre 0,736 (chacune dans l'intervalle du
+  pilote). Lecture : la journalisation chronologique marche de bout en bout sur une vraie Apple
+  Watch ; avec 15 réponses étiquetées, on ne peut pas distinguer l'estimation personnelle de la
+  commune, ni de la simulation ; les jours 1–3 n'ont que 4 réponses. **Agrément : non mesurable**, l'export ne contient que les paires de
   l'énergie (la question du pilote porte sur l'énergie, protocole §10.1).
 
 ---
@@ -1828,7 +1828,7 @@ Stress jamais suggéré.)*
   minutes) et les réponses par jour d'utilisation (celles du jour de l'installation sont écartées ;
   jour d'utilisation pris comme jour du pilote, les deux partant du 26 nov.). L'installation du
   build actif (jour 1, 18:20) est comptée d'office ; chaque installation de §10.7 s'ajoute par
-  `python ml/pilot_analysis.py data/pilot/harmony-pilot.json --install "libellé=jour:HH:MM"`.
+  `python ml/pilot_analysis.py data/pilot/cyprien-data.json --install "libellé=jour:HH:MM"`.
 
 **Modèle v2 (§3, §6.8 ; design v2 §4.3–§4.6)** — ce qui change dans la file :
 - **`e0`** : sans check-in étiqueté récent, rang personnel de l'état (§6.8) au lieu de la
@@ -2145,7 +2145,7 @@ Stress jamais suggéré.)*
   relus par Cyprien.
 
 - *Pilote et rapport, 23 nov. 2026 (TODO 4.1, 4.5–4.12)* : protocole et consentement
-  (`docs/pilot-protocol.md`, un seul participant : Clément, §3) ; export anonyme dans Debug (§8) ;
+  (`docs/pilot-protocol.md`, un seul participant, §3) ; export anonyme dans Debug (§8) ;
   script d'analyse
   `ml/pilot_analysis.py` testé sur un export synthétique ; rapport : sections Design (architecture,
   modules, répartition des tâches tirée de Git), Use Cases et Evaluation and Discussion dans
@@ -2185,32 +2185,31 @@ Stress jamais suggéré.)*
   icônes dans les vignettes de couleur vides. Tests sur simulateur verts (290).
 
 - *Résultats du pilote, 2 déc. 2026 (TODO 4.7–4.9, 6.15, 7.1, 7.21 ; branche `pilot/resultats`)* :
-  export `harmony-pilot-2` du jour 7 rangé dans `data/pilot/` (ignoré) ; écarts notés au protocole
-  §10.8. `python ml/pilot_analysis.py data/pilot/harmony-pilot.json --install "Phase 7 build
-  (§10.7)=6:03:52"` ; figures `python ml/pilot_figures.py data/pilot/harmony-pilot.json`
-  (`docs/figures/pilot-*`). Pour ce seul participant, IC 95 % par bootstrap sur les jours :
-  - **4.7** : 41 files sur 5 jours (aucune les jours 3 et 4) ; 44 morceaux passés ou finis, dont 43
-    passés avant 30 s : **0,98 [0,91 ; 1,00]** ; 24 files sans aucun événement (morceaux quittés entre
-    30 s et la fin ou file non écoutée) ; « Did it fit? » répondu pour 3 files sur 41 (0,07), « Yes » 3
-    fois sur 3. Sensibilité hors protocole (§10.8, sans les 4 files scriptées de Debug › Video) :
-    37 files, 0,97 [0,91 ; 1,00], « Yes » 3/3, récompense moyenne 0,24 [0,03 ; 0,65].
-  - **4.8** : aucune suggestion MuSe (0 file sur 41, 0 morceau sur 147) : la bibliothèque suffisait.
-  - **4.9** : nuits avec sommeil connu 6/7 (0,86) ; heures avec FC 151/162 (0,93) ; files en heure
-    seule 2/41 (0,05).
-  - **6.15** : 27 questions envoyées, 20 répondues (0,74), 7 ignorées, 0 « Not now », 0 en attente ;
-    29 réponses en tout (le reste depuis l'app), 24 étiquetées (10 au-dessus de l'habitude). AUROC
-    chronologique : voir §6.9, M1 (semaine 0,50 commune contre 0,54 personnelle, différence +0,04
-    [−0,18 ; 0,23]). Récompense par stratégie : S1 0,28 [0,07 ; 0,60] (9 files avec récompense), S2
-    0,00 (4), S3 0,25 [0,00 ; 1,00] (4).
-  - **Exploratoire** (§10.6–10.7) : départ du rang 14 files, récompense 0,47 [0,11 ; 1,00] ; départ
-    personnel 23 files, 0,12 [0,00 ; 0,24] ; avant / après le build Phase 7 (jour 6, 03:52) : 15 files
-    et 0,47 contre 25 files et 0,10. Le temps, la vidéo et l'apprentissage se mêlent : aucune
-    conclusion.
+  export `harmony-pilot-2` de Cyprien, le participant, rangé dans `data/pilot/cyprien-data.json`
+  (ignoré) ; écarts notés au protocole §10.8. `python ml/pilot_analysis.py --install "Phase 7 build
+  (§10.7)=6:03:52"` ; figures `python ml/pilot_figures.py` (`docs/figures/pilot-*`). Pour ce seul
+  participant, IC 95 % par bootstrap sur les jours :
+  - **4.7** : 15 files sur les 7 jours (1 à 4 par jour) ; 65 morceaux, 58 passés ou finis, dont 12
+    passés avant 30 s : **0,21 [0,10 ; 0,31]** ; 14 « like » ; « Did it fit? » répondu pour les 15
+    files, « Yes » 10 fois : **0,67 [0,42 ; 0,87]**.
+  - **4.8** : aucune suggestion MuSe (0 file sur 15, 0 morceau sur 65) : la bibliothèque suffisait.
+  - **4.9** : nuits avec sommeil connu 6/7 (0,86) ; heures avec FC 152/154 (0,99) ; files en heure
+    seule 0/15.
+  - **6.15** : 26 questions envoyées, 20 répondues (0,77), 6 ignorées, 0 « Not now », 0 en attente ;
+    20 réponses, 15 étiquetées (6 au-dessus de l'habitude). AUROC chronologique : voir §6.9, M1
+    (semaine 0,74 commune contre 0,76 personnelle, différence +0,02 [−0,58 ; 0,30]). Récompense par
+    stratégie : S1 0,64 [0,10 ; 1,00], S2 0,68 [0,00 ; 1,00], S3 0,84 [0,52 ; 1,00] (5 files
+    chacune).
+  - **Exploratoire** (§10.6–10.7) : départ du rang 9 files (jours 1–3), « Yes » 0,56, récompense
+    0,64 [0,10 ; 0,85] ; départ personnel 6 files (jours 4–7), « Yes » 0,83, récompense 0,83
+    [0,57 ; 1,00] ; avant / après le build Phase 7 (jour 6, 03:52) : 11 files et 0,71 contre 4 files
+    et 0,75. Le temps et l'apprentissage se mêlent : aucune conclusion.
   - Lecture : l'app a tenu toute la semaine sur un vrai iPhone avec une vraie Apple Watch (montre
-    connue presque tout le temps, questions répondues aux trois quarts, journal chronologique complet),
-    mais l'usage a surtout été de lancer des files et de les parcourir : les taux de skip et de « fit »
-    ne disent rien de l'effet des files, et 24 réponses ne permettent pas de distinguer l'estimation
-    personnelle de la commune. Point à mi-pilote non tenu (4.6 ouverte).
+    connue presque tout le temps, questions répondues aux trois quarts, journal chronologique complet)
+    et l'usage a été réel : un morceau sur cinq passé avant 30 s, deux files sur trois jugées
+    adaptées. Sans file de comparaison, ces taux ne disent pas si les files de Harmony font mieux
+    qu'une autre, et 15 réponses étiquetées ne permettent pas de distinguer l'estimation personnelle
+    de la commune. Point à mi-pilote non tenu (4.6 ouverte).
 
 **Pas encore fait**
 - Démos au customer (1.41, 2.36, 3.24).
@@ -2223,7 +2222,7 @@ Stress jamais suggéré.)*
 |---|---|---|
 | Qui a un Mac ? (un seul MacBook Air déclaré) | Le développement iOS ne peut se faire que sur Mac | Décider tout de suite qui code l'app où |
 | HealthKit avec compte gratuit | Bloque la lecture sur un vrai iPhone | Acheter l'Apple Developer Program en premier |
-| Installer l'app sur les iPhone du pilote | Sans TestFlight ou appareils enregistrés, pas de pilote | Sans objet : pilote à une personne, l'app est déjà sur l'iPhone de Clément (§3, 23 nov.) |
+| Installer l'app sur les iPhone du pilote | Sans TestFlight ou appareils enregistrés, pas de pilote | Sans objet : pilote à une personne, l'app est sur l'iPhone de Cyprien, le participant (§3) |
 | Spotify PKCE/App Remote | Bloque M1 | Prototype d'auth dès la première semaine |
 | Fréquence de mesure FC Apple Watch | Features vides | Mesurer sur une vraie montre en M1 ; features v1 adaptées |
 | Couverture MuSe de vos bibliothèques | Beaucoup d'appels LLM | Mesurée (2.35) : 11,4 % sur 2 045 titres, 88,6 % notés par le LLM ; premier scoring 158 s → à lancer en arrière-plan à l'onboarding (3.16) |

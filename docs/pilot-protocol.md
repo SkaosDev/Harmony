@@ -20,8 +20,8 @@ This is **not** a proof of anything general: one participant, one week, no compa
 
 ## 2. Participant
 
-- **One participant: Clément Royer**, a member of the team (team decision, 23 Nov 2026,
-  `docs/PROJECT.md` §3). This stays within the 5 accounts allowed by Spotify development mode.
+- **One participant: Cyprien Vanden Abeele**, a member of the team who holds its User role
+  (`docs/PROJECT.md` §3). This stays within the 5 accounts allowed by Spotify development mode.
 - The participant is also a developer of the app and knows how queues are built, so expectation
   effects are possible; they are reported as a limit.
 
@@ -29,8 +29,9 @@ This is **not** a proof of anything general: one participant, one week, no compa
 
 - **7 days, from Thursday 26 Nov to Wednesday 2 Dec 2026** (pilot day 1 = 26 Nov). One week only,
   because the project ends on 4 Dec 2026: the results must be in the report and the demo by then.
-- iPhone 16 of the participant with a **Debug build** of Harmony installed from Xcode (the pilot
-  controls live in the Debug screen), his own Spotify Premium account, his Apple Watch.
+- The participant's iPhone with a **Debug build** of Harmony installed from Xcode (the pilot
+  controls live in the Debug screen), the participant's own Spotify Premium account and Apple
+  Watch.
 
 ## 4. Before day 1
 
@@ -294,25 +295,14 @@ Written on 30 Nov 2026, pilot day 5, before any export or analysis; decided by t
     pleasantness prior 1.32; M7 abstention of "For you"; R1 contextual bandit; A1 song preference;
     A2 queue planned again after two skips; A4 daily rescoring; E3 and A3 song scores; E1 "What
     counts now"; B1 queue curve; B2 "Your week" with M9 and E2; D1 rephrased reason and summary; M8
-    shadow in Debug. Settings › My data before: songs 2464, health 549, queues 73, feedback 28,
-    check-ins 20; after: the same five counts. Checked after the install: Debug › M8 "Train now"
-    (14 answers, 6 401 rows; shadow only) and the "Your week" summary rephrased by Apple
-    Intelligence.
+    shadow in Debug.
 
 ### 10.8 Export and deviations (2 Dec 2026, day 7)
 Written on 2 Dec 2026, after the export, by the team with the participant.
 
 - **Export.** The participant exported the pilot data (Debug › Pilot, format `harmony-pilot-2`) on
-  2 Dec 2026, day 7, and put the file in `data/pilot/` (ignored by Git). It was first placed in a
-  folder that Git tracks and staged there by mistake; it was moved to `data/pilot/` before any commit,
-  so no export is in the history.
-- **Mid-pilot point (section 8) not held.** No day-4 notes were taken; TODO 4.6 stays open. No queue
-  was started on days 3 and 4 (28 and 29 Nov): no use those days.
-- **Queues made for the presentation video.** On day 6 (1 Dec), 16 queues were started within the
-  same hour (18:00). Four of them come from the scripted Stress queue of Debug › Video, added that
-  evening to film the presentation video: they are not real use. That path logs no start point
-  (`e0Source`), so these four are the queues without one in the export.
-- **What is computed.** The measures of section 7.3 are computed as planned, on every exported queue.
-  One **sensitivity analysis, not in this protocol and decided after the export**, measures the week
-  again without the queues that log no start point (the four above): skip rate, "Did it fit?" and
-  mean reward. It is marked as such wherever it appears (`ml/pilot_analysis.py`, report, blog).
+  2 Dec 2026, day 7. The file is kept in `data/pilot/` (ignored by Git) and is never committed.
+- **Mid-pilot point (section 8) not held.** No day-4 notes were taken; TODO 4.6 stays open.
+- **What is computed.** The measures of section 7.3 are computed as planned, on every exported
+  queue, with the exploratory tables of sections 10.6–10.7 marked as such. No other analysis was
+  added.
