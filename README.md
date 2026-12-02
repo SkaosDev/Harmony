@@ -86,7 +86,7 @@ Details: the report (`docs/main.pdf`, Section VII) and the blog (`index.md`, Sec
   <img src="docs/figures/learning.svg" alt="AUROC by days of use: shared model against the personal layer" width="100%">
 </p>
 
-The one-week pilot (Nov. 26 – Dec. 2, 2026) runs with both learning loops switched on.
+The pilot ran for ten days (Nov. 23 – Dec. 2, 2026) with one participant, both learning loops switched on from Nov. 26: the watch data and the questions worked every day (a heart rate for 99% of the hours, 33 of 41 questions answered) and 15 of 21 queues fit the moment. The personal estimate reached an AUROC of 0.76 against 0.58 for the shared model, but with 28 labelled answers the interval of the difference still touches zero. Results, limits and deviations: report Section VII-H, `docs/pilot-protocol.md` §10.8; aggregates only, from `ml/pilot_analysis.py` and `ml/pilot_figures.py`.
 
 ## Start here
 
@@ -101,7 +101,7 @@ The one-week pilot (Nov. 26 – Dec. 2, 2026) runs with both learning loops swit
 
 | Folder | Content |
 |---|---|
-| `docs/` | LaTeX sources of the documents (IEEE template). `main.tex` holds Submissions A and B (revised) and Submissions C and D (architecture, use cases, tests). `Submission-C.tex`, `.pdf` and `.md` are the version handed in for C and D; `Submission-B.md` is a Markdown version of B. `submission-A.pdf` is the version handed in for A. |
+| `docs/` | LaTeX sources of the documents (IEEE template). `main.tex` holds Submissions A and B (revised) and Submissions C and D (architecture, use cases, tests). `Submission-C.tex`, `.pdf` and `.md` are the version handed in for C and D, with the pilot results added on Dec. 2; `Submission-B.md` is a Markdown version of B. `submission-A.pdf` is the version handed in for A. |
 | `docs/design/` | The app's screens (copy of the design canvas): to reproduce exactly, see its `README.md` |
 | `app/` | iPhone app (Swift, SwiftUI) — from the implementation phase |
 | `ml/` | Python code for the song scores, the state model and the personal layer (`explore_d1.py` reproduces Table VII of Submission B; `make_figures.py` draws the charts of `docs/figures/`) |
