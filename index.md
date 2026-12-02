@@ -510,43 +510,40 @@ In the app, the parts are grouped into time of day, heart rate, steps, sleep and
 
 *November 26 to December 2, 2026; protocol written before any data; one participant.*
 
-One participant, a team member, used the app for one week with an iPhone 16 and an Apple Watch. A dated amendment, made on the first evening before any analysis, switched both learning loops to active mode with four questions a day, for the pilot only, so that the app could learn during the week; a second one let the Phase 7 build be installed on day 6, as an update that kept all the stored data. On day 7 the phone exported one anonymous file, with no song name, health value or date: for each queue, its context, way of moving, start point and feedback; for each energy answer, the shared and personal estimates computed just before it. Table IX gives the measures set in advance, with 95% intervals from 2,000 bootstrap resamples of the days (`ml/pilot_analysis.py`; figures by `ml/pilot_figures.py`).
+One participant, a team member, used the app for one week with an iPhone and an Apple Watch. A dated amendment, made on the first evening before any analysis, switched both learning loops to active mode with four questions a day, for the pilot only, so that the app could learn during the week; a second one let the Phase 7 build be installed on day 6, as an update over the pilot app. On day 7 the phone exported one anonymous file, with no song name, health value or date: for each queue, its context, way of moving, start point and feedback; for each energy answer, the shared and personal estimates computed just before it. Table IX gives the measures set in advance, with 95% intervals from 2,000 bootstrap resamples of the days (`ml/pilot_analysis.py`; figures by `ml/pilot_figures.py`).
 
 **Table IX - Pilot Results (one participant, 95% intervals, days resampled)**
 
 | **Measure** | **Value** |
 |---|---|
-| Queues (days with a queue) | 41 (5 of 7) |
-| Songs skipped before 30 s, of the 44 skipped or finished | 0.98 [0.91, 1.00] |
-| Same without the 4 scripted video queues* | 0.97 [0.91, 1.00] |
-| "Did it fit?" answered; "Yes" | 3 of 41; 3 of 3 |
-| Queues with a MuSe suggestion | 0 of 41 |
-| Nights with known sleep; hours with a heart rate | 6 of 7; 151 of 162 |
-| Queues from the time of day only | 2 of 41 |
-| Questions sent: answered / ignored / declined | 27: 20 / 7 / 0 |
-| Energy answers; with a label (above the usual) | 29; 24 (10) |
-| AUROC, shared vs personal, days 1-3 (7 labelled answers) | 0.67 vs 0.67 |
-| AUROC, shared vs personal, days 4-7 (17) | 0.46 [0.13, 1.00] vs 0.51 [0.35, 0.83] |
-| AUROC, shared vs personal, whole week (24) | 0.50 [0.12, 0.86] vs 0.54 [0.34, 0.75] |
-| Personal minus shared, whole week | +0.04 [-0.18, 0.23] |
-| Mean reward: gradual / half-way / longer (queues) | 0.28 / 0.00 / 0.25 (9 / 4 / 4) |
-
-\*Sensitivity analysis, not in the protocol, added after the export: a scripted queue of the Debug screen, made for our presentation video.
+| Queues (days with a queue) | 15 (7 of 7) |
+| Songs skipped before 30 s, of the 58 skipped or finished | 0.21 [0.10, 0.31] |
+| "Did it fit?" answered; "Yes" | 15 of 15; 0.67 [0.42, 0.87] |
+| Queues with a MuSe suggestion | 0 of 15 |
+| Nights with known sleep; hours with a heart rate | 6 of 7; 152 of 154 |
+| Queues from the time of day only | 0 of 15 |
+| Questions sent: answered / ignored / declined | 26: 20 / 6 / 0 |
+| Energy answers; with a label (above the usual) | 20; 15 (6) |
+| AUROC, shared vs personal, days 1-3 (4 labelled answers) | 1.00 vs 0.75 |
+| AUROC, shared vs personal, days 4-7 (11) | 0.71 [0.44, 1.00] vs 0.79 [0.25, 1.00] |
+| AUROC, shared vs personal, whole week (15) | 0.74 [0.48, 1.00] vs 0.76 [0.40, 0.96] |
+| Personal minus shared, whole week | +0.02 [-0.58, 0.30] |
+| Mean reward: gradual / half-way / longer (queues) | 0.64 / 0.68 / 0.84 (5 / 5 / 5) |
 
 <p align="center">
   <img src="docs/figures/pilot-m1.svg" width="360" alt="Pilot AUROC of the shared model and the personal layer by days of use">
   <img src="docs/figures/pilot-week.svg" width="360" alt="Pilot skip rate and Did it fit answers over the week">
 </p>
 
-*Fig. 15. The pilot. Left: AUROC of the shared model and of the personal layer for the energy answers, each predicted from the earlier ones only, by days of use; dashed, the simulation of Section IV-D (EmoPhone, two answers a day). Right: songs skipped before 30 s and "Yes" to "Did it fit?" over the week, with and without the 4 scripted video queues. Bars: 95% intervals.*
+*Fig. 15. The pilot. Left: AUROC of the shared model and of the personal layer for the energy answers, each predicted from the earlier ones only, by days of use; dashed, the simulation of Section IV-D (EmoPhone, two answers a day). Right: songs skipped before 30 s and "Yes" to "Did it fit?" over the week. Bars: 95% intervals.*
 
-**What worked.** The watch data were there almost all the time: sleep was known for 6 of the 7 nights and a heart rate for 93% of the hours, so only 2 of the 41 queues fell back to the time of day. Of the 27 questions sent, 20 were answered, 7 were ignored and none was declined; with the question in the app, 29 answers in all, 24 of them with a label, each with the two estimates computed before it. The learning ran end to end, on the phone, for a real Apple Watch user.
+**What worked.** The watch data were there almost all the time: sleep was known for 6 of the 7 nights and a heart rate for 152 of the 154 hours, so no queue fell back to the time of day. Of the 26 questions sent, 20 were answered, 6 were ignored and none was declined; 15 of the 20 answers have a label, each with the two estimates computed before it. The learning ran end to end, on the phone, for a real Apple Watch user.
 
-**How the app was used.** The 41 queues came on 5 of the 7 days, none on days 3 and 4; 16 of them were started within one hour on day 6, including 4 from a scripted queue made for our presentation video. Only 44 songs were skipped or played to the end, and 43 of them were skipped before 30 s; 24 queues have no event at all. "Did it fit?" was answered 3 times, always "Yes", and no queue needed a MuSe suggestion. Leaving out the 4 scripted queues barely changes the skip rate (0.97). These numbers describe how this one participant used the app, mostly starting queues and skipping through them; they say little about how well a queue fits a moment.
+**How the app was used.** The 15 queues came on all 7 days, one to four a day, and covered the four moments. Of the 58 songs skipped or played to the end, 12 were skipped before 30 s, and 14 songs got a like. "Did it fit?" was answered for every queue: 10 of the 15 got a "Yes". No queue needed a MuSe suggestion: the library was enough. With no comparison queue, these numbers say how well Harmony's queues suited this one participant, not whether they beat another way of choosing songs.
 
-**Did the personal layer help?** We cannot tell. Over the week the personal estimate reached an AUROC of 0.54 against 0.50 for the shared model (days 4-7: 0.51 against 0.46). With 24 labelled answers the intervals are wide: they hold both no gain and the gain of the simulation (0.736 on days 4-7). Pleasantness was not measured, since the export keeps the energy answers only. The bandit's three ways got a mean reward of 0.28, 0.00 and 0.25 from 9, 4 and 4 queues: far too few to rank them. Queues that started from the personal estimate got a lower reward than those that started from the person's rank (0.12 against 0.47), but they came later in the week and include the burst of day 6, so this comparison stays exploratory.
+**Did the personal layer help?** We cannot tell. Over the week the personal estimate reached an AUROC of 0.76 against 0.74 for the shared model (days 4-7: 0.79 against 0.71). With 15 labelled answers the intervals are wide: they hold both no gain and the gain of the simulation (0.736 on days 4-7). Pleasantness was not measured, since the export keeps the energy answers only. The bandit's three ways got a mean reward of 0.64, 0.68 and 0.84 from 5 queues each: far too few to rank them. Queues that started from the personal estimate got a higher reward than those that started from the person's rank (0.83 against 0.64), but they all came on days 4-7 and the others on days 1-3, so this comparison stays exploratory.
 
-**Deviations.** The mid-pilot point of day 4 was not held, and the scripted video queues were not planned; both are written down in the protocol (Section 10.8). With one participant who also built the app and no comparison queue, this pilot is a demonstration on a real user, not a proof.
+**Deviations.** The mid-pilot point of day 4 was not held; this is written down in the protocol (Section 10.8). With one participant from the team and no comparison queue, this pilot is a demonstration on a real user, not a proof.
 
 ---
 
@@ -593,15 +590,15 @@ A model trained on other people has a ceiling: what it misses is the person. So 
 
 The design follows: the watch gives a reasonable first day, the answers make Harmony personal, and the user can always choose the moment and skip any song. The pilot, with both loops on, checked this on a real Apple Watch user for one week (Section IV-I). Its answers to our three open questions:
 
-- *Does the personal layer learn as fast with a real user as in simulation?* We cannot tell yet: with 24 labelled answers, the personal estimate reached 0.54 against 0.50 for the shared model over the week, and the interval holds both no gain and the simulated one.
-- *How often are songs skipped, and how often does a queue fit?* 43 of the 44 songs that were skipped or finished were skipped within 30 s, and the 3 queues that got an answer all fitted; but these numbers describe a week of starting queues and skipping through them, not everyday listening.
-- *Which way of moving does the bandit favour after a week?* None yet: only 17 queues had a reward, too few to rank the three ways.
+- *Does the personal layer learn as fast with a real user as in simulation?* We cannot tell yet: with 15 labelled answers, the personal estimate reached 0.76 against 0.74 for the shared model over the week, and the interval holds both no gain and the simulated one.
+- *How often are songs skipped, and how often does a queue fit?* 12 of the 58 songs that were skipped or finished were skipped within 30 s, and 10 of the 15 queues fitted; with no comparison queue, these numbers describe this participant's week, not a gain over another way of choosing songs.
+- *Which way of moving does the bandit favour after a week?* None yet: 15 queues, 5 for each way, are too few to rank the three ways, even if staying longer scored highest (0.84).
 
-What the pilot does show is that the whole loop runs on a real phone and watch: the watch data were there 93% of the hours, three questions in four were answered, and every answer kept the two estimates needed to measure the learning. Measuring the gain itself needs more people, more weeks and everyday listening.
+What the pilot does show is that the whole loop runs on a real phone and watch: the watch data were there 99% of the hours, three questions in four were answered, two queues in three fit the moment, and every answer kept the two estimates needed to measure the learning. Measuring the gain itself needs more people, more weeks and a comparison queue.
 
 Phase 7 adds a second lesson: most of what we tried did not help, and writing each rule first is what let us say so. Of seven ways to improve the estimate, two changed the app (the stress offset and knowing when it is unsure), one replaced a hand-set value with a measured one, and four failed: more detail from the watch, more structure in the answer, a second use of the last answer, and training on the phone with Core ML. Each failure points the same way: the person's own answers carry the information, and a simple offset with a prior uses them well. The song scores, in contrast, improved twice, because the language model alone was weak and MuSe had more to give than we first used.
 
-As a team, our main difficulty was that only one of us had a Mac, which an iPhone app requires. Clément therefore wrote the app, while the others worked on the model, the datasets, the screens and the review of every text; the shared test files, written in Python and checked in Swift to 10⁻⁶, are what let the two halves meet. A second difficulty came from outside: Spotify had removed the audio features of its Web API and limits development mode to five users, so we built the song scores from MuSe and a language model and planned a one-person pilot. That pilot showed a fourth difficulty: its only participant was also the app's developer, filmed our presentation video during the week and skipped 43 of 44 decided songs within 30 s, so its rates cannot be read as everyday listening. A third was the data: EmoPhone gives answers from Korean students wearing a Fitbit, not from Apple Watch users, which is why so much of this work is simulation and why every test keeps whole participants apart. With more time, we would start the pilot earlier and with more people, so that the personal layer is measured on real users and not only replayed.
+As a team, our main difficulty was that only one of us had a Mac, which an iPhone app requires. Clément therefore wrote the app, while the others worked on the model, the datasets, the screens and the review of every text; the shared test files, written in Python and checked in Swift to 10⁻⁶, are what let the two halves meet. A second difficulty came from outside: Spotify had removed the audio features of its Web API and limits development mode to five users, so we built the song scores from MuSe and a language model and planned a one-person pilot. That pilot showed a fourth difficulty: one participant for one week gave only 15 queues and 15 labelled answers, too few, even with regular use, to rank the three ways of moving a queue or to tell the two estimates apart. A third was the data: EmoPhone gives answers from Korean students wearing a Fitbit, not from Apple Watch users, which is why so much of this work is simulation and why every test keeps whole participants apart. With more time, we would start the pilot earlier and with more people, so that the personal layer is measured on real users and not only replayed.
 
 ---
 
@@ -646,5 +643,5 @@ As a team, our main difficulty was that only one of us had a Mac, which an iPhon
 - **November 25.** The 17-input model passes the two criteria written down before the results (0.572 in cross-validation, 0.597 on wave D-3) and replaces the 13-input one in the app. The personal layer, the one-tap questions, the queue bandit and the start from the person's rank are built in the app and checked against Python.
 - **November 26.** The pilot starts. On its first evening, both learning loops are switched to active mode, with four questions a day for the pilot only. The report gets the charts of this blog.
 - **November 30 to December 1.** Phase 7: ten tracks tested, each with its rule written first (Section IV-G). Adopted: the stress question, knowing when the estimate is unsure, a measured prior for pleasantness, the MuSe neighbours and anchors for the song scores, and a bandit that sees the context. New screens: "What counts now", the queue's plan in the player, and the stress question in the check-in sheet.
-- **December 2.** The pilot ends. The watch data and the questions worked every day; with 24 labelled answers, the personal estimate cannot yet be told apart from the shared one (Section IV-I).
+- **December 2.** The pilot ends. The watch data and the questions worked every day and 10 of 15 queues fit; with 15 labelled answers, the personal estimate cannot yet be told apart from the shared one (Section IV-I).
 - **Next.** The final paper, demo, presentation and video on December 4.

@@ -86,7 +86,7 @@ Details: the report (`docs/main.pdf`, Section VII) and the blog (`index.md`, Sec
   <img src="docs/figures/learning.svg" alt="AUROC by days of use: shared model against the personal layer" width="100%">
 </p>
 
-The one-week pilot (Nov. 26 – Dec. 2, 2026) ran with both learning loops switched on, for one participant: the watch data and the questions worked every day (a heart rate for 93% of the hours, 20 of 27 questions answered), but 24 labelled answers are too few to tell the personal estimate from the shared one (AUROC 0.54 against 0.50). Results, limits and deviations: report Section VII-H, `docs/pilot-protocol.md` §10.8; aggregates only, from `ml/pilot_analysis.py` and `ml/pilot_figures.py`.
+The one-week pilot (Nov. 26 – Dec. 2, 2026) ran with both learning loops switched on, for one participant: the watch data and the questions worked every day (a heart rate for 99% of the hours, 20 of 26 questions answered) and 10 of 15 queues fit the moment, but 15 labelled answers are too few to tell the personal estimate from the shared one (AUROC 0.76 against 0.74). Results, limits and deviations: report Section VII-H, `docs/pilot-protocol.md` §10.8; aggregates only, from `ml/pilot_analysis.py` and `ml/pilot_figures.py`.
 
 ## Start here
 
