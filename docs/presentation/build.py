@@ -196,14 +196,14 @@ def marker(slide, x, y, ink, shape_kind=MSO_SHAPE.OVAL, size=.13):
 
 
 def bars(slide, rows, x0, scale, top, step, axis):
-    """Horizontal AUROC bars on a 0–1 scale, the coin flip dashed at 0.5."""
+    """Horizontal AUROC bars on a 0–1 scale, random guessing dashed at 0.5."""
     for index, (label, value, ink) in enumerate(rows):
         y = top + index * step
         text(slide, .65, y, x0 - .85, .55, label, 17, ink, ink == GREEN)
         rect(slide, x0, y + .05, value * scale, .45, ink)
         text(slide, x0 + value * scale + .12, y + .02, .90, .50, f"{value:.2f}", 22, ink, True)
     line(slide, x0, axis, x0 + scale, axis, MUTED)
-    for tick, label in ((0, "0"), (.5, "0.5 · coin flip"), (1, "1 · perfect")):
+    for tick, label in ((0, "0"), (.5, "0.5 · random"), (1, "1 · perfect")):
         x = x0 + tick * scale
         line(slide, x, axis, x, axis + .06, MUTED)
         text(slide, x - .80, axis + .10, 1.60, .28, label, 14, MUTED, align=PP_ALIGN.CENTER)
@@ -271,7 +271,7 @@ def replay(slide):
     for x, day in zip(positions, ("1–3", "4–7", "8–14", "15+"), strict=True):
         text(slide, x - .40, 5.86, .80, .32, day, 17, WHITE, align=PP_ALIGN.CENTER)
     text(slide, 3.79, 6.29, 2.02, .34, "Days of use", 15, MUTED, align=PP_ALIGN.CENTER)
-    text(slide, 7.85, 5.72, 1.00, .26, "Coin flip", 13, MUTED, align=PP_ALIGN.RIGHT)
+    text(slide, 7.85, 5.72, 1.00, .26, "Random", 13, MUTED, align=PP_ALIGN.RIGHT)
 
     for label, ink, values, weight in REPLAY:
         points = [(x, y_at(value)) for x, value in zip(positions, values, strict=True)]

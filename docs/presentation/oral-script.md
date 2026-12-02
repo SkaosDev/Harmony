@@ -1,6 +1,6 @@
 # Harmony oral presentation
 
-*15:00 total · 5:00 live demo · 1,381 spoken words by whitespace count.*
+*15:00 total · 5:00 live demo · 1,364 spoken words by whitespace count.*
 
 One presenter throughout, phone mirrored for the demo. Speak the plain paragraphs. In the demo, each ▶ line is what you do on the iPhone, and the paragraph under it is what you say while doing it. Slide titles, times and italic cues are for rehearsal.
 
@@ -146,15 +146,15 @@ And we made it privacy-first: your health data and your answers never leave the 
 
 ## Slide 3 · ① Reading your body · 7:00–8:35 · 1:35
 
-*On screen — Three steps: 282 students → your normal → an explainable model on the phone. Then three bars on a 0 to 1 scale with the coin flip at 0.5: time of day only 0.53, with your watch 0.60, best published 0.58.*
+*On screen — Three steps: 282 students → your normal → an explainable model on the phone. Then three bars on a 0 to 1 scale, random guessing at 0.5: time of day only 0.53, with your watch 0.60, best published 0.58.*
 
 *Presenter cue — The three steps left to right, then the bars from top to bottom.*
 
 Block one: reading your body. To train it, we used EmoPhone, a Korean study where 282 students wore a Fitbit for a month and said how they felt several times a day. So we have 53,000 moments where we know both the body and the feeling.
 
-The trick is that we never use your raw heart rate. We compare it to your own last two weeks, because 80 beats a minute is calm for one person and stressed for another. We tried big models, boosted trees, neural networks, and none beat a small explainable model that runs on the phone in a split second. Those are the bars you saw in the demo.
+The trick is that we never use your raw heart rate. We compare it to your own last two weeks, because the same heart rate doesn't mean the same thing for everyone. We tried big models, boosted trees, neural networks, and none beat a small explainable model that runs on the phone in a split second. Those are the bars you saw in the demo.
 
-How good is it? We use a score called AUROC: 0.5 is a coin flip, 1 is perfect. On people it has never seen, our model gets 0.60, as good as the best published work on this data. Not bad, but there's a ceiling: a model trained on other people just can't know you.
+How good is it? We measure it with AUROC: 0.5 means random guessing, 1 means perfect. On people it has never seen, our model gets 0.60, as good as the best published work on this data. Not bad, but there's a ceiling: a model trained on other people just can't know you.
 
 *Advance to slide 4 at 8:35.*
 
@@ -180,7 +180,7 @@ Bonus: because it's Bayesian, it knows when it's unsure, and then it just stays 
 
 Does it actually work? We replayed the whole EmoPhone study in time order, the way the app would live it: each answer predicted only from the ones before.
 
-Grey is the shared model: stuck around 0.52, basically a coin flip for one person. Green is Harmony with just two answers a day: 0.74 after a few days, 0.82 after a week. From a coin flip to a model that gets you, in one week.
+Grey is the shared model: it stays around 0.52. Green is Harmony with just two answers a day: 0.74 after a few days, 0.82 after a week. In one week, it really learns you.
 
 *Advance to slide 6 at 10:45.*
 
@@ -192,7 +192,7 @@ Grey is the shared model: stuck around 0.52, basically a coin flip for one perso
 
 The second thing it learns is your pace. A queue can bring you down gradually, jump half-way right away, or stay with you a bit longer before moving. Which one works for you? Nobody knows in advance.
 
-So we use a bandit, a classic reinforcement-learning tool. Think of a slot machine with three arms: it keeps trying all of them, but plays the one that pays off more and more often. Here the payoff is you: did it fit, did you skip, did you like it. In our pilot, staying longer is winning so far.
+So we use a bandit, a classic reinforcement-learning method. It tries all three ways, and as the rewards come in, it picks the one that works for you more and more often, while still trying the others now and then. The reward comes from you: did it fit, did you skip, did you like it. In our pilot, staying longer is winning so far.
 
 *Advance to slide 7 at 11:45.*
 
@@ -220,7 +220,7 @@ Last thing: real life. Cyprien, one of us, used Harmony every day for ten days, 
 
 He actually used it: 21 queues, every single day, and he answered 33 of 41 questions. And it worked: 71% of the time, he said yes, it fit.
 
-And the learning? We tried to predict each of his answers before he gave it. The shared model: 0.58, about the same as in the lab. With the personal layer: 0.76. So in just ten days, Harmony gained 0.18 AUROC, just by learning him.
+And the learning? We tried to predict each of his answers before he gave it. The shared model: 0.58. With the personal layer: 0.76. So in just ten days, Harmony gained 0.18 AUROC, just by learning him.
 
 *Advance to slide 9 at 14:15.*
 
