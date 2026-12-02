@@ -29,7 +29,9 @@ The talk sells one idea: *a model trained on other people can't know you, so Har
   - The speech is written for a class that knows nothing of the project: casual, each term explained in one breath (AUROC as "0.5 is a coin flip, 1 is perfect", the bandit as a slot machine with three arms).
   - Each slide keeps only its message and one or two numbers.
   - There are no sources, blog references, footer lines or slide numbers on screen. The evidence is in the table below.
-  - On screen, numbers are rounded to two decimals: 0.776 → 0.828 shows as 0.78 → 0.83, and 0.560 → 0.775 as 0.56 → 0.78.
+  - On screen, numbers are rounded to two decimals.
+  - Each slide is one chart or diagram, its legend and its key figures. The "For you" confidence result is no longer in the talk.
+  - No analogies (coin flip, slot machine): terms are explained directly.
 
 ## Where to verify
 
@@ -38,10 +40,10 @@ The talk sells one idea: *a model trained on other people can't know you, so Har
 | EmoPhone: 282 Korean students, Fitbit, four weeks, 53,000 labelled moments; 17 inputs against the person's last 14 days | Report §I, Proposed Solution, and §VII-B, blog §III-B, [FeatureBuilder](../../app/Harmony/Core/State/FeatureBuilder.swift) |
 | AUROC 0.534 → 0.597 on the held-out wave; best published about 0.58; boosted trees, MLPs and ensembles no better; 0.14 s per estimate | Report §VII-B, blog §III-B and Table IV, `ml/make_figures.py` (`LATENCY`) |
 | Personal offset: sigmoid(z + b), MAP under a Gaussian prior, recent answers weigh more | Blog §III-F, [PersonalLayer](../../app/Harmony/Core/Personal/PersonalLayer.swift) |
-| 0.776 → 0.828 on the 60 % most confident estimates; For you waits for confidence | Report §VII-E (M7), [QueueStart](../../app/Harmony/Core/Personal/QueueStart.swift), [SituationSuggester](../../app/Harmony/Core/Queue/SituationSuggester.swift) |
-| Stress 0.560 → 0.775 (wave 3, own stress answers) | Report §VII-E (M2), blog Phase 7 table |
+| Slide 4, energy after a week: 0.52 shared, 0.82 learning from you (days 8–14, two answers a day) | Blog Table VI |
+| Slide 4, stress: 0.56 shared, 0.78 learning from you (wave 3, days 4–14: 0.560 vs 0.775; days 8–14 in the simulation: 0.78) | Report §VII-E (M2) and Table of tracks, blog Phase 7 table |
 | Replay: about 0.52 shared, 0.736 days 4–7, 0.82 days 8–14, 0.797 overall | Report §VII-C, blog Table VI |
-| Three ways (gradual, half-way at once, stay longer), Thompson sampling with context, at least 15 % each; pilot rewards 0.60 / 0.77 / 0.89 | [QueueTargets](../../app/Harmony/Core/Queue/QueueTargets.swift), [QueueBandit](../../app/Harmony/Core/Queue/QueueBandit.swift), report Table X |
+| Slide 6: three actions (gradual, half-way at once, stay longer); linear Thompson sampling on the context [1, energy, pleasantness, stress], the model in the app; −11 % regret = 49.8 vs 55.8 after 500 queues in a synthetic world, against the earlier bandit without context; pilot mean rewards 0.60 / 0.77 / 0.89 (7 queues each) | [QueueTargets](../../app/Harmony/Core/Queue/QueueTargets.swift), [QueueBandit](../../app/Harmony/Core/Queue/QueueBandit.swift), `ml/phase7_bandit.py`, report §VII-E (R1) and Table X |
 | MuSe 90,000 songs, 11.4 % of a 2,045-song library (one in nine); sentence-embedding neighbours plus an LLM with three same-artist songs, averaged; Spotify removed audio features in 2024 | Report §I, Proposed Solution, §VI and §VII-D, blog §II-C, [MuseNeighbours](../../app/Harmony/Core/Scoring/MuseNeighbours.swift), [SongScorer](../../app/Harmony/Core/Scoring/SongScorer.swift) |
 | 0.34 s from tap to queue (median of 12, iPhone 16, 2,459 songs) | Report §VII-G, `ml/make_figures.py` (`LATENCY`) |
 | Pilot: 21 queues on all 10 days, 33 of 41 check-ins, 15 of 21 fit (71 %), early skips 0.20; AUROC 0.58 shared, 0.76 personal, +0.18 | Report §VII-H and Table X, [protocol](../pilot-protocol.md), [analysis](../../ml/pilot_analysis.py) |
@@ -58,7 +60,7 @@ The +0.18 is a point estimate from one person and 28 labelled answers. Its 95 % 
   - the Your answers and Your week cards, which need 6 check-ins in 14 days;
   - the time needed to switch the projection.
 - Record the demo on the final build. CSE 406 recommends a pre-recorded demo and asks for the video on the LMS.
-- Check the pace with the presenter: 1,381 words, about 100 words a minute after the demo, so there is room to point at the slides and breathe.
+- Check the pace with the presenter: 1,402 words, about 100 words a minute after the demo, so there is room to point at the slides and breathe.
 
 ## Completed checks
 

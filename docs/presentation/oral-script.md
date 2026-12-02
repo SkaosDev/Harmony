@@ -1,12 +1,12 @@
 # Harmony oral presentation
 
-*15:00 total · 5:00 live demo · 1,364 spoken words by whitespace count.*
+*15:00 total · 5:00 live demo · 1,402 spoken words by whitespace count.*
 
 One presenter throughout, phone mirrored for the demo. Speak the plain paragraphs. In the demo, each ▶ line is what you do on the iPhone, and the paragraph under it is what you say while doing it. Slide titles, times and italic cues are for rehearsal.
 
 ## Slide 1 · Harmony · 0:00–0:45 · 0:45
 
-*On screen — Harmony, the hook line, the four moments in the app's colours, and one line: reads your watch, plays your own songs, learns you.*
+*On screen — Harmony, the hook line, and the four moments in the app's colours.*
 
 *Presenter cue — Start without looking at the slide. On “let's go”, switch the projection to the mirrored iPhone, already open on Home.*
 
@@ -144,11 +144,11 @@ And we made it privacy-first: your health data and your answers never leave the 
 
 *Advance to slide 3 at 7:00.*
 
-## Slide 3 · ① Reading your body · 7:00–8:35 · 1:35
+## Slide 3 · ① Reading your body · 7:00–8:30 · 1:30
 
-*On screen — Three steps: 282 students → your normal → an explainable model on the phone. Then three bars on a 0 to 1 scale, random guessing at 0.5: time of day only 0.53, with your watch 0.60, best published 0.58.*
+*On screen — One bar chart on a 0 to 1 scale, random guessing at 0.5: time of day only 0.53, with your watch 0.60, best published 0.58.*
 
-*Presenter cue — The three steps left to right, then the bars from top to bottom.*
+*Presenter cue — The bars from top to bottom.*
 
 Block one: reading your body. To train it, we used EmoPhone, a Korean study where 282 students wore a Fitbit for a month and said how they felt several times a day. So we have 53,000 moments where we know both the body and the feeling.
 
@@ -156,47 +156,49 @@ The trick is that we never use your raw heart rate. We compare it to your own la
 
 How good is it? We measure it with AUROC: 0.5 means random guessing, 1 means perfect. On people it has never seen, our model gets 0.60, as good as the best published work on this data. Not bad, but there's a ceiling: a model trained on other people just can't know you.
 
-*Advance to slide 4 at 8:35.*
+*Advance to slide 4 at 8:30.*
 
-## Slide 4 · ② Learning you · 8:35–9:55 · 1:20
+## Slide 4 · ② Learning from you · 8:30–9:45 · 1:15
 
-*On screen — Shared model + your correction = your estimate. Three chips: starts at zero, learns on the phone, quiet when unsure. Two results: 0.78 → 0.83 when it's confident, 0.56 → 0.78 on stress.*
+*On screen — Grouped bars on a 0 to 1 scale, after a week of answers: energy 0.52 with the shared model, 0.82 learning from you; stress 0.56 and 0.78.*
 
-*Presenter cue — The equation left to right, the three chips, then the two numbers.*
+*Presenter cue — Energy first, grey then green; then stress.*
 
-That's where block two comes in: learning you. Every time you answer that little question, the phone gets a label: were you above or below your normal? From that, it learns one number just for you, a personal correction on top of the shared model.
+Block two: learning from you. Remember the little question in the demo? Each answer tells the phone whether you were above or below your usual. From those answers, it learns a personal correction, just for you, added on top of the shared model.
 
-It's Bayesian learning. Sounds fancy, but the idea is simple: on day one the correction is zero, so you get the shared model, and each answer nudges it a little. Recent answers count more, so if your life changes, it follows. And it all happens on the phone, no server.
+It's Bayesian learning: on day one the correction is zero, so you start with the shared model, and each answer moves it a little. Recent answers count more, so it follows you when your life changes. And it all runs on the phone.
 
-Bonus: because it's Bayesian, it knows when it's unsure, and then it just stays quiet. When it does speak, it's right more often: 0.78 goes up to 0.83. Same trick for stress: from 0.56 to 0.78 with your own answers.
+And it makes a real difference. After a week of answers, the energy estimate goes from 0.52 with the shared model to 0.82. And the same idea learns your stress, from 0.56 to 0.78.
 
-*Advance to slide 5 at 9:55.*
+*Advance to slide 5 at 9:45.*
 
-## Slide 5 · ② Does it work? Yes, in a week · 9:55–10:45 · 0:50
+## Slide 5 · ② It learns fast · 9:45–10:30 · 0:45
 
 *On screen — EmoPhone replayed in time order: the shared model in grey around 0.52, Harmony with two answers a day in green, 0.74 then 0.82. One card: 0.52 → 0.82 in one week.*
 
 *Presenter cue — Grey first, then green, then the card.*
 
-Does it actually work? We replayed the whole EmoPhone study in time order, the way the app would live it: each answer predicted only from the ones before.
+And it learns fast. Here's the same test, day by day: we replayed the EmoPhone study in time order, the way the app would live it, each answer predicted only from the ones before.
 
 Grey is the shared model: it stays around 0.52. Green is Harmony with just two answers a day: 0.74 after a few days, 0.82 after a week. In one week, it really learns you.
 
-*Advance to slide 6 at 10:45.*
+*Advance to slide 6 at 10:30.*
 
-## Slide 6 · ② Learning your pace · 10:45–11:45 · 1:00
+## Slide 6 · ② Learning your pace · 10:30–12:00 · 1:30
 
-*On screen — The energy plan of a 5-song Stress queue for each of the three ways, with its mean reward in the pilot: 0.60, 0.77, 0.89. One line underneath: contextual bandit, Thompson sampling, reward = did it fit, skips, likes.*
+*On screen — One chart: the energy plan of a 5-song Stress queue for the three actions (gradual, half-way at once, stay longer). Legend with the mean reward of each action in the pilot: 0.60, 0.77, 0.89. Key figure: −11% regret with context, 500 simulated queues.*
 
-*Presenter cue — The three shapes left to right, then the line underneath, and end on 0.89.*
+*Presenter cue — The three lines one by one, then the legend, then −11%.*
 
-The second thing it learns is your pace. A queue can bring you down gradually, jump half-way right away, or stay with you a bit longer before moving. Which one works for you? Nobody knows in advance.
+The second thing Harmony learns is your pace. For each queue, it has three possible actions: come down gradually, jump half-way from the second song, or stay at your level longer before coming down.
 
-So we use a bandit, a classic reinforcement-learning method. It tries all three ways, and as the rewards come in, it picks the one that works for you more and more often, while still trying the others now and then. The reward comes from you: did it fit, did you skip, did you like it. In our pilot, staying longer is winning so far.
+To choose, it uses a contextual bandit with Thompson sampling. The context is where you start: your energy, how you feel, how stressed you are. For each action, the bandit estimates the reward it can expect in that context, and how sure it is. Before each queue, it draws a plausible reward for each action and plays the best one. After the queue, your feedback, did it fit, skips, likes, becomes the reward and updates that action.
 
-*Advance to slide 7 at 11:45.*
+In a simulation of 500 queues, using the context cuts the regret, the reward lost against the best choice, by 11%. And in our pilot, staying longer earned the most: 0.89 on average, against 0.77 and 0.60.
 
-## Slide 7 · ③ Knowing your songs · 11:45–13:15 · 1:30
+*Advance to slide 7 at 12:00.*
+
+## Slide 7 · ③ Knowing your songs · 12:00–13:20 · 1:20
 
 *On screen — 1 in 9 of your songs are in MuSe → for the other 8, semantic neighbours on the phone + a language model in the cloud → every song gets energy + positivity. One line: only titles and artists leave the phone.*
 
@@ -208,9 +210,9 @@ For the other eight, two AIs make a guess, and we average them. On the phone, we
 
 Then the queue engine picks the closest song for each step of the plan. Like a song and it moves up; skip twice in a row and the queue re-plans on the spot.
 
-*Advance to slide 8 at 13:15.*
+*Advance to slide 8 at 13:20.*
 
-## Slide 8 · Ten days of real life · 13:15–14:15 · 1:00
+## Slide 8 · Ten days of real life · 13:20–14:15 · 0:55
 
 *On screen — Two bars on a 0 to 1 scale: shared model 0.58, with the personal layer 0.76, and +0.18 AUROC. On the right: 21 queues on all 10 days, 33 of 41 questions answered, 71% of queues fit.*
 
