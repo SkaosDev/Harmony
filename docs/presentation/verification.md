@@ -2,7 +2,7 @@
 
 The talk sells one idea: *a model trained on other people can't know you, so Harmony learns you, on your phone.* It runs in four parts:
 - a 0:45 hook (slide 1): the racing heart the watch sees and the music app ignores, the four moments, and what Harmony is;
-- a 4:30 live demo, from Home through the Library, a check-in, a Stress queue, What counts now, Did it fit?, the **Your answers** card and **Your week**;
+- a 5:00 live demo, from Home through the Library, a check-in, a Stress queue, What counts now, Did it fit?, the **Your answers** card and **Your week**;
 - how it works: the architecture (slide 2), then the three AI parts: ① reading your body (slide 3), ② learning you, with the personal layer, the replay and the queue bandit (slides 4–6), and ③ knowing your songs (slide 7);
 - ten days of real life (slide 8) and a closing slide with four results and the slogan (slide 9).
 
@@ -25,6 +25,11 @@ The talk sells one idea: *a model trained on other people can't know you, so Har
   - A bandit slide with the three queue shapes and their mean reward in the pilot.
   - A step-by-step songs slide.
 - **Words.** No "logistic regression" in the talk. The model is described as an explainable model with a personal baseline, benchmarked against boosted trees, neural networks and ensembles.
+- **Tone and screens (last pass).**
+  - The speech is written for a class that knows nothing of the project: casual, each term explained in one breath (AUROC as "0.5 is a coin flip, 1 is perfect", the bandit as a slot machine with three arms).
+  - Each slide keeps only its message and one or two numbers.
+  - There are no sources, blog references, footer lines or slide numbers on screen. The evidence is in the table below.
+  - On screen, numbers are rounded to two decimals: 0.776 → 0.828 shows as 0.78 → 0.83, and 0.560 → 0.775 as 0.56 → 0.78.
 
 ## Where to verify
 
@@ -46,18 +51,18 @@ The +0.18 is a point estimate from one person and 28 labelled answers. Its 95 % 
 
 ## Rehearsal still to do
 
-- Run the 4:30 demo on the actual iPhone and projection setup (TODO 4.13 stays open until then). Check these points:
+- Run the 5:00 demo on the actual iPhone and projection setup (TODO 4.13 stays open until then). Check these points:
   - the MuSe share and library size quoted in the Library step;
   - where the MUSE and Estimated badges are on screen together;
   - the jump to Goal and the fit prompt;
   - the Your answers and Your week cards, which need 6 check-ins in 14 days;
   - the time needed to switch the projection.
 - Record the demo on the final build. CSE 406 recommends a pre-recorded demo and asks for the video on the LMS.
-- Check the pace with the presenter: 1,435 words, at most about 133 words a minute.
+- Check the pace with the presenter: 1,381 words, about 100 words a minute after the demo, so there is room to point at the slides and breathe.
 
 ## Completed checks
 
-- `build.py` asserts a contiguous timeline that ends at 15:00, with a demo of 5 minutes or less (4:30 here).
+- `build.py` asserts a contiguous timeline that ends at 15:00, with a demo of 5 minutes or less (5:00 here).
 - Every number in the speech and on the slides was checked against `docs/main.tex`, the blog, `ml/make_figures.py` and the Swift sources above.
 - The nine slides and the hidden backup were drawn to PNG from the generated file with the Aptos fonts shipped with PowerPoint, and checked for overflow and overlap. Only the arrow glyphs exceed their boxes, by a few pixels. The circled digits ① ② ③ are not in Aptos and fall back to another font. This version has not yet been opened in PowerPoint itself: open it once before the talk.
 

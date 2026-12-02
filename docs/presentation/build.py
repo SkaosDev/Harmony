@@ -122,7 +122,7 @@ def tracker(slide, active):
             run.font.color.rgb = color(ink)
 
 
-def base(deck, item, reference=""):
+def base(deck, item):
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = color(BG)
@@ -130,10 +130,6 @@ def base(deck, item, reference=""):
         text(slide, .65, .47, 12, .70, item["title"], 34, WHITE, True)
     if item["n"] in SECTION_OF:
         tracker(slide, SECTION_OF[item["n"]])
-    line(slide, .65, 6.91, 12.68, 6.91, PANEL2)
-    text(slide, .65, 7.01, 11.2, .24, reference, 11, MUTED)
-    text(slide, 12.12, 7.01, .53, .24, str(item["n"]), 11, MUTED,
-         align=PP_ALIGN.RIGHT)
     notes = slide.notes_slide.notes_text_frame
     notes.text = f'{timing(item)}\n{item["cue"]}\n\n' + "\n\n".join(item["speech"])
     if item["n"] == DEMO_AFTER:
@@ -146,21 +142,16 @@ def base(deck, item, reference=""):
 
 
 def opening(slide):
-    text(slide, .68, .70, 12, 1.22, "Harmony", 72, WHITE, True)
-    text(slide, .72, 1.98, 11.9, .62, "My heart is racing. My watch knows it. My music has no idea.", 31, GREEN, True)
+    text(slide, .68, .95, 12, 1.22, "Harmony", 72, WHITE, True)
+    text(slide, .72, 2.25, 11.9, .62, "My heart is racing. My watch knows it. My music has no idea.", 31, GREEN, True)
     for index, (name, fill) in enumerate(MOMENTS):
         x = .72 + index * 3.00
-        rect(slide, x, 3.00, 2.80, .82, fill)
-        text(slide, x, 3.00, 2.80, .82, name, 22, WHITE, True, PP_ALIGN.CENTER)
-    text(slide, .72, 4.02, 11.9, .42, "The right music helps. Nobody wants to search for it in that moment.", 19, MUTED)
-    card(slide, .72, 4.85, 3.60, 1.20, "Apple Watch", "Heart rate, steps, sleep", BLUE)
-    arrow(slide, 4.35, 5.23)
-    card(slide, 4.83, 4.85, 3.60, 1.20, "iPhone", "Reads you, plays, learns")
-    arrow(slide, 8.46, 5.23)
-    card(slide, 8.94, 4.85, 3.60, 1.20, "Your Spotify library", "Songs you already love", BLUE)
+        rect(slide, x, 3.45, 2.80, .90, fill)
+        text(slide, x, 3.45, 2.80, .90, name, 22, WHITE, True, PP_ALIGN.CENTER)
+    text(slide, .72, 4.95, 11.9, .50, "Reads your watch. Plays your own songs. Learns you.", 24, WHITE)
 
 
-def node(slide, x, y, width, title, detail, ink=GREEN, height=1.05):
+def node(slide, x, y, width, title, detail, ink=GREEN, height=.90):
     rect(slide, x, y, width, height)
     text(slide, x + .14, y + .10, width - .24, .32, title, 16, ink, True)
     text(slide, x + .14, y + .47, width - .24, height - .54, detail, 13, WHITE if ink == GREEN else MUTED)
@@ -168,49 +159,32 @@ def node(slide, x, y, width, title, detail, ink=GREEN, height=1.05):
 
 def architecture(slide):
     """The logic of the app: what runs on the iPhone, what stays outside, how feedback comes back."""
-    rect(slide, 2.55, 1.30, 7.90, 4.85, BG, GREEN)
-    text(slide, 2.78, 1.40, 2.4, .28, "ON YOUR IPHONE", 13, GREEN, True)
+    rect(slide, 2.55, 1.45, 7.90, 4.50, BG, GREEN)
+    text(slide, 2.78, 1.55, 2.4, .28, "ON YOUR IPHONE", 13, GREEN, True)
     left, middle, right, width = 2.75, 5.375, 8.00, 2.25
-    node(slide, middle, 1.80, width, "③ Song scores", "Energy + positivity\nfor every song")
-    arrow(slide, middle + width / 2 - .21, 2.93, "↓")
-    node(slide, left, 3.40, width, "① Your energy", "Estimated vs\nyour own usual")
-    arrow(slide, 4.98, 3.735)
-    node(slide, middle, 3.40, width, "Queue engine", "Start → goal,\na song per step")
-    arrow(slide, 7.60, 3.735)
-    node(slide, right, 3.40, width, "Player", "Plays it,\nsays why")
-    node(slide, left, 4.95, 4.875, "② Personal learning", "Tunes the estimate and the queue to you")
-    arrow(slide, left + width / 2 - .21, 4.50, "↑")
-    arrow(slide, middle + width / 2 - .21, 4.50, "↑")
-    node(slide, right, 4.95, width, "Your feedback", "Check-ins, skips,\nlikes, did it fit?", AMBER)
-    arrow(slide, right + width / 2 - .21, 4.50, "↓", AMBER)
-    arrow(slide, 7.60, 5.27, "←", AMBER)
+    node(slide, middle, 1.95, width, "③ Song scores", "energy + positivity")
+    arrow(slide, middle + width / 2 - .21, 2.94, "↓")
+    node(slide, left, 3.40, width, "① Your energy", "vs your normal")
+    arrow(slide, 4.98, 3.66)
+    node(slide, middle, 3.40, width, "Queue engine", "a song per step")
+    arrow(slide, 7.60, 3.66)
+    node(slide, right, 3.40, width, "Player", "plays, explains why")
+    node(slide, left, 4.85, 4.875, "② Personal learning", "learns you, tunes the rest")
+    arrow(slide, left + width / 2 - .21, 4.42, "↑")
+    arrow(slide, middle + width / 2 - .21, 4.42, "↑")
+    node(slide, right, 4.85, width, "Your feedback", "answers, skips, likes", AMBER)
+    arrow(slide, right + width / 2 - .21, 4.42, "↓", AMBER)
+    arrow(slide, 7.60, 5.11, "←", AMBER)
 
-    node(slide, .55, 3.40, 1.62, "Apple Watch", "Heart rate,\nsteps, sleep", BLUE)
-    arrow(slide, 2.24, 3.735, "→", BLUE)
-    node(slide, 10.85, 3.40, 1.83, "Spotify", "Your library\n+ playback", BLUE)
-    arrow(slide, 10.34, 3.735, "↔", BLUE)
-    node(slide, 10.85, 1.80, 1.83, "Cloud scorer", "A language\nmodel", BLUE)
-    line(slide, middle + width, 2.325, 10.85, 2.325, BLUE, 1.4)
-    text(slide, 7.85, 1.94, 2.5, .30, "titles + artists only", 13, MUTED)
+    node(slide, .40, 3.40, 1.80, "Apple Watch", "heart, steps, sleep", BLUE)
+    arrow(slide, 2.24, 3.66, "→", BLUE)
+    node(slide, 10.85, 3.40, 1.83, "Spotify", "library, playback", BLUE)
+    arrow(slide, 10.34, 3.66, "↔", BLUE)
+    node(slide, 10.85, 1.95, 1.83, "Cloud", "language model", BLUE)
+    line(slide, middle + width, 2.40, 10.85, 2.40, BLUE, 1.4)
+    text(slide, 7.85, 2.04, 2.5, .30, "titles + artists only", 13, MUTED)
 
-    text(slide, .65, 6.30, 8.6, .42, "Privacy-first: health data and answers never leave the phone.", 17, GREEN, True)
-    text(slide, 9.30, 6.30, 3.38, .42, "0.34 s from tap to queue", 17, WHITE, True, PP_ALIGN.RIGHT)
-
-
-# Values from the project blog, Tables IV and VI. The plots are PowerPoint
-# shapes, so the presenter can edit the curves, labels, and layout.
-BENCHMARK = (
-    ("Time of day", .534, .014, .534),
-    ("+ Heart rate", .554, .012, .570),
-    ("+ Steps and sleep\n13 inputs", .563, .008, .576),
-    ("+ Raw HR and steps\n17 inputs", .572, .018, .597),
-)
-REPLAY = (
-    ("Shared model", MUTED, (0.511, 0.534, 0.516, 0.507), 2.0),
-    ("1 answer/day", AMBER, (None, 0.637, 0.760, 0.769), 1.9),
-    ("4 answers/day", BLUE, (0.694, 0.784, 0.831, 0.833), 1.9),
-    ("2 answers/day", GREEN, (0.511, 0.736, 0.820, 0.810), 3.6),
-)
+    text(slide, .65, 6.35, 12.0, .45, "Privacy-first: your health data never leaves the phone.", 20, GREEN, True)
 
 
 def marker(slide, x, y, ink, shape_kind=MSO_SHAPE.OVAL, size=.13):
@@ -221,119 +195,97 @@ def marker(slide, x, y, ink, shape_kind=MSO_SHAPE.OVAL, size=.13):
     shape.line.fill.background()
 
 
-def plot_legend(slide, x, y, label, ink, shape_kind=MSO_SHAPE.OVAL, weight=2):
-    line(slide, x, y + .16, x + .31, y + .16, ink, weight)
-    marker(slide, x + .155, y + .16, ink, shape_kind)
-    text(slide, x + .40, y, 3.18, .32, label, 15, ink, ink == GREEN)
+def bars(slide, rows, x0, scale, top, step, axis):
+    """Horizontal AUROC bars on a 0–1 scale, the coin flip dashed at 0.5."""
+    for index, (label, value, ink) in enumerate(rows):
+        y = top + index * step
+        text(slide, .65, y, x0 - .85, .55, label, 17, ink, ink == GREEN)
+        rect(slide, x0, y + .05, value * scale, .45, ink)
+        text(slide, x0 + value * scale + .12, y + .02, .90, .50, f"{value:.2f}", 22, ink, True)
+    line(slide, x0, axis, x0 + scale, axis, MUTED)
+    for tick, label in ((0, "0"), (.5, "0.5 · coin flip"), (1, "1 · perfect")):
+        x = x0 + tick * scale
+        line(slide, x, axis, x, axis + .06, MUTED)
+        text(slide, x - .80, axis + .10, 1.60, .28, label, 14, MUTED, align=PP_ALIGN.CENTER)
+    line(slide, x0 + .5 * scale, top - .12, x0 + .5 * scale, axis, MUTED, 1, dashed=True)
 
 
 def state_model(slide):
-    """From EmoPhone to the phone (top row), then the benchmark on people never seen."""
     for index, (title, subtitle, ink) in enumerate((
-        ("EmoPhone", "282 students, Fitbit", BLUE),
-        ("Your baseline", "Vs your last 14 days", GREEN),
-        ("17 features", "HR, steps, sleep, time", GREEN),
-        ("Explainable AI", "Core ML, on the phone", GREEN),
+        ("282 students", "wore a Fitbit for a month", BLUE),
+        ("Your normal", "vs your last 14 days", GREEN),
+        ("Explainable model", "runs on your phone", GREEN),
     )):
-        x = .65 + index * 3.08
-        card(slide, x, 1.28, 2.78, 1.00, title, subtitle, ink)
+        x = .65 + index * 4.13
+        card(slide, x, 1.40, 3.75, 1.05, title, subtitle, ink)
         if index:
-            arrow(slide, x - .36, 1.58)
-
-    text(slide, .70, 2.52, 4.5, .32, "AUROC on people the model never saw", 17, WHITE, True)
-    plot_legend(slide, 5.30, 2.52, "Cross-validation, mean ± SD", MUTED)
-    plot_legend(slide, 8.95, 2.52, "Held-out wave 3", GREEN, MSO_SHAPE.DIAMOND)
-
-    x_min, x_max = 3.21, 9.42
-
-    def x_at(value):
-        return x_min + (value - .50) / .12 * (x_max - x_min)
-
-    rect(slide, .70, 4.98, 8.92, .64, PANEL)
-    for tick in (.50, .53, .56, .59, .62):
-        x = x_at(tick)
-        line(slide, x, 2.98, x, 5.70, MUTED if tick == .50 else PANEL2)
-        text(slide, x - .28, 5.76, .56, .27, f"{tick:.2f}", 14, MUTED, align=PP_ALIGN.CENTER)
-    line(slide, x_min, 5.70, x_max, 5.70, MUTED)
-    text(slide, 2.44, 6.12, 1.53, .29, "Coin flip", 14, MUTED, align=PP_ALIGN.CENTER)
-    text(slide, 5.34, 6.12, 2.25, .29, "AUROC", 15, WHITE, True, PP_ALIGN.CENTER)
-
-    for index, (label, mean, sd, held) in enumerate(BENCHMARK):
-        y = 3.20 + .66 * index
-        text(slide, .83, y - .10, 2.34, .56, label, 16, WHITE, index == 3)
-        center, low, high = x_at(mean), x_at(mean - sd), x_at(mean + sd)
-        line(slide, low, y, high, y, MUTED, 1.6)
-        for cap in (low, high):
-            line(slide, cap, y - .07, cap, y + .07, MUTED, 1.6)
-        marker(slide, center, y, MUTED)
-        text(slide, high + .11, y - .13, .62, .26, f"{mean:.3f}", 14, MUTED)
-        marker(slide, x_at(held), y + .30, GREEN, MSO_SHAPE.DIAMOND, .18)
-        text(slide, x_at(held) + .13, y + .16, .68, .28, f"{held:.3f}", 16, GREEN, True)
-
-    card(slide, 9.94, 3.05, 2.70, 1.25, "Best published", "About 0.58\non EmoPhone", BLUE)
-    card(slide, 9.94, 4.50, 2.70, 1.25, "Also tested", "Boosted trees, MLPs,\nensembles: no gain", AMBER)
-
-
-def result(slide, x, y, width, number, label):
-    rect(slide, x, y, width, 1.25)
-    rect(slide, x, y, .045, 1.25, GREEN)
-    text(slide, x + .22, y + .10, width - .40, .58, number, 28, GREEN, True)
-    text(slide, x + .22, y + .70, width - .40, .40, label, 15, MUTED)
+            arrow(slide, x - .40, 1.73)
+    text(slide, .65, 2.95, 11.0, .40, "AUROC on people the model never saw", 18, WHITE, True)
+    bars(slide, (("Time of day only", .534, MUTED), ("+ your watch", .597, GREEN), ("Best published", .58, BLUE)),
+         3.60, 7.00, 3.65, .72, 5.90)
 
 
 def personal_layer(slide):
-    card(slide, .65, 1.30, 3.55, 1.20, "Shared model", "Trained on 282 people,\nnever modified", BLUE)
-    text(slide, 4.22, 1.55, .62, .70, "+", 36, WHITE, True, PP_ALIGN.CENTER)
-    card(slide, 4.86, 1.30, 3.55, 1.20, "Your offset b", "Learned from your\ncheck-ins")
-    text(slide, 8.43, 1.55, .62, .70, "=", 36, WHITE, True, PP_ALIGN.CENTER)
-    card(slide, 9.07, 1.30, 3.58, 1.20, "Your estimate", "Energy and stress,\ntuned to you")
-    text(slide, .65, 2.68, 12.0, .34,
-         "Your estimate = sigmoid(shared score + b)  ·  b = maximum a posteriori under a Gaussian prior, "
-         "recent answers weigh more", 14, MUTED)
+    card(slide, .65, 1.45, 3.55, 1.15, "Shared model", "trained on 282 people", BLUE)
+    text(slide, 4.22, 1.68, .62, .70, "+", 36, WHITE, True, PP_ALIGN.CENTER)
+    card(slide, 4.86, 1.45, 3.55, 1.15, "Your correction", "learned from your answers")
+    text(slide, 8.43, 1.68, .62, .70, "=", 36, WHITE, True, PP_ALIGN.CENTER)
+    card(slide, 9.07, 1.45, 3.58, 1.15, "Your estimate", "tuned to you")
+    for index, label in enumerate(("Day 1: the shared model", "Learns on the phone", "Quiet when unsure")):
+        x = .65 + index * 4.08
+        rect(slide, x, 3.05, 3.85, .75, PANEL2)
+        text(slide, x, 3.05, 3.85, .75, label, 18, WHITE, True, PP_ALIGN.CENTER)
+    result(slide, .65, 4.35, 5.90, "0.78 → 0.83", "AUROC when it's confident")
+    result(slide, 6.75, 4.35, 5.90, "0.56 → 0.78", "AUROC on stress, with your answers")
 
-    for index, (title, detail) in enumerate((
-        ("Bayesian prior", "Day 1 = the shared model;\neach answer moves b a little"),
-        ("Online, on the phone", "Recent answers weigh more;\nno server, no retraining"),
-        ("Knows its uncertainty", "Speaks only when\nit is confident"),
-    )):
-        card(slide, .65 + index * 4.08, 3.25, 3.85, 1.30, title, detail)
 
-    result(slide, .65, 4.90, 5.90, "0.776 → 0.828", "AUROC: all estimates → its 60% most confident")
-    result(slide, 6.75, 4.90, 5.90, "0.560 → 0.775", "AUROC on stress: shared model → your own answers")
+def result(slide, x, y, width, number, label):
+    rect(slide, x, y, width, 1.35)
+    rect(slide, x, y, .045, 1.35, GREEN)
+    text(slide, x + .25, y + .14, width - .45, .62, number, 32, GREEN, True)
+    text(slide, x + .25, y + .80, width - .45, .40, label, 17, MUTED)
+
+
+# EmoPhone replayed in time order, pooled AUROC by days of use (project blog, Table VI).
+REPLAY = (
+    ("Shared model", MUTED, (0.511, 0.534, 0.516, 0.507), 2.0),
+    ("Harmony, 2 answers a day", GREEN, (0.511, 0.736, 0.820, 0.810), 3.6),
+)
 
 
 def replay(slide):
-    text(slide, .70, 1.25, 11.7, .35, "EmoPhone replayed in time order · AUROC", 20, WHITE, True)
-    for x, series in zip((.73, 2.90, 6.96, 4.88), REPLAY, strict=True):
-        label, ink, _, weight = series
-        plot_legend(slide, x, 1.77, label, ink, weight=weight)
+    for x, (label, ink, _, weight) in zip((.73, 3.10), REPLAY, strict=True):
+        line(slide, x, 1.61, x + .31, 1.61, ink, weight)
+        marker(slide, x + .155, 1.61, ink)
+        text(slide, x + .40, 1.45, 3.6, .32, label, 16, ink, ink == GREEN)
 
-    days = ("1–3", "4–7", "8–14", "15+")
     positions = (1.83, 3.82, 5.80, 7.79)
 
     def y_at(value):
-        return 5.54 - (value - .50) / .35 * 3.21
+        return 5.64 - (value - .50) / .35 * 3.40
 
     for tick in (.50, .60, .70, .80):
         y = y_at(tick)
         line(slide, 1.45, y, 8.88, y, MUTED if tick == .50 else PANEL2)
-        text(slide, .74, y - .15, .61, .30, f"{tick:.2f}", 15, MUTED, align=PP_ALIGN.RIGHT)
-    for x, day in zip(positions, days, strict=True):
-        text(slide, x - .40, 5.76, .80, .32, day, 17, WHITE, align=PP_ALIGN.CENTER)
-    text(slide, 3.79, 6.19, 2.02, .34, "Days of use", 15, MUTED, align=PP_ALIGN.CENTER)
-    text(slide, 7.85, 5.62, 1.00, .26, "Coin flip", 13, MUTED, align=PP_ALIGN.RIGHT)
+        text(slide, .74, y - .15, .61, .30, f"{tick:.1f}", 15, MUTED, align=PP_ALIGN.RIGHT)
+    for x, day in zip(positions, ("1–3", "4–7", "8–14", "15+"), strict=True):
+        text(slide, x - .40, 5.86, .80, .32, day, 17, WHITE, align=PP_ALIGN.CENTER)
+    text(slide, 3.79, 6.29, 2.02, .34, "Days of use", 15, MUTED, align=PP_ALIGN.CENTER)
+    text(slide, 7.85, 5.72, 1.00, .26, "Coin flip", 13, MUTED, align=PP_ALIGN.RIGHT)
 
     for label, ink, values, weight in REPLAY:
-        points = [(x, y_at(value)) for x, value in zip(positions, values, strict=True) if value is not None]
+        points = [(x, y_at(value)) for x, value in zip(positions, values, strict=True)]
         for (x1, y1), (x2, y2) in zip(points, points[1:]):
             line(slide, x1, y1, x2, y2, ink, weight)
         for x, y in points:
-            marker(slide, x, y, ink, size=.17 if label == "2 answers/day" else .12)
+            marker(slide, x, y, ink, size=.17 if ink == GREEN else .12)
+    text(slide, 4.00, y_at(.736) + .11, .73, .29, "0.74", 18, GREEN, True)
+    text(slide, 5.55, y_at(.820) + .15, .78, .29, "0.82", 18, GREEN, True)
 
-    text(slide, 4.00, y_at(.736) + .11, .73, .29, "0.736", 16, GREEN, True)
-    text(slide, 5.49, y_at(.820) + .15, .78, .29, "0.820", 16, GREEN, True)
-    card(slide, 9.12, 2.29, 3.50, 1.70, "0.797 overall", "Two answers a day,\nover the whole period")
-    card(slide, 9.12, 4.22, 3.50, 1.67, "Strict test", "Each answer predicted\nfrom earlier ones only", BLUE)
+    rect(slide, 9.30, 2.60, 3.35, 2.10)
+    rect(slide, 9.30, 2.60, .045, 2.10, GREEN)
+    text(slide, 9.55, 2.80, 3.0, .70, "0.52 → 0.82", 30, GREEN, True)
+    text(slide, 9.55, 3.60, 2.95, .85, "in one week,\nwith two answers a day", 17, MUTED)
 
 
 # The energy each song of a 5-song Stress queue aims at, from 0.85 down to 0.15, for each of the
@@ -347,120 +299,90 @@ WAYS = (
 
 def bandit(slide):
     for index, (name, plan, reward) in enumerate(WAYS):
-        x, top = .65 + index * 4.08, 1.30
-        best = index == len(WAYS) - 1
-        rect(slide, x, top, 3.85, 2.95)
-        text(slide, x + .25, top + .14, 3.4, .38, name, 20, GREEN if best else WHITE, True)
-        line(slide, x + .45, top + 2.05, x + 3.45, top + 2.05, PANEL2)
-        points = [(x + .45 + song * .75, top + 2.05 - value * 1.25) for song, value in enumerate(plan)]
+        x, top = .65 + index * 4.08, 1.40
+        ink = GREEN if index == len(WAYS) - 1 else BLUE
+        rect(slide, x, top, 3.85, 3.10)
+        text(slide, x + .25, top + .16, 3.4, .38, name, 20, GREEN if ink == GREEN else WHITE, True)
+        points = [(x + .45 + song * .75, top + 2.10 - value * 1.25) for song, value in enumerate(plan)]
         for (x1, y1), (x2, y2) in zip(points, points[1:]):
-            line(slide, x1, y1, x2, y2, GREEN if best else BLUE, 2.4)
+            line(slide, x1, y1, x2, y2, ink, 2.4)
         for px, py in points:
-            marker(slide, px, py, GREEN if best else BLUE, size=.16)
-        text(slide, x + .25, top + 2.25, 1.20, .52, reward, 26, GREEN if best else MUTED, True)
-        text(slide, x + 1.35, top + 2.25, 2.30, .52, "mean reward\nin the pilot", 13, MUTED)
-    text(slide, .65, 4.35, 12.0, .30, "Energy plan of a 5-song Stress queue, song by song", 14, MUTED)
+            marker(slide, px, py, ink, size=.16)
+        text(slide, x + .25, top + 2.35, 3.4, .55, reward, 28, GREEN if ink == GREEN else MUTED, True)
+    text(slide, .65, 4.62, 12.0, .32, "Mean reward in our pilot", 15, MUTED)
 
-    rect(slide, .65, 4.85, 12.0, 1.40)
-    rect(slide, .65, 4.85, .045, 1.40, GREEN)
-    text(slide, .90, 4.97, 11.5, .40, "Contextual bandit · Thompson sampling", 21, GREEN, True)
-    for index, (title, detail) in enumerate((("Context", "where you start, how you feel"),
-                                             ("Reward", "did it fit? skips, likes"),
-                                             ("Exploration", "each way keeps at least 15%"))):
-        x = .90 + index * 3.95
-        text(slide, x, 5.52, 3.8, .30, title, 16, WHITE, True)
-        text(slide, x, 5.84, 3.8, .30, detail, 15, MUTED)
+    rect(slide, .65, 5.25, 12.0, .95)
+    rect(slide, .65, 5.25, .045, .95, GREEN)
+    text(slide, .95, 5.25, 11.5, .95, "Contextual bandit (Thompson sampling)  ·  reward = did it fit, skips, likes",
+         20, WHITE, True)
+
+
+def guess(slide, y, title, detail, ink):
+    rect(slide, 4.55, y, 4.00, 1.40)
+    text(slide, 4.75, y + .30, 3.60, .40, title, 20, ink, True)
+    text(slide, 4.75, y + .78, 3.60, .34, detail, 16, MUTED)
 
 
 def songs(slide):
-    columns, width = (.65, 3.76, 6.87, 9.98), 2.66
-    node(slide, columns[0], 1.30, width, "Your Spotify library", "Your liked songs,\nimported", BLUE, 1.10)
-    node(slide, columns[1], 1.30, width, "MuSe lookup", "90,000 songs scored\nfrom listener tags", GREEN, 1.10)
-    node(slide, columns[2], 1.30, width, "1 song in 9 found", "Its score is used\nas it is", GREEN, 1.10)
-    rect(slide, columns[3], 1.30, width, 3.05)
-    text(slide, columns[3] + .14, 2.20, width - .24, .40, "Every song scored", 18, GREEN, True)
-    text(slide, columns[3] + .14, 2.68, width - .24, .80, "Energy and positivity\nfor the whole library,\nready for the queue",
-         14, WHITE)
-    for x in (3.325, 6.435, 9.545):
-        arrow(slide, x, 1.67)
-    arrow(slide, columns[1] + width / 2 - .21, 2.47, "↓")
-    text(slide, columns[1] + width / 2 + .25, 2.50, 2.3, .30, "the other 8 in 9", 14, MUTED)
-
-    text(slide, columns[0], 2.95, width - .10, 1.40, "Two AI estimates,\naveraged", 19, WHITE, True)
-    node(slide, columns[1], 2.95, width, "Semantic neighbours",
-         "On the phone: sentence\nembeddings → closest\nMuSe songs", GREEN, 1.40)
-    text(slide, 6.435, 3.40, .42, .50, "+", 28, WHITE, True, PP_ALIGN.CENTER)
-    node(slide, columns[2], 2.95, width, "Language model",
-         "In the cloud: title +\nartist, 3 same-artist\nsongs as examples", BLUE, 1.40)
-    arrow(slide, 9.545, 3.47)
-
-    arrow(slide, columns[3] + width / 2 - .21, 4.40, "↓")
-    node(slide, .65, 4.85, 11.99, "Queue engine",
-         "The closest song to each step of the plan  ·  likes pull a song forward, skips push it back  ·  "
-         "2 skips in a row → re-plan", GREEN, 1.15)
-    text(slide, .65, 6.30, 12.0, .42, "Only song titles and artists ever leave the phone.", 17, GREEN, True)
+    rect(slide, .65, 1.50, 3.30, 3.30)
+    text(slide, .65, 2.05, 3.30, 1.00, "1 in 9", 54, GREEN, True, PP_ALIGN.CENTER)
+    text(slide, .80, 3.20, 3.00, .90, "of your songs are in MuSe,\na public set of 90,000", 16, MUTED,
+         align=PP_ALIGN.CENTER)
+    arrow(slide, 4.06, 2.96)
+    guess(slide, 1.50, "Semantic neighbours", "on the phone: closest MuSe songs", GREEN)
+    text(slide, 6.34, 2.92, .42, .45, "+", 26, WHITE, True, PP_ALIGN.CENTER)
+    guess(slide, 3.40, "Language model", "in the cloud: an educated guess", BLUE)
+    text(slide, 4.55, 4.90, 4.00, .32, "for the other 8, averaged", 15, MUTED, align=PP_ALIGN.CENTER)
+    arrow(slide, 8.66, 2.96)
+    rect(slide, 9.25, 1.50, 3.40, 3.30)
+    text(slide, 9.25, 2.25, 3.40, .55, "Every song", 26, WHITE, True, PP_ALIGN.CENTER)
+    text(slide, 9.25, 2.90, 3.40, .50, "energy + positivity", 21, GREEN, True, PP_ALIGN.CENTER)
+    text(slide, 9.25, 3.50, 3.40, .40, "ready for the queue", 16, MUTED, align=PP_ALIGN.CENTER)
+    text(slide, .65, 5.75, 12.0, .45, "Only song titles and artists leave the phone.", 20, GREEN, True)
 
 
 def pilot(slide):
-    text(slide, .65, 1.28, 7.3, .36, "Cyprien · 10 days · his own Apple Watch and Spotify", 18, WHITE, True)
-    text(slide, .65, 1.72, 7.3, .32, "Each of his check-ins predicted before he gave it · AUROC", 15, MUTED)
-    x0, scale = 3.50, 4.00
-    for index, (label, value, ink) in enumerate((("Shared model", .58, MUTED),
-                                                 ("With the personal layer", .76, GREEN))):
-        y = 2.40 + index * .85
-        text(slide, .65, y, 2.75, .57, label, 16, ink, index == 1)
-        rect(slide, x0, y + .06, value * scale, .45, ink)
-        text(slide, x0 + value * scale + .12, y + .04, .90, .50, f"{value:.2f}", 22, ink, True)
-    axis = 4.02
-    line(slide, x0, axis, x0 + scale, axis, MUTED)
-    for tick, label in ((0, "0"), (.5, "0.5 · coin flip"), (1, "1")):
-        x = x0 + tick * scale
-        line(slide, x, axis, x, axis + .06, MUTED)
-        text(slide, x - .80, axis + .10, 1.60, .26, label, 13, MUTED, align=PP_ALIGN.CENTER)
-    line(slide, x0 + .5 * scale, 2.30, x0 + .5 * scale, axis, MUTED, 1, dashed=True)
-
-    text(slide, .65, 4.65, 7.3, .80, "+0.18 AUROC", 44, GREEN, True)
-    text(slide, .65, 5.48, 7.3, .40, "learned in ten days of real life, on the phone", 18, WHITE)
-
-    for index, (number, label) in enumerate((("21", "queues, on all\n10 days"),
-                                             ("33 of 41", "check-ins\nanswered"),
-                                             ("71%", "of queues\n“fit the moment”"),
-                                             ("4 in 5", "songs kept past\nthe first 30 s"))):
-        y = 1.30 + index * 1.17
-        rect(slide, 8.30, y, 4.35, .98)
-        text(slide, 8.48, y, 1.95, .98, number, 28, GREEN, True)
-        text(slide, 10.45, y, 2.15, .98, label, 15, MUTED)
+    text(slide, .65, 1.40, 7.3, .40, "Cyprien · 10 days · his own watch and Spotify", 20, WHITE, True)
+    bars(slide, (("Shared model", .58, MUTED), ("Personal layer", .76, GREEN)), 3.10, 4.40, 2.30, .80, 3.85)
+    text(slide, .65, 4.65, 7.3, .85, "+0.18 AUROC", 48, GREEN, True)
+    text(slide, .65, 5.50, 7.3, .40, "in ten days, just by learning him", 19, WHITE)
+    for index, (number, label) in enumerate((("21", "queues,\non all 10 days"),
+                                             ("33 / 41", "questions\nanswered"),
+                                             ("71%", "of queues\nfit the moment"))):
+        y = 1.40 + index * 1.30
+        rect(slide, 8.40, y, 4.25, 1.10)
+        text(slide, 8.60, y, 1.85, 1.10, number, 30, GREEN, True)
+        text(slide, 10.50, y, 2.10, 1.10, label, 16, MUTED)
 
 
-def stat(slide, x, y, number, unit, label, width=2.90):
-    rect(slide, x, y, width, 1.75)
-    rect(slide, x, y, .045, 1.75, GREEN)
-    shape = slide.shapes.add_textbox(Inches(x + .22), Inches(y + .14), Inches(width - .36), Inches(.62))
+def stat(slide, x, y, number, unit, label, width=3.85):
+    rect(slide, x, y, width, 1.55)
+    rect(slide, x, y, .045, 1.55, GREEN)
+    shape = slide.shapes.add_textbox(Inches(x + .25), Inches(y + .16), Inches(width - .40), Inches(.65))
     frame = shape.text_frame
     frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = 0
     frame.vertical_anchor = MSO_ANCHOR.MIDDLE
     frame.word_wrap = False
-    for value, size in ((number, 32), (unit, 18)):
+    for value, size in ((number, 34), (unit, 20)):
         run = frame.paragraphs[0].add_run()
         run.text = value
         run.font.name = "Aptos"
         run.font.size = Pt(size)
         run.font.bold = True
         run.font.color.rgb = color(GREEN)
-    text(slide, x + .22, y + .86, width - .40, .72, label, 15, MUTED)
+    text(slide, x + .25, y + .92, width - .45, .40, label, 17, MUTED)
 
 
 def conclusion(slide):
     for index, (number, unit, label) in enumerate((
-        ("+0.18", " AUROC", "learned in ten days\nof real life"),
-        ("0.82", " AUROC", "after one week,\nEmoPhone replay"),
-        ("71", "%", "of queues fit\nthe moment"),
-        ("0.34", " s", "from the tap to\nthe queue, on the iPhone"),
+        ("+0.18", " AUROC", "in ten days of real life"),
+        ("71", "%", "of queues fit the moment"),
+        ("0.34", " s", "from the tap to the queue"),
     )):
-        stat(slide, .70 + index * 3.00, .80, number, unit, label)
+        stat(slide, .65 + index * 4.08, .85, number, unit, label)
     text(slide, .73, 3.05, 11.9, 1.15, "Harmony.", 66, WHITE, True)
     text(slide, .73, 4.30, 11.9, .75, "Your own music, at the right moment.", 38, GREEN, True)
-    text(slide, .73, 5.20, 11.9, .60, "And everything it learns about you stays on your phone.", 26, WHITE)
+    text(slide, .73, 5.20, 11.9, .60, "And what it learns about you stays on your phone.", 26, WHITE)
 
 
 def backup(deck):
@@ -495,19 +417,8 @@ def build_powerpoint(output_path=HERE / "Harmony.pptx"):
     deck.core_properties.title = "Harmony — Final project presentation"
     deck.core_properties.subject = "On-device learning and privacy-first music recommendations"
     renderers = (opening, architecture, state_model, personal_layer, replay, bandit, songs, pilot, conclusion)
-    sources = (
-        "CSE 406 Software Engineering · ITE351 · Team G02 · Hanyang University",
-        "Sources  •  Report §V-A, architecture  /  Submission C §V-A  /  latency on an iPhone 16, ml/make_figures.py",
-        "Sources  •  Report §VII-B  /  project blog, Fig. 5 and Table IV  /  StateEstimator  /  FeatureBuilder",
-        "Sources  •  Report §VII-E (M2, M7)  /  project blog §III-F  /  PersonalLayer  /  QueueStart",
-        "Sources  •  Report §VII-C  /  project blog, Fig. 7 and Table VI",
-        "Sources  •  Report §VII-H and Table X  /  project blog §III-F  /  QueueBandit  /  QueueTargets",
-        "Sources  •  Report §VI and §VII-D  /  project blog, MuSe coverage  /  SongScorer  /  MuseNeighbours",
-        "Sources  •  Report §VII-H and Table X  /  pilot protocol  /  ml/pilot_analysis.py",
-        "CSE 406 Software Engineering · ITE351 · Team G02 · Hanyang University",
-    )
-    for item, renderer, source in zip(SLIDES, renderers, sources, strict=True):
-        renderer(base(deck, item, source))
+    for item, renderer in zip(SLIDES, renderers, strict=True):
+        renderer(base(deck, item))
     backup(deck)
     deck.save(output_path)
 
