@@ -1,45 +1,71 @@
 # Harmony presentation sources and verification
 
-The new presentation is a 40-second introduction, a 4:40 live walkthrough, a technical explanation and a final product conclusion. The previous script remains at [docs/oral-presentation.md](../oral-presentation.md). The audited remote `main` revision was `c13cd126d54ad78d9b4d4a89249123d2e30426bd`. The local branch differed from it only by the previous script commit at the start of the work.
+The talk follows one guiding line: *a model trained on other people can't know you, so Harmony learns you, on your phone.* It has three parts:
+- a 1:30 framing: the problem, then one pipeline with three numbered AI problems (① read your state, ② learn you, ③ score your songs);
+- a 4:30 live demo, each step tagged with its problem;
+- the deep dives: each AI problem as method → number, the software (on-device architecture, tests, speed), the pilot, how the results were kept honest, and a closing scoreboard.
+
+The previous version, in Git history before this rewrite, put the demo first and gave every Phase 7 item its own place.
 
 ## What changed
 
-- The live demo now precedes the technical explanation. It runs a Stress queue, with the presenter's own stage nerves as the example: the check-in with the Phase 7 stress question, the recommendation, the planned and selected song energies, the reason reworded by Apple Intelligence, the input contributions, explicit feedback, the Library with MuSe and estimated scores, and the Phase 7 **Your week** screen. It uses the normal recommendation path, with the Debug scripted Stress queue of the video build turned off.
-- The presentation centers on the active local offset and the contextual queue bandit. The offset is fitted when the app requests a personal estimate and uses a rolling window. The 17 base weights remain fixed. Full Core ML fine-tuning is a manually triggered shadow experiment in Debug. Its saved comparison is never read by the live recommendation path. The separate once-per-day song rescoring retries eligible tracks and is unrelated to health model training.
-- Phase 7 adds grouped explanations, the queue trajectory, the optional stress check-in, uncertainty-aware suggestions, contextual strategy selection, track preferences by situation, guarded in-session replanning, improved song estimates and the weekly view. The demo focuses on the trajectory and explanations. The new slide visuals trace the health and music boundaries and show both learning paths. Where available the app can rephrase explanations with on-device Apple Intelligence, with fixed text as the fallback.
-- The feasibility pilot and offline evaluations have distinct roles. A device update on day nine of the participant's pilot (1 Dec) is documented. The final pilot aggregates on slide 9 (watch coverage, questions answered, skips, personal-model AUROC) come from the participant's export of Dec. 2, analysed by `ml/pilot_analysis.py` (report §VII-H and Table X, blog Table IX, protocol §10.8). The committed pilot export fixture is synthetic, and no values from it are used. The earlier iPhone latency measurements are labelled separately and do not cover network playback, a current-build benchmark, or energy and memory consumption.
+- **Order.** The demo moves after slide 2, so the audience knows what to look for. Each technical slide carries a section tracker (① STATE · ② LEARNING · ③ SONGS · SOFTWARE · RESULTS).
+- **Demo.** It now covers the full **Library**: the imported Spotify library, the MuSe share, search, MUSE and Estimated badges, and refresh with background scoring. It also covers the **Your answers** card in About & privacy (watch only against with your answers) and **Your week**, around the existing Stress path (check-in, plan curve, reason, What counts now, Did it fit?). The Debug scripted Stress queue stays off.
+- **Merged.**
+  - The model pipeline and the benchmark (slide 3).
+  - The learning loops and the replay (slides 4–5).
+  - The architecture and a new quality slide (slides 7–8): tests, Swift matching Python, latency against the 2 s requirement.
+  - A new pilot slide with the M1 chart redrawn in shapes (slide 9).
+- **Cut.** The Phase 7 scorecard slide; two adopted and two dropped tracks remain as examples on slide 10. Also cut: every "since Phase 7", and the UC Irvine and neural-network cards, which became one line each.
+- **Data and timing.** The pilot numbers come from Cyprien's export of Dec. 2, analysed by `ml/pilot_analysis.py` (report §VII-H, Table X). The committed export fixture is synthetic, and no value from it is used. The latency comes from an earlier build (`ml/make_figures.py`, `LATENCY`). It covers neither network playback nor energy and memory use.
 
 ## Where to verify
 
 | Presentation claim | Repository evidence |
 |---|---|
-| Original problem, requirements and progression | [Submission A](../submission-A.pdf), [Submission B](../Submission-B.md), [Submission C](../Submission-C.md), [project report](../main.tex) |
-| Phase 7 decisions and experiments | [TODO Phase 7](../TODO.md), [Phase 7 design](../superpowers/specs/2026-11-30-phase7-design.md), [project notes](../PROJECT.md), [blog tables IV and VI and Phase 7](../../index.md), [SGD experiment](../../ml/phase7_sgd.py) |
-| Watch inputs, phone-side inference and contributions | [HealthKitProvider](../../app/Harmony/Services/Health/HealthKitProvider.swift), [CurrentState](../../app/Harmony/Core/State/CurrentState.swift), [FeatureBuilder](../../app/Harmony/Core/State/FeatureBuilder.swift), [StateEstimator](../../app/Harmony/Core/State/StateEstimator.swift), [StateContributions](../../app/Harmony/Core/State/StateContributions.swift), [HarmonyStore](../../app/Harmony/Core/Models/HarmonyStore.swift) |
-| Active learning and the Debug-only experiment | [CheckInRecorder](../../app/Harmony/Core/Personal/CheckInRecorder.swift), [PersonalLayer](../../app/Harmony/Core/Personal/PersonalLayer.swift), [QueueStart](../../app/Harmony/Core/Personal/QueueStart.swift), [EnergyShadow](../../app/Harmony/Core/Personal/EnergyShadow.swift), [Debug button](../../app/Harmony/Features/Debug/EnergyShadowDebugSection.swift) |
-| Strategy selection, song estimates and playback | [QueueBandit](../../app/Harmony/Core/Queue/QueueBandit.swift), [QueueMaker](../../app/Harmony/Core/Queue/QueueMaker.swift), [PlayerController](../../app/Harmony/Features/Player/PlayerController.swift), [SongScorer](../../app/Harmony/Core/Scoring/SongScorer.swift), [Worker client](../../app/Harmony/Services/WorkerClient.swift), [ReasonRewriter](../../app/Harmony/Core/Queue/ReasonRewriter.swift) |
-| Demo labels and seeded history | [HomeView](../../app/Harmony/Features/Home/HomeView.swift), [CheckInSheet](../../app/Harmony/Features/Home/CheckInSheet.swift), [PlayerView](../../app/Harmony/Features/Player/PlayerView.swift), [Settings pages](../../app/Harmony/Features/Settings/SettingsPages.swift), [DemoMode](../../app/Harmony/App/DemoMode.swift) |
-| Pilot and limits | [Protocol §7, amendments §10.6–10.7 and deviations §10.8](../pilot-protocol.md), [pilot export](../../app/Harmony/Core/Pilot/PilotExport.swift), [analysis](../../ml/pilot_analysis.py) |
+| Problem, requirements, system overview | [Submission A](../submission-A.pdf), [Submission C](../Submission-C.md), [report](../main.tex) §I-D and §V-A |
+| ① 282 students, 17 inputs, 0.534 → 0.597, best published ≈ 0.58, UC Irvine 0.496 | Report §VII-B, blog Table IV, [StateEstimator](../../app/Harmony/Core/State/StateEstimator.swift), [FeatureBuilder](../../app/Harmony/Core/State/FeatureBuilder.swift), [StateContributions](../../app/Harmony/Core/State/StateContributions.swift) |
+| ② Personal offset, stress offset, bandit with a 15 % floor; replay 0.51 → 0.736 → ≈ 0.82, 0.797, within-person 0.56–0.60 | Report §VII-C, blog §III-F and Table VI, [PersonalLayer](../../app/Harmony/Core/Personal/PersonalLayer.swift), [CheckInRecorder](../../app/Harmony/Core/Personal/CheckInRecorder.swift), [QueueBandit](../../app/Harmony/Core/Queue/QueueBandit.swift) |
+| ③ MuSe 11.4 % of 2,045 songs, import in 14.3 s, scoring in 158 s, Spearman 0.26 → 0.37 and 0.32 → 0.42 | Report §VI and §VII-D, blog §II-C and Table VII, [SongScorer](../../app/Harmony/Core/Scoring/SongScorer.swift), [MuseNeighbours](../../app/Harmony/Core/Scoring/MuseNeighbours.swift), [LibraryView](../../app/Harmony/Features/Library/LibraryView.swift) |
+| 369 + 202 + 77 tests, Swift = Python to 10⁻⁶, 0.14 / 0.34 / 0.54 s against 2 s | Report §VII-A and §VII-G, `ml/make_figures.py` (`LATENCY`) |
+| Pilot: 21 queues, 15 of 21 fit, 0.20 early skips, 217 of 220 hours, 33 of 41 answers, 0.76 against 0.58, +0.18 [−0.03, 0.38] | Report §VII-H and Table X, [protocol](../pilot-protocol.md), [analysis](../../ml/pilot_analysis.py) |
+| Stress offset 0.775 against 0.560; confidence gate 0.828 against 0.776; minute-level network 1 of 5 folds; on-phone retraining lost 5 of 5 | Report §VII-E (tracks M2, M7, M4, M8) |
+| Demo labels and seeded history | [HomeView](../../app/Harmony/Features/Home/HomeView.swift), [CheckInTexts](../../app/Harmony/Features/Home/CheckInTexts.swift), [PlayerView](../../app/Harmony/Features/Player/PlayerView.swift), [LibraryView](../../app/Harmony/Features/Library/LibraryView.swift), [Settings pages](../../app/Harmony/Features/Settings/SettingsPages.swift), [AnswersCard](../../app/Harmony/Features/Settings/AnswersCard.swift), [YourWeekView](../../app/Harmony/Features/Settings/YourWeekView.swift), [DemoMode](../../app/Harmony/App/DemoMode.swift) |
 
 ## Rehearsal and evidence still to validate
 
-- Run the four-minute-forty-second demo on the actual iPhone and projection setup. Verify current watch data, the playback jump, the fit prompt, the MuSe share shown in Library, the matched-answers card in Your week, and the time required to switch projection. The screen paths were checked against Swift source.
-- The pilot numbers on slide 9 match the report (§VII-H, Table X) and `ml/pilot_analysis.py` on the export of Dec. 2; recheck them if the report changes. Ask the participant to confirm the recorded device-update observation if the class expects first-hand testimony. No outcome comparison is inferred from the upgrade.
-- Check the spoken pace with the presenter. The script assigns one narrator, as in the previous version, and leaves timed space for app actions.
+- Run the 4:30 demo on the actual iPhone and projection setup (TODO 4.13 stays open until then). Check these points:
+  - the MuSe share and library size quoted in the Library step, and the artist to search;
+  - the playback jump and the fit prompt;
+  - the two-curve card in About & privacy and the matched-answers card in Your week (each needs 6 check-ins in 14 days);
+  - the time needed to switch the projection.
+- Record the demo on the final build. CSE 406 recommends a pre-recorded demo and asks for the video on the LMS.
+- Check the spoken pace with the presenter: 1,786 words, at most about 136 words a minute outside the demo.
 
 ## Completed checks
 
-- The final GitHub check returned the same `main` revision as the initial fetch. The local branch and the previous script commit were preserved.
-- The ten slides and the hidden backup were rendered to images from the generated file, with the Aptos font shipped with Office, and checked for overflow. This version has not yet been opened in PowerPoint itself: open it once before the talk.
-- The PowerPoint archive and the hidden-slide flag passed validation. The ten sets of speaker notes and the demo wording were checked against the shared source. The timeline is contiguous and totals 15:00, with 4:40 assigned to the demo.
+- `build.py` asserts a contiguous timeline that ends at 15:00, with a demo of 5 minutes or less (4:30 here).
+- Every number in the speech and on the slides was checked against `docs/main.tex` (§VII, Table X), the blog and `ml/make_figures.py`.
+- Every demo label was found in the Swift sources:
+  - Watch up to date, Energy right now?;
+  - How stressed are you right now?, How does right now feel?;
+  - found in MUSE., Title or artist;
+  - Up next, Goal, Did it fit?, What counts now, Back to player;
+  - About & privacy, Your answers, Watch only, With your answers;
+  - Your week, Harmony matched, Your energy over the day.
+- The eleven slides and the hidden backup were drawn to PNG from the generated file with the Aptos fonts shipped with PowerPoint, and checked for overflow and overlap. Only the arrow glyphs exceed their boxes, by a few pixels. The circled digits ① ② ③ are not in Aptos and fall back to another font. This version has not yet been opened in PowerPoint itself: open it once before the talk.
 
 ## Edit and regenerate
 
-[presentation.json](presentation.json) is the shared source for speech, timelines, and action cues. [demo-preflight.txt](demo-preflight.txt) holds setup and fallback instructions. [build.py](build.py) contains the editable PowerPoint diagrams, including the architecture adapted from Submission C §V-A, Fig. 3. The plots on slides 4 and 6 are drawn in PowerPoint shapes using the blog’s Tables IV and VI. The original [benchmark figure](../figures/eval.svg) and [learning replay](../figures/learning.svg) remain the reference. Edit the slide data and annotations in `build.py`. Backup images come from [the existing blog captures](../blog/).
+- [presentation.json](presentation.json) is the shared source for speech, timelines and action cues.
+- [demo-preflight.txt](demo-preflight.txt) holds the setup and fallback instructions.
+- [build.py](build.py) contains the editable PowerPoint diagrams and charts, including the architecture adapted from Submission C §V-A, Fig. 3. The plots are PowerPoint shapes drawn from the blog's Tables IV and VI, Table VII, the latency data and the report's Table X. Edit the slide data and annotations in `build.py`.
+- `DEMO_AFTER` sets which slide the demo follows.
+- The backup images come from [the existing blog captures](../blog/).
 
 ```powershell
 python -m pip install python-pptx==1.0.2
 python docs/presentation/build.py
 ```
 
-This regenerates `Harmony.pptx`, `oral-script.md` and `demo-guide.md`. The normal show has ten slides and a hidden backup. All ten regular slides include presenter notes, with the live-demo cues in slide 1.
+This regenerates `Harmony.pptx`, `oral-script.md` and `demo-guide.md`. The normal show has eleven slides and a hidden backup. All eleven regular slides include presenter notes, with the live-demo cues on slide 2.
