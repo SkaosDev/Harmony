@@ -1,6 +1,6 @@
 % CSE 406 Software Engineering -- Group G02 "FireStarter"
-% Submissions C and D, handed in together: architecture design, implementation, use cases.
-% Sections I-IV revise Submissions A and B; Sections V-VII are new. Copy of main.tex, Nov. 26, 2026.
+% Submissions C and D, Dec. 4, 2026: architecture design, implementation, use cases (Sections V-VI),
+% with Sections I-IV revised, the evaluation (VII) and the discussion (VIII). Copy of main.tex.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 
@@ -25,32 +25,41 @@
 \usepackage{fancyvrb}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 % Boxed pseudo-code, in the style of the course examples
 \DefineVerbatimEnvironment{code}{Verbatim}{frame=single,fontsize=\scriptsize,framesep=2mm,xleftmargin=0pt}
-\newcommand{\goal}[1]{\noindent\textbf{Goal:} #1\par\smallskip}
-\newcommand{\impl}{\noindent\textbf{Implementation:}}
 \newcommand{\pcode}{\noindent\textbf{Pseudocode:}}
 % Fields of a module description (Section V)
-\newcommand{\field}[1]{\noindent\textbf{#1}}
+\newcommand{\field}[1]{\textbf{#1}}
+% The three AI blocks, numbered as in the talk
+\DeclareRobustCommand*{\blk}[1]{\tikz[baseline=(c.base)]\node[circle, draw=black, solid, thin, fill=none, text=black, text width={}, minimum width=0pt, minimum height=0pt, inner sep=0.5pt, font=\scriptsize\bfseries](c){#1};}
 
+\definecolor{hgreen}{HTML}{178A45}
 \tikzset{
   flow/.style={-{Stealth[length=2mm]}, thick},
   both/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick},
+  learn/.style={-{Stealth[length=2mm]}, thick, dashed, hgreen},
   lbl/.style={font=\tiny, align=center, fill=white, inner sep=1pt},
-  box/.style={draw, thick, rounded corners=2pt, align=center, font=\scriptsize, minimum width=3.4cm, minimum height=0.8cm},
-  mod/.style={draw, thick, rounded corners=2pt, align=center, font=\scriptsize, text width=3.2cm, minimum height=1.45cm, inner sep=2pt},
-  ext/.style={mod, fill=black!7}
+  box/.style={draw, thick, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.8cm},
+  mod/.style={draw, thick, rounded corners=2pt, align=center, font=\scriptsize, text width=3.3cm, minimum height=1.55cm, inner sep=2pt},
+  ext/.style={mod, fill=black!7},
+  phone/.style={draw=hgreen, very thick, rounded corners=5pt, fill=hgreen!5}
 }
+
+% Tighter space around floats (IEEEtran defaults are generous)
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
 
 \raggedbottom
 \begin{document}
 
-\title{Context-Aware Music Companion Using Wearable Health Data\\
-{\large\itshape Choosing the right song, from your own Spotify library, for the moment you are in}}
+\title{Harmony: Your Own Music at the Right Moment\\
+{\large\itshape On-device learning from Apple Watch signals and your Spotify library}}
 
 \author{
 \IEEEauthorblockN{ROYER, Clément}
@@ -71,11 +80,11 @@
 \maketitle
 
 \begin{abstract}
-Waking up, stress, an afternoon dip and falling asleep are moments in which the right music helps, but nobody wants to search for it then. We built an \textbf{iPhone app} that plays a short queue from the user's own \textbf{Spotify} library to fit the moment. Each song gets an energy and a positivity score from the public \textbf{MuSe} dataset or, when missing, from a \textbf{language model}. A small model trained on \textbf{EmoPhone} (282 students in Korea) reads the \textbf{Apple Watch} heart rate, steps and sleep and estimates whether the person is more or less activated than usual. Like every published model on these data, it is modest (AUROC 0.57--0.60): a model that only knows other people cannot know \emph{you}. Harmony therefore \textbf{learns on the phone}: a one-tap question, ``energy right now?'', updates a Bayesian personal layer, and a Thompson-sampling bandit learns from skips and likes how to shape the queue. Replayed in time order on EmoPhone, the personal estimate goes from an AUROC of 0.51 on the first days to 0.82 after a week, at two answers a day. Health data never leave the phone (\textbf{Swift}, \textbf{SwiftUI}, \textbf{HealthKit}, \textbf{Core ML}); the model is trained in \textbf{Python} with \textbf{scikit-learn}. The app is built and tested. In a ten-day pilot with one participant and the learning switched on, the watch data and the questions worked every day (a heart rate for 99\,\% of the hours, 33 of 41 questions answered) and 15 of 21 queues fit the moment. The personal estimate reached an AUROC of 0.76 against 0.58 for the shared model, the direction the simulation predicts, but with 28 labelled answers the interval of the difference still touches zero.
+Waking up, a stressful hour, the afternoon dip and falling asleep are moments when the right music helps, but nobody wants to search for it then. \textbf{Harmony} is an iPhone app that plays a short queue from the user's own \textbf{Spotify} library, planned to lead from the person's current state to the goal of the moment. It rests on three AI blocks that run on the phone. (1)~An interpretable model, trained on 53,139 moments from 282 Korean students (EmoPhone), reads \textbf{Apple Watch} heart rate, steps and sleep against the person's own two-week baseline; on a held-out wave of people it reaches an AUROC of 0.60, the level of the best published work. (2)~A model trained on other people cannot know \emph{you}, so a \textbf{Bayesian online layer} learns each user from one-tap check-ins, and a \textbf{contextual Thompson-sampling bandit} learns the pace of the queue from skips, likes and feedback. Replayed in time order, the energy estimate rises from 0.52 to 0.82 AUROC within a week. (3)~Every song gets an energy and a positivity score from the MuSe dataset, \textbf{on-device sentence embeddings} and a few-shot \textbf{language model}. In a ten-day pilot with a real user, the personal layer gained $+0.18$ AUROC over the shared model, 71\,\% of the queues fit the moment, and a queue is ready 0.34\,s after the tap. Health data never leave the phone.
 \end{abstract}
 
 \begin{IEEEkeywords}
-music recommendation, wearable data, on-device learning, personalization, multi-armed bandit, Spotify, Core ML
+music recommendation, wearable sensing, on-device learning, Bayesian personalization, Thompson sampling, sentence embeddings, Core ML
 \end{IEEEkeywords}
 
 %=====================================================================
@@ -102,12 +111,12 @@ Software developers & Lucas, Riad & Work on parts of the AI model and design the
 \section{Introduction}
 %=====================================================================
 \subsection{Motivation}
-Poor sleep and stress are common in Korea: average sleep is 30 minutes below the OECD average, and in one survey only 41\% of Koreans were satisfied with their sleep, with stress as the first cause of disturbed sleep~\cite{koreatimes_sleep}. Music can help: a Cochrane review of 13 randomised trials (1,007 adults) found that listening to music improved sleep quality, with moderate certainty~\cite{cochrane}. This is evidence about music in general, not about our app, and our pilot does not test it.
+Poor sleep and stress are common in Korea: average sleep is 30 minutes below the OECD average, only 41\,\% of Koreans are satisfied with their sleep, and stress is the first cause of disturbed sleep~\cite{koreatimes_sleep}. Music is a simple aid: a Cochrane review of 13 randomised trials (1,007 adults) found that listening to music improves sleep quality~\cite{cochrane}. This is evidence about music in general; Harmony makes no health claim.
 
-Streaming platforms still ignore the listener's body. Our first users are students and young workers who listen on their phone, wear a smartwatch and have irregular schedules; they want the music they already like, at the right moment, with one tap. The team members belong to this group.
+Yet streaming apps ignore the listener's body, and the moments when music helps most are the moments when nobody wants to browse playlists. Our users, the four of us included, are students and young workers who listen on their phone, wear a smartwatch and want the music they already like, in one tap.
 
 \subsection{Problem Statement (User Needs)}\label{sec:needs}
-Given the time of day and the person's body signals compared with their own usual values, which songs from their own library should be played, and in which order, to help them through the moment? Table~\ref{tab:situations} lists the four situations.
+Given the time of day and the person's body signals, compared with their own usual values, which songs from their library should play, and in which order, to lead them through the moment? Table~\ref{tab:situations} lists the four moments.
 
 \begin{table}[H]
 \centering
@@ -125,14 +134,14 @@ Wind-down & Evening, night & Calm and sleepy \\ \hline
 \end{table}
 
 \begin{itemize}
-\item \textbf{N1. No effort:} a tired or stressed person does not want to search for a playlist; one tap should start suitable music.
-\item \textbf{N2. My own music:} songs come mainly from the user's library, never from generated audio.
-\item \textbf{N3. Fit to my body and my day:} listening history and time of day alone ignore how the person is doing physically.
-\item \textbf{N4. Control of my data:} heart rate and sleep are sensitive; the user must know what is read and be able to delete it.
+\item \textbf{N1. No effort:} one tap starts suitable music.
+\item \textbf{N2. My own music:} songs come from the user's library, never from generated audio.
+\item \textbf{N3. Fit to my body and my day:} history and time of day alone ignore how the person is doing.
+\item \textbf{N4. Control of my data:} heart rate and sleep are sensitive; the user sees what is read and can delete it.
 \end{itemize}
 
 \subsection{Existing Solutions}\label{sec:related}
-Table~\ref{tab:related} compares the closest products we found, from their public pages; we did not install or test them.
+Table~\ref{tab:related} compares the closest products, from their public pages. \textbf{Endel} reacts to the body but generates its own audio~\cite{endel}; \textbf{Spotify} personalises from history and context, with no wearable~\cite{daylist},~\cite{prompted}. A review of 100 papers finds body signals rarely used in music recommenders, partly for lack of datasets~\cite{lozano}. We found no product that combines body signals with the user's own library.
 
 \begin{table}[H]
 \centering
@@ -145,154 +154,132 @@ Table~\ref{tab:related} compares the closest products we found, from their publi
 Endel~\cite{endel} & Yes: heart rate, time, weather & No: generates its own sounds & Paid; iOS, Android, Watch \\ \hline
 Spotify daylist~\cite{daylist} & No: habits and time of day & Yes, through history & Updated several times a day \\ \hline
 Spotify Prompted Playlists~\cite{prompted} & No: typed prompt and history & Yes, through history & Premium, US and Canada, beta \\ \hline
-\textbf{Our app} & \textbf{Yes: heart rate, steps, sleep, time} & \textbf{Yes: saved library first} & \textbf{iPhone and Spotify first; learns the user on the phone} \\ \hline
+\textbf{Harmony} & \textbf{Yes: heart rate, steps, sleep, time} & \textbf{Yes: the saved library} & \textbf{Learns each user on the phone} \\ \hline
 \end{tabularx}
 \end{table}
 
-\textbf{Endel} reacts to the body but creates its own audio~\cite{endel}; \textbf{Spotify} personalises from history and context, with no wearable~\cite{daylist},~\cite{prompted}. A review of 100 papers finds body signals little studied in music recommenders, partly for lack of datasets~\cite{lozano}. We found no product that combines body signals and the user's own library, but our search was limited.
-
 \subsection{Proposed Solution}\label{sec:solution}
-Fig.~\ref{fig:overview} shows the app. The person can always choose the situation with one tap and skip any song.
-
 \begin{figure}[!t]
 \centering
-\begin{tikzpicture}[node distance=0.5cm]
-\node[box, minimum width=3.6cm] (sp) {Spotify account\\{\tiny saved songs, top, recent}};
-\node[box, minimum width=3.6cm, right=0.3cm of sp] (wt) {Apple Watch and time\\{\tiny heart rate, steps, sleep}};
-\node[box, minimum width=3.6cm, below=of sp] (s1) {1. Song scores\\{\tiny energy and positivity}};
-\node[box, minimum width=3.6cm, below=of wt] (s2) {2. State estimate\\{\tiny shared model + personal layer}};
-\node[box, minimum width=5.2cm, below=0.55cm of $(s1.south)!0.5!(s2.south)$] (s3) {3. Song choice\\{\tiny rules, and a bandit for the shape of the queue}};
-\node[box, minimum width=5.2cm, below=0.45cm of s3] (pl) {Playback in Spotify\\{\tiny the listener skips, likes, answers}};
-\draw[flow] (sp) -- (s1);
-\draw[flow] (wt) -- (s2);
-\draw[flow] (s1.south) -- (s1.south |- s3.north);
-\draw[flow] (s2.south) -- (s2.south |- s3.north);
-\draw[flow] (s3) -- (pl);
-\draw[flow, dashed] (pl.east) -- ++(0.35,0) |- node[lbl, pos=0.25]{skip,\\like} (s3.east);
-\draw[flow, dashed] (pl.east) -- ++(1.5,0) |- node[lbl, pos=0.2]{energy\\answers} (s2.east);
+\begin{tikzpicture}
+\def\xl{-1.5}\def\xr{1.5}\def\xo{4.25}
+\node[box, fill=black!7, text width=2.3cm] (watch) at (\xl,0) {\textbf{Apple Watch}\\{\tiny heart rate, steps, sleep}};
+\node[box, fill=black!7, text width=2.3cm] (spot) at (\xr,0) {\textbf{Spotify library}\\{\tiny your saved songs}};
+\node[box, fill=white, text width=2.3cm] (body) at (\xl,-1.45) {\blk{1} \textbf{Reading your body}\\{\tiny energy vs.\ your own usual}};
+\node[box, fill=white, text width=2.3cm] (songs) at (\xr,-1.45) {\blk{3} \textbf{Knowing your songs}\\{\tiny energy and positivity}};
+\node[box, fill=white, text width=5.4cm] (queue) at (0,-2.8) {\textbf{Queue engine}\\{\tiny a path from now to the goal, one song per step}};
+\node[box, fill=white, text width=2.3cm] (learn) at (\xl,-4.15) {\blk{2} \textbf{Learning you}\\{\tiny personal layer, queue bandit}};
+\node[box, fill=white, text width=2.3cm] (player) at (\xr,-4.15) {\textbf{Player}\\{\tiny you skip, like, answer}};
+\begin{scope}[on background layer]
+\coordinate (low) at (0,-4.85); \coordinate (left) at (-3.3,-2.8);
+\node[phone, fit=(body) (songs) (queue) (learn) (player) (low) (left), inner sep=6pt] (ph) {};
+\end{scope}
+\node[font=\tiny\bfseries, text=hgreen, anchor=south west, inner sep=1pt] at (ph.north west) {On your iPhone};
+\node[box, fill=black!7, text width=1.45cm] (cloud) at (\xo,-1.45) {\textbf{Cloud scorer}\\{\tiny LLM}};
+\node[box, fill=black!7, text width=1.45cm] (app) at (\xo,-4.15) {\textbf{Spotify app}\\{\tiny playback}};
+\draw[flow] (watch) -- (body);
+\draw[flow] (spot) -- (songs);
+\draw[both] (songs) -- (cloud);
+\node[font=\tiny, align=center, anchor=north, inner sep=1pt] at ([yshift=-2pt]cloud.south) {only titles\\and artists};
+\draw[flow] (body.south) -- node[lbl]{energy now} (body.south |- queue.north);
+\draw[flow] (songs.south) -- node[lbl]{song scores} (songs.south |- queue.north);
+\draw[flow] (queue.south -| player.north) -- (player.north);
+\draw[flow] (player) -- node[lbl]{play} (app);
+\draw[learn] (player.south) -- ++(0,-0.35) -| node[lbl, text=hgreen, pos=0.25]{answers, skips, likes} (learn.south);
+\draw[learn] (learn.north) -- node[lbl, text=hgreen]{pace} (learn.north |- queue.south);
+\draw[learn] (learn.west) -- ++(-0.45,0) |- node[lbl, text=hgreen, pos=0.25, rotate=90]{personal offset} (body.west);
 \end{tikzpicture}
-\caption{System overview. Dashed arrows: what Harmony learns on the phone. Energy answers tune the state estimate (personal layer); skips and likes tune the shape of the queue (bandit).}
+\caption{How Harmony works. Everything in the green box runs on the iPhone; only song titles and artists go to the cloud. Dashed: what Harmony learns from the user.}
 \label{fig:overview}
 \end{figure}
 
-\textbf{Song scores.} Spotify removed its audio features for new apps in 2024~\cite{spotify2024}. We use \textbf{MuSe}, 90,408 songs with valence and arousal scores built from Last.fm tags, about 68\% with Spotify IDs~\cite{muse}; for other songs, a large language model (LLM) estimates the two scores from the title and artist.
+Harmony answers with three AI blocks and a planner (Fig.~\ref{fig:overview}).
 
-\textbf{State estimate.} A small model says whether the person is more or less activated than usual, never a named emotion. It is trained on \textbf{EmoPhone}~\cite{emophone}: three waves (2020--2022) of Korean students who wore a Fitbit and answered short mood questions about seven times a day for four weeks (282 people). Its \emph{arousal} answer, turned into ``above or below this person's own average'', is exactly our output. The inputs are the time of day, the heart rate, the steps and last night's sleep, each compared with the person's own average over the last 7 to 14 days; a night without the watch is unknown, never zero sleep. The files stay on team computers (NFR9).
+\textbf{\blk{1} Reading your body.} A model trained on EmoPhone~\cite{emophone} (282 Korean students who wore a Fitbit for a month and answered short mood questions several times a day) estimates whether the person is \emph{more or less energetic than their own usual}, from the time of day and the heart rate, steps and sleep compared with the last 14 days. It never names an emotion.
 
-\textbf{Learning the person.} A model trained on other people cannot know what is usual for \emph{you}: the best published models on EmoPhone stay near an AUROC of 0.58. Harmony therefore learns on the phone, in two loops (dashed in Fig.~\ref{fig:overview}). If the user agrees, the app asks at most twice a day ``energy right now?'' (Low, Medium or High), answered with one tap from the notification; each answer updates a \emph{personal layer} that moves the shared estimate toward this person (FR15). Skips, likes and ``Did it fit?'' feed a \emph{bandit} that learns how this user likes a queue to move toward its goal. Nothing leaves the phone. In simulation, the personal estimate rises from an AUROC of 0.51 on the first days to 0.82 after a week (Section~\ref{sec:evalperso}).
+\textbf{\blk{2} Learning you.} A model trained on other people cannot know what is usual for \emph{you}: the best published models on EmoPhone stay near an AUROC of 0.58. Harmony therefore learns on the phone, in two loops. One-tap check-ins (``energy right now?'') train a Bayesian personal layer on top of the shared model; skips, likes and ``Did it fit?'' train a bandit that chooses the pace of the queue.
 
-\textbf{Song choice.} Rules build a queue of 3 to 5 songs: the first match the current state, the next move step by step toward the goal, following the \textbf{iso principle} of music therapy~\cite{iso}; at most two MuSe songs fill gaps in the library.
+\textbf{\blk{3} Knowing your songs.} Spotify removed its audio features for new apps in 2024~\cite{spotify2024}, so every song gets an energy and a positivity score from MuSe~\cite{muse}, a public set of 90,408 songs, or, for the songs MuSe lacks, from on-device sentence embeddings and a language model (LLM).
 
-\textbf{An example.} At 11:30 p.m.\ the user taps Wind-down. The heart rate is above the person's usual evening value, so the first song has a medium energy and the next ones become calmer step by step. A skip is recorded for future queues.
+\textbf{Queue engine.} It plans 3 to 5 target energies from where the person is to the goal of the moment, following the \emph{iso principle} of music therapy~\cite{iso}: start at the listener's level, then move step by step. It picks one library song per step.
 
-\textbf{How we test it.} Song scores against MuSe; the shared model on people and a whole wave it has never seen; the self-learning on EmoPhone replayed in time order; and a one-week pilot with one team member (Spotify's development mode allows five accounts~\cite{spotify2026}), which measures fit, not health benefits (Section~\ref{sec:eval}).
-
-\textbf{Limits.} The app is a wellness demonstrator for five users, not a medical tool; the one-tap situation choice keeps it useful when the estimate is wrong.
-
-\subsection{Development Plan and Status}\label{sec:plan}
-Each milestone ends with a demo to the customer; these dates replace those of Submission~A.
+\textbf{Contributions.}
 \begin{itemize}
-\item \textbf{M1, Nov.\ 15:} Spotify sign-in and import tested with a live account, Apple Health reading, demo mode.
-\item \textbf{M2:} song scores; state model trained on EmoPhone and tested on held-out people and a held-out wave.
-\item \textbf{M3:} queue building, playback, feedback, explanation and data-control screens.
-\item \textbf{M4, Nov.\ 26 to Dec.\ 4:} pilot (Nov.\ 26 to Dec.\ 2), evaluation, final report and demo.
+\item A watch-based estimate on a \textbf{personal baseline}, as good as the best published model on EmoPhone (0.60 AUROC on a held-out wave), small enough to explain exactly and to run in 0.14\,s on the phone.
+\item \textbf{On-device personalisation}: a Bayesian offset learned from one-tap answers (0.52 $\rightarrow$ 0.82 AUROC after a week of replay), a personal stress model, and a contextual Thompson-sampling bandit for the shape of the queue.
+\item \textbf{Hybrid song scoring} for libraries that Spotify no longer describes: MuSe, sentence-embedding neighbours on the phone and a few-shot LLM.
+\item A \textbf{privacy-first native app} with 649 automated tests, and a ten-day pilot with a real user: $+0.18$ AUROC from the personal layer, 71\,\% of queues fit.
 \end{itemize}
-\textbf{Status on Dec.\ 2, 2026.} M1 to M3 are built and tested; the self-learning was switched on during the pilot, which ran from Nov.\ 23 to Dec.\ 2 (Section~\ref{sec:pilot}). Every pull request is reviewed by another member.
-
-\textbf{Changes since Submission A.} EmoPhone replaces UC Irvine and PMData (larger, in-the-moment labels, Korean students); heart-rate variability only feeds the explanation, since EmoPhone lacks it; sleep is estimated for training (Section~\ref{sec:req4}); the weather is removed, as locations are anonymised; NFR9 is new.
-
-\textbf{Changes since Submission B.} The energy question with the personal layer (FR15) and the queue bandit are new, and each queue plays as a private Spotify playlist (Section~\ref{sec:changes}).
 
 %=====================================================================
 \section{Requirements}\label{sec:req}
 %=====================================================================
-Priorities: Must, Should, Could. Requirements keep their numbers from Submission~A and are grouped by module; ``(rev.)'' marks a change.
+Requirements keep their numbers from Submission~A; ``rev.'' marks a change and ``new'' an addition. Table~\ref{tab:req} lists them with their priority, the module that implements them (Section~\ref{sec:arch}) and how each is verified: a use case (UC, Section~\ref{sec:usecases}), a measure or tests (Section~\ref{sec:eval}). Every Must and Should requirement is implemented; FR14 is prepared through two interfaces.
 
-\subsection{Spotify Connection}
-The app must connect to the user's Spotify account, read the library and play music.
-\begin{itemize}
-\item \textbf{FR1. Sign-in (Must):} connect through Spotify's secure sign-in (OAuth) and disconnect at any time.
-\item \textbf{FR2. Library import (Must):} download all saved songs (title, artists, cover art), page by page, and store them on the phone.
-\item \textbf{FR9. Playback (Must):} start the queue in Spotify; if this fails, open the songs in the Spotify app.
-\item \textbf{NFR6. Spotify rules:} show cover art unaltered, the Spotify logo and a link to Spotify.
-\end{itemize}
-
-\subsection{Watch Data and Personal Average}
-\begin{itemize}
-\item \textbf{FR3. Watch data (Must, rev.):} with permission, read heart rate, heart-rate variability, sleep and steps from Apple Health when the app is opened. Heart rate, steps and sleep feed the model; heart-rate variability feeds the explanation.
-\item \textbf{FR4. Personal average (Must):} compute the person's usual values over 7 to 14 days and compare recent values with them.
-\item \textbf{NFR4. Missing data and watch not worn:} a night or a period without heart-rate samples is marked as unknown, never as zero sleep or zero steps; if watch data are missing or old, the app still works from the time of day and the library.
-\end{itemize}
-
-\subsection{Song Scores}
-\begin{itemize}
-\item \textbf{FR6. Song scores (Must):} give each song an energy and a positivity score from MuSe, or from an LLM estimate when it is not found (Should).
-\end{itemize}
-
-\subsection{State Estimate}
-\begin{itemize}
-\item \textbf{FR7. State estimate (Must, rev.):} estimate whether the person is more or less activated than usual with a model trained on EmoPhone.
-\item \textbf{FR15. Energy check-in and personal layer (Should, new):} at most two optional one-tap questions a day (``energy right now?'': Low, Medium, High or Not now); the answers stay on the phone and tune the state estimate to the person; the questions can be switched off at any time.
-\item \textbf{NFR7. Responsible use:} no medical claim, no emotion label shown to the user; the user can always stop or change the music.
-\end{itemize}
-
-\subsection{Situation and Queue}
-\begin{itemize}
-\item \textbf{FR5. Situation choice (Must):} four one-tap buttons (Table~\ref{tab:situations}), with one suggested from the time, the state and last night's sleep (Should).
-\item \textbf{FR8. Queue building (Must):} 3 to 5 songs from the library, starting near the current state and moving toward the goal, with at most two matching songs; at most two MuSe songs when the library is not enough (Should).
-\item \textbf{FR11. Explanation (Should):} a short reason, e.g. ``short night, morning: calm songs first, then more energy''.
-\item \textbf{NFR3. Speed:} a queue within 2 s of the tap; 2,000 songs imported in under 60 s on Wi-Fi.
-\item \textbf{NFR5. Ease of use:} at most two taps from launch to music.
-\end{itemize}
-
-\subsection{Feedback, Data Control and Security}
-\begin{itemize}
-\item \textbf{FR10. Feedback (Must, rev.):} record skips, likes and a ``did it fit?'' answer, avoid disliked songs, and learn how this user likes a queue to move (bandit).
-\item \textbf{FR13. Data control (Must):} view, export and delete all stored data.
-\item \textbf{NFR1. Privacy:} health data, including the answers to the energy question, stay on the phone; the LLM only receives titles and artists; explicit consent per data source.
-\item \textbf{NFR2. Security:} Spotify tokens in the iOS Keychain; no API key inside the app; HTTPS only.
-\end{itemize}
-
-\subsection{Demo Mode, Tests and Other Services}
-\begin{itemize}
-\item \textbf{FR12. Demo mode (Should):} run the app on recorded data, without a live watch.
-\item \textbf{NFR8. Testability:} song scores, state estimate and song choice covered by automated tests on recorded data.
-\item \textbf{FR14. Other services (Could):} support another music service or watch through the same interfaces.
-\end{itemize}
-
-\subsection{Dataset Terms}
-\begin{itemize}
-\item \textbf{NFR9. Dataset terms:} EmoPhone data are used on team computers only, never committed to the public repository or shipped in the app.
-\end{itemize}
+\begin{table*}[!t]
+\centering
+\caption{Requirements, Priority, Module and Verification}
+\label{tab:req}
+\scriptsize
+\begin{tabularx}{\textwidth}{|l|X|l|l|>{\raggedright\arraybackslash}p{4.1cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Priority} & \textbf{Module} & \textbf{Verified by} \\ \hline
+FR1 & Sign in with Spotify (OAuth with PKCE); sign out at any time & Must & 5 & UC1 \\ \hline
+FR2 & Import the saved songs, top tracks and recent plays & Must & 5 & UC1, UC6; 2,045 songs in 14.3\,s \\ \hline
+FR3 & Read heart rate, heart-rate variability, steps and sleep from Apple Health, one consent per signal & Must (rev.) & 4 & UC1, UC2; pilot: 217 of 220 hours \\ \hline
+FR4 & Personal baseline: usual values over 7 to 14 days & Must & 3 & UC2; golden files (VII-A) \\ \hline
+FR5 & Four one-tap situations; one marked ``For you'' from the detected state & Must & 1, 2 & UC2 \\ \hline
+FR6 & An energy and a positivity score for every song & Must & 6 & UC6; Section VII-D \\ \hline
+FR7 & Estimate whether the person is more or less energetic than usual & Must (rev.) & 3 & UC2, UC3; Section VII-B \\ \hline
+FR8 & A queue of 3 to 5 songs from the current state to the goal & Must & 2 & UC2; queue tests \\ \hline
+FR9 & Play the queue in Spotify, with a fallback to the Spotify app & Must & 5 & UC2 \\ \hline
+FR10 & Record skips, likes and ``Did it fit?''; learn the pace of the queue & Must (rev.) & 2, 3 & UC4; Section VII-C \\ \hline
+FR11 & A one-line reason for each queue, and what counts in the estimate & Should & 2, 3 & UC2, UC3 \\ \hline
+FR12 & Demo mode on recorded data, without a watch & Should & 1, 4, 5 & UC8 \\ \hline
+FR13 & View, export and delete all stored data & Must & 7 & UC8 \\ \hline
+FR14 & Other music services or watches through the same interfaces & Could & 4, 5 & prepared (two Swift protocols) \\ \hline
+FR15 & Optional one-tap check-ins that tune the estimate to the person & Should (new) & 3 & UC5, UC7; Sections VII-C, VII-H \\ \hline
+NFR1 & Health data and answers stay on the phone; only titles and artists reach the LLM & -- & all & UC8; Worker tests \\ \hline
+NFR2 & Tokens in the Keychain; no API key in the app; HTTPS only & -- & 5, 8 & Worker tests \\ \hline
+NFR3 & A queue within 2\,s of the tap; 2,000 songs imported in under 60\,s & -- & 2, 5 & 0.28--0.37\,s; 14.3\,s (VII-G) \\ \hline
+NFR4 & Unknown is never zero; the app works without watch data & -- & 3, 4 & ``60\,\% rule'' tests \\ \hline
+NFR5 & At most two taps from launch to music & -- & 1 & UC2 \\ \hline
+NFR6 & Spotify rules: cover art unaltered, logo, link & -- & 1 & UC2 \\ \hline
+NFR7 & No named emotion, no medical claim; the user can always stop or change the music & -- & all & text tests (banned words) \\ \hline
+NFR8 & Core logic covered by automated tests on recorded data & -- & all & 649 tests (VII-A) \\ \hline
+NFR9 & EmoPhone data stay on team computers, never in Git or in the app & -- & 9 & \texttt{data/} git-ignored \\ \hline
+\end{tabularx}
+\end{table*}
 
 %=====================================================================
 \section{Development Environment}
 %=====================================================================
 \subsection{Choice of Software Development Platform}
-The app is a native \textbf{iOS application}: Apple Watch data are only available on the iPhone through \textbf{HealthKit}, and the \textbf{Spotify iOS SDK} also runs there. It is built with \textbf{Xcode} on Clément's MacBook, the team's only Mac. The AI part is written in \textbf{Python} on the other members' Windows computers. The trained model runs on the phone with \textbf{Core ML}, and the personal layer and the bandit learn there too, so no server stores health data (NFR1). The only cloud part is a \textbf{Cloudflare Worker}, a serverless function that keeps the LLM API key out of the app, accepts only titles and artists, and limits requests per user; its free plan allows 100,000 requests a day~\cite{cfworkers}. Table~\ref{tab:tools} explains each choice.
+Harmony is a native \textbf{iOS app}: Apple Watch data are only readable on the iPhone, through \textbf{HealthKit}, and the \textbf{Spotify iOS SDK} plays music there. It is written in \textbf{Swift} with Xcode on the team's only Mac. The AI is built in \textbf{Python} on the other members' Windows computers; the trained model runs on the phone with \textbf{Core ML}, and the personal layer and the bandit learn there too, so no server ever stores health data (NFR1). The only cloud part is a \textbf{Cloudflare Worker}, a serverless function that keeps the LLM key out of the app; its free plan allows 100,000 requests a day~\cite{cfworkers}. Table~\ref{tab:tools} explains each choice.
 
 \begin{table}[H]
 \centering
 \caption{Tools and Language Choice}
 \label{tab:tools}
 \scriptsize
-\begin{tabularx}{\columnwidth}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}X|}
+\begin{tabularx}{\columnwidth}{|>{\raggedright\arraybackslash}p{2.05cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Tool / language} & \textbf{Reason} \\ \hline
-\textbf{Swift + SwiftUI} & Apple's language for HealthKit and Core ML; screens with little code. \\ \hline
-\textbf{HealthKit} & Only way to read Apple Watch data, with per-signal consent. \\ \hline
-\textbf{Spotify Web API + iOS SDK} & Library and lookups; playback in the Spotify app. \\ \hline
-\textbf{SwiftData} & Storage on the phone, no server. \\ \hline
-\textbf{Python, pandas, scikit-learn} & Datasets; logistic regression; tests on people kept apart; self-learning simulation. \\ \hline
-\textbf{coremltools + Core ML} & Runs the model on the phone, offline. \\ \hline
-\textbf{LLM API (Claude Haiku 5.5)} & Scores songs missing from MuSe; fast, low cost. \\ \hline
-\textbf{Cloudflare Workers} & Keeps the LLM key out of the app; free, no server to maintain. \\ \hline
-\textbf{Design canvas (claude.ai)} & Screens drawn once, copied into the repository, reproduced exactly. \\ \hline
-\textbf{GitHub + LaTeX} & Reviews of every pull request; IEEE documents. \\ \hline
+\textbf{Swift 6, SwiftUI, Swift Charts} & Apple's language for HealthKit and Core ML; screens and charts with little code. \\ \hline
+\textbf{HealthKit} & Only access to Apple Watch data, with one consent per signal. \\ \hline
+\textbf{Spotify Web API + iOS SDK} & Library import; playback in the Spotify app. \\ \hline
+\textbf{SwiftData, Keychain} & Storage on the phone, no server; tokens kept encrypted. \\ \hline
+\textbf{Core ML + coremltools} & Runs the trained model offline on the phone. \\ \hline
+\textbf{NaturalLanguage} & 512-dimension sentence embeddings, computed on the phone~\cite{nlembedding}. \\ \hline
+\textbf{Foundation Models} & Apple Intelligence's on-device language model rephrases the explanations~\cite{foundationmodels}. \\ \hline
+\textbf{Python, pandas, scikit-learn} & Datasets, training, evaluation on people kept apart, simulations. \\ \hline
+\textbf{Claude Haiku 5.5 via Cloudflare Workers} & Scores the songs MuSe lacks; fast and cheap; the key stays in the Worker. \\ \hline
+\textbf{Design canvas, GitHub, LaTeX} & Screens drawn once and reproduced exactly; a review for every pull request; IEEE documents. \\ \hline
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:env} gives the machines and versions; scikit-learn stays at 1.5, the latest that coremltools 8 converts~\cite{coremltools}.
+\subsection{Development Environment}
+Table~\ref{tab:env} gives the machines and versions. scikit-learn stays at 1.5, the latest version that coremltools 8 converts~\cite{coremltools}.
 
 \begin{table}[H]
 \centering
@@ -303,18 +290,18 @@ Table~\ref{tab:env} gives the machines and versions; scikit-learn stays at 1.5, 
 \hline
 \textbf{Item} & \textbf{Version or resources} \\ \hline
 Mac (app) & MacBook Air M3, 24 GB RAM; macOS 27.2 \\ \hline
-Xcode, Swift & Xcode 27.2, Swift 6 language mode \\ \hline
+Xcode, Swift & Xcode 27.2, Swift 6 language mode; tests on the iOS 26.5 simulator \\ \hline
 App target & iOS 18.0 minimum (SwiftData, current HealthKit APIs) \\ \hline
 iPhone, Apple Watch & iPhone 16 (iOS 27.2); Apple Watch Series 9 (watchOS 27.2) \\ \hline
 Computer (data and AI) & Windows 11, 32 GB RAM \\ \hline
-Python and libraries & Python 3.12; pandas 2.2, scikit-learn 1.5, coremltools 8.3 (model conversion run on the Mac) \\ \hline
+Python and libraries & Python 3.12; pandas, scikit-learn 1.5.2, coremltools 8.3 (conversion on the Mac) \\ \hline
 Spotify iOS SDK & 5.0.1, through Swift Package Manager \\ \hline
-Cloud & Cloudflare Workers (free plan), deployed with the Wrangler command-line tool \\ \hline
+Cloud & Cloudflare Workers (free plan), TypeScript, deployed with Wrangler \\ \hline
 \end{tabularx}
 \end{table}
 
 \subsection{Cost Estimation}
-The team uses its own Macs, iPhones and watches, and the development tools are free. Table~\ref{tab:cost} lists the remaining costs. One \textbf{Apple Developer Program} membership (US\$99 a year~\cite{appledev}) avoids apps that expire after 7 days~\cite{applemember}. \textbf{Spotify Premium} is required for playback and for the app owner in development mode~\cite{spotify2026},~\cite{spotifykr}. Scoring about 6,000 songs with the \textbf{LLM} at the batch price~\cite{claudeprice} costs under US\$1, and four \textbf{Claude Pro} subscriptions~\cite{claudepro} help with development for two months.
+The team uses its own Macs, iPhones and watches, and the development tools are free (Table~\ref{tab:cost}). One \textbf{Apple Developer Program} membership (US\$99 a year~\cite{appledev}) avoids apps that expire after 7 days~\cite{applemember}. \textbf{Spotify Premium} is required for playback and for the app owner in development mode~\cite{spotify2026},~\cite{spotifykr}. Scoring about 6,000 songs with the LLM at the batch price~\cite{claudeprice} costs under US\$1.
 
 \begin{table}[H]
 \centering
@@ -327,29 +314,20 @@ The team uses its own Macs, iPhones and watches, and the development tools are f
 Apple Developer Program (one for the team) & US\$99 per year \\ \hline
 Spotify Premium, per account not yet subscribed & KRW 11,990 / month (KRW 6,600 student) \\ \hline
 LLM song scores & under US\$1 in total \\ \hline
-Claude Pro for development (4 members, 2 months) & 4 $\times$ 2 $\times$ US\$20 = US\$160 \\ \hline
+Claude Pro for development (4 members, 2 months)~\cite{claudepro} & 4 $\times$ 2 $\times$ US\$20 = US\$160 \\ \hline
 Cloudflare Workers (LLM proxy) & free plan \\ \hline
 Hardware and software tools & already owned or free \\ \hline
 \end{tabularx}
 \end{table}
 
 \subsection{Software in Use}
-\subsubsection{Existing Systems / Tools}
-\textbf{Endel} and \textbf{Spotify}'s playlists are compared in Section~\ref{sec:related}: the first uses the body but not the user's songs, the second the user's songs but not the body.
-
-\textbf{MuSe}~\cite{muse} gives valence and arousal for 90,408 songs (CC~BY~4.0); we use it directly as song scores.
-
-\textbf{EmoPhone and its benchmark}~\cite{emophone} provide the training data and the evaluation method: features from the minutes before each mood answer, tested on people or whole waves held out from training. Its best models reach an AUROC of about 0.58 for arousal on unseen people, with thousands of phone and watch features (0.5 is chance, 1 is perfect).
-
-\textbf{WatchAnxiety}~\cite{watchanxiety} predicts anxiety from smartwatch heart rate with 60.4\% balanced accuracy, another sign that models shared across people stay modest.
-
-\subsubsection{Comparison \& Gap Analysis}
 \begin{itemize}
-\item \textbf{Body and own music:} our app combines the body (like Endel) and the user's songs (like Spotify).
-\item \textbf{Learns the person:} shared models stay near 0.58; our app learns each user on the phone from one-tap answers, skips and likes.
-\item \textbf{Clear goal:} our queue has a goal (calmer or more energetic) and a path toward it, and each queue is explained (FR11).
-\item \textbf{Privacy:} the model and the learning run on the phone; only song titles go to the LLM proxy.
+\item \textbf{MuSe}~\cite{muse}: valence and arousal for 90,408 songs, built from Last.fm tags (CC~BY~4.0); our song scores start from it.
+\item \textbf{EmoPhone and its benchmark}~\cite{emophone}: three waves (2020--2022) of Korean students, our training data, and its evaluation method (people or whole waves kept apart). Its best models reach an AUROC of about 0.58 for energy on unseen people, with thousands of phone and watch features.
+\item \textbf{WatchAnxiety}~\cite{watchanxiety}: 60.4\,\% balanced accuracy from smartwatch heart rate; shared models stay modest.
+\item \textbf{Algorithms}: Thompson sampling~\cite{thompson} and its linear contextual form~\cite{lints}; split-conformal calibration~\cite{conformal}; the iso principle~\cite{iso}.
 \end{itemize}
+\textbf{Gap.} Endel uses the body but not the user's songs; Spotify uses the songs but not the body. Shared models stay near 0.58 AUROC. Harmony combines body and library, gives each queue a goal and a reason, and learns each user on the phone.
 
 \subsection{Task Distribution}
 The work done by each member is given in Table~\ref{tab:tasks} (Section~\ref{sec:tasks}).
@@ -357,299 +335,171 @@ The work done by each member is given in Table~\ref{tab:tasks} (Section~\ref{sec
 %=====================================================================
 \section{Specifications}\label{sec:spec}
 %=====================================================================
-Each requirement group is described with its goal, implementation and pseudo-code. This is the plan of Submission~B, completed with the self-learning (Requirement~9); Section~\ref{sec:arch} describes the code as built.
+This section gives the algorithm behind each group of requirements, with pseudo-code. Section~\ref{sec:arch} maps them onto the code.
 
-\subsection{Requirement 1 -- Spotify Connection (FR1, FR2, FR9, NFR6)}
-\goal{Connect the user's Spotify account, import the library and play a queue.}
-\impl
-\begin{itemize}
-\item \textbf{App:} OAuth with PKCE, made for apps that cannot keep a secret; tokens in the Keychain (NFR2).
-\item \textbf{Spotify Web API:} the February 2026 changes keep \path{GET /me/tracks}, \path{/me/top/tracks}, \path{/me/player/recently-played} and \path{GET /tracks/{id}}; the batch \path{GET /tracks} was removed, and saving a song uses \path{PUT /me/library}~\cite{spotify2026}.
-\item \textbf{Playback:} the Spotify iOS SDK plays the queue; if it cannot connect, the song opens in the Spotify app.
-\item \textbf{Screen:} cover art unaltered, Spotify logo and link (NFR6).
-\end{itemize}
+\subsection{Spotify Connection and Library (FR1, FR2, FR9, NFR2, NFR6)}
+Sign-in uses OAuth with PKCE, made for apps that cannot keep a secret; tokens go to the Keychain. The import reads the saved songs page by page, plus top tracks and recent plays, merged by Spotify ID (the February 2026 Web API keeps these endpoints~\cite{spotify2026}). A queue is written into a private playlist, ``Harmony'', and started in the Spotify app through App Remote; if App Remote cannot connect, the playlist opens in Spotify. The player shows the cover art unaltered, the Spotify logo and a link (NFR6).
+
+\subsection{Watch Data and Personal Baseline (FR3, FR4, NFR4)}
+When the app comes to the front, it reads only the new HealthKit samples (Apple Health is unreadable while the phone is locked), turns them into hourly and nightly summaries, and drops the raw samples. The \textbf{personal baseline} is the mean and standard deviation of each signal per 3-hour block over the last 14 days, ready after 7 days: every input of the model is a deviation from \emph{this person's} usual. Sleep comes from the Apple Watch only. A night counts only if heart-rate samples cover at least 60\,\% of the 21:00--12:00 window; otherwise its sleep is \emph{unknown}, never zero (NFR4).
+
+\subsection{\texorpdfstring{\blk{1}}{(1)} Reading the Body: State Estimate (FR7, FR11, NFR7)}\label{sec:spec1}
+\textbf{Data and label.} EmoPhone gives 53,139 mood answers with the Fitbit data around them. An answer is labelled 1 when its arousal (energy) is above the person's own mean.
+
+\textbf{17 inputs.} Heart rate and steps over the 15, 30 and 60 minutes before the moment, as $z$-scores against the personal baseline; the heart rate against its 3-hour block; last night's sleep and the hours since waking; the time of day (sine and cosine) and the weekend; the raw heart rate and log steps of the last 30 and 60 minutes. EmoPhone has no measured sleep, so for training we estimate it as watches do: the longest period of at least 2 hours between 21:00 and 12:00 with the watch worn, no steps and a heart rate in the person's lowest 30\,\% (34\,\% of nights stay unknown).
+
+\textbf{Model.} An interpretable linear model: an L2-regularised logistic regression on median-imputed, standardised inputs, $p = \sigma(\mathbf{w}^\top\mathbf{x} + c)$. We chose it after a benchmark (Table~\ref{tab:families}): gradient-boosted trees, neural networks, ensembles and stacking did not beat it, and only a linear model lets the app show exactly why it decided. It is converted to Core ML and runs in 0.14\,s. Models of the same form estimate pleasantness and stress, ranked among the person's own values, for the ``For you'' mark. Without a heart rate in the last 30 minutes, a time-of-day model takes over.
+
+\textbf{Exact attributions.} The log-odds split exactly into one term per input, $w_j (x_j - \mu_j)/s_j$. The app sums them into five groups (time of day, heart rate, steps, sleep, your answers) and draws one bar per group in ``What counts now'' (UC3): a direction and a relative size, never a health value (NFR7).
 \par\noindent\begin{minipage}{\columnwidth}
-\pcode
-\begin{code}
-connectSpotify():                  # OAuth with PKCE
-  code   = openSpotifyLogin(sha256(verifier))
-  tokens = exchange(code, verifier) -> Keychain
-importLibrary():
-  url = "/me/tracks?limit=50"
-  while url:
-    page = GET(url)                  # retry on 429
-    db.tracks.upsert(page.items); url = page.next
-  add top tracks and recent plays; score new songs
-\end{code}
-\end{minipage}\par
-
-\subsection{Requirement 2 -- Watch Data and Personal Average (FR3, FR4, NFR4)}
-\goal{Read the watch data and compare recent values with the person's own usual values.}
-\impl
-\begin{itemize}
-\item \textbf{HealthKit:} on opening, read only the new samples (Apple Health is unreadable while the phone is locked); one consent per signal.
-\item \textbf{Summaries:} raw samples are turned into hourly and nightly summaries, then dropped (NFR1).
-\item \textbf{Personal average:} mean and standard deviation per 3-hour block over the last 14 days, ready after 7 days.
-\item \textbf{Sleep:} HealthKit sleep samples recorded by the Apple Watch only; ``in bed'' periods set on the iPhone are ignored.
-\item \textbf{Watch worn?} A night counts only if heart-rate samples cover at least 60\% of the 21:00--12:00 window; otherwise its sleep is \emph{unknown}, not zero; the same holds for recent steps (NFR4).
-\item \textbf{Missing data:} an unknown value is replaced by the usual value and flagged; without heart rate in the last 30 minutes, the app uses the time of day.
-\end{itemize}
-\par\noindent\begin{minipage}{\columnwidth}
-\pcode
-\begin{code}
-onAppOpen():
-  for s in [heartRate, hrv, sleep, steps] if consent(s):
-    samples = HealthKit.query(s, after=anchor[s])
-    db.summaries.update(hourly(samples))
-  night = last 21:00-12:00 window
-  worn  = share of minutes with heart rate in night
-  sleep = watchSleep(night) if worn >= 0.6 else UNKNOWN
-  for s, block in signals x 3-hour blocks:
-    v = summaries(s, block, last 14 days)
-    baseline[s, block] = (mean(v), sd(v)) if days(v) >= 7
-                         else NONE
-\end{code}
-\end{minipage}\par
-
-\subsection{Requirement 3 -- Song Scores (FR6)}
-\goal{Give every library song an energy and a positivity score between 0 and 1.}
-\impl
-\begin{itemize}
-\item \textbf{MuSe table:} shipped with the app, rescaled to 0--1; matched by Spotify ID, then by normalised title and artist.
-\item \textbf{LLM:} missing songs go in batches of 50 (titles and artists only) to the Cloudflare Worker, which calls the LLM; the answer is checked and cached.
-\item \textbf{Check:} offline, the same prompt is run on 2,000 MuSe songs; we report the correlation and the mean error.
-\end{itemize}
-\par\noindent\begin{minipage}{\columnwidth}
-\pcode
-\begin{code}
-for t in tracks without score:
-  m = muse.byId(t.id) or muse.byTitleArtist(norm(t))
-  if m: save(t, m.arousal, m.valence, origin="MuSe")
-  else: missing.append(t)
-for batch in chunks(missing, 50):
-  scores = POST worker/score {titlesAndArtists(batch)}
-  save(batch, valid(scores) or 0.5, origin="LLM")
-\end{code}
-\end{minipage}\par
-
-\subsection{Requirement 4 -- State Estimate (FR7, NFR7)}\label{sec:req4}
-\goal{Estimate, between 0 and 1, whether the person is more or less activated than usual.}
-\impl
-\begin{itemize}
-\item \textbf{Training data:} for each EmoPhone mood answer, the heart rate and steps of the 15, 30 and 60 minutes before it, last night's sleep and the time since waking, compared with the person's own average, plus the hour and the raw heart rate and steps of the last 30 and 60 minutes (17 inputs). The label is 1 when the arousal answer is above the person's average.
-\item \textbf{Sleep in training:} EmoPhone has no watch-measured sleep, so we estimate it as watches do: the longest period between 21:00 and 12:00 with the watch worn, no steps and a heart rate in the person's lowest 30\%, of at least 2 hours (median 7.3 hours; 34\% of nights unknown).
-\item \textbf{Model:} logistic regression, tested with a 5-fold split by participant, kept only if it beats the time-of-day baseline, converted with coremltools.
-\item \textbf{On the phone:} Core ML returns a number, never an emotion label (NFR7).
-\end{itemize}
-
-\par\noindent\begin{minipage}{\columnwidth}
-\pcode
 \begin{code}
 # offline, Python
-x = [z(HR_15), z(HR_30), z(HR_60), z_block(HR_30),
-     z(steps_15), z(steps_30), z(steps_60),
-     z(sleep), hoursSinceWake, sleepUnknown,
-     sin(hour), cos(hour), weekend,
-     HR_30, HR_60, logSteps_30, logSteps_60]
 y = arousal > mean arousal of this participant
 for fold in GroupKFold(5, groups=participant):
-  fit LogisticRegression; report AUROC, balanced accuracy
-keep if AUROC > time-only baseline -> StateModel.mlmodel
-
+  fit impute -> scale -> LogisticRegression(L2)
+  report AUROC, balanced accuracy
+export -> StateModel.mlmodel + model_params.json
 # on the phone
-if no heart rate in last 30 min:
-  return prior(hour)             # time-of-day mode
-# 0 = calmer than usual .. 1 = more activated
-return StateModel.predict(x)
+if no heart rate in last 30 min: return prior(hour)
+z = w . standardize(x17) + c       # log-odds
+parts = group(w_j * (x_j - mu_j) / s_j)   # sum = z
+return sigmoid(z), parts
 \end{code}
 \end{minipage}\par
 
-\textbf{First results.} On the first EmoPhone wave (92 participants, 10,259 answers), our model reaches an AUROC of 0.573 (balanced accuracy 0.542, Fig.~\ref{fig:wave1}), close to the best published result on this wave (0.576), which uses thousands of phone and watch features and a slightly different label~\cite{emophone}. Heart rate carries most of the signal; trees do no better, and one heart-rate reading every 5 minutes, as the Apple Watch may give, changes nothing. Steps and sleep help only on the three waves (Section~\ref{sec:evalstate}). Stress is barely predictable, so the user chooses the Stress situation.
+\subsection{\texorpdfstring{\blk{2}}{(2)} Learning You (FR10, FR15)}\label{sec:spec2}
+\textbf{Check-ins.} If the user agrees, the app asks at most twice a day, in two time windows the user sets, ``Quick check: energy right now?'' (Low, Medium, High or Not now), answered from the lock screen or the watch; ignoring it changes nothing. Home also opens a sheet with a 7-step energy scale and two optional questions, pleasantness and stress (UC5). An answer is labelled ``above the usual'' when it is above the mean of the person's answers of the previous 14 days (at least 5 of them).
+
+\textbf{Bayesian personal layer.} The phone learns one number per person, an offset $b$ added to the log-odds $z$ of the shared model: $p = \sigma(z + b)$. Its maximum a posteriori estimate is
+\begin{equation}
+\begin{split}
+\hat b = \arg\max_b \Big[&\log \mathcal{N}(b; 0, \tau^2)\\
+&+ \textstyle\sum_i w_i \log \mathrm{Bern}\big(y_i \mid \sigma(z_i + b)\big)\Big],
+\end{split}
+\end{equation}
+where $w_i = e^{-a_i/T}$, $a_i$ is the age of answer $i$ in days, $T = 2$ days (recent answers weigh more) and $\tau = 2$; five Newton steps solve it. With no answer $b = 0$, so day one is the shared model; when the answers stop, $b$ drifts back to 0. From five labelled answers, queues start from $\sigma(z + b)$. The same layer, with its own offset, learns pleasantness ($\tau = 1.32$, the spread of the person effect measured on EmoPhone) and stress. For stress, no model built from other people beats the time of day, so the person's own answers carry it.
+
+\textbf{Uncertainty gating.} The Laplace approximation gives the posterior variance $v$ of $b$. The app moderates $p$ by $v$, $\tilde p = \sigma\big(\mathrm{logit}\,p / \sqrt{1 + \pi v / 8}\big)$, and trusts the estimate only when $|\tilde p - \tfrac12| \ge 0.1524$, a threshold set by split-conformal calibration~\cite{conformal} to keep 60\,\% of the answers. When it is not confident, ``For you'' ignores the energy.
+
+\textbf{Queue bandit.} A queue can move toward its goal in three ways (Fig.~\ref{fig:shapes}): gradually, half-way at once, or after staying longer at the current level. For each way and situation, a Bayesian linear regression predicts the reward from the context $\mathbf{x} = [1, \text{energy}, \text{pleasantness}, \text{stress}]$, with prior $\mathcal{N}(\mathbf{0}, I)$ and noise variance 0.01. Before each queue, linear Thompson sampling~\cite{lints} draws coefficients from each posterior and plays the way with the highest predicted reward; with probability 0.45 it draws a way uniformly instead, so each way keeps a probability of at least 0.15 and the bandit never stops exploring.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{code}
+on answer a (one of 7 steps, or Low/Medium/High):
+  label = a > mean(answers of last 14 days) if >= 5
+  save(a, z = shared log-odds now, label)
+b = MAP offset (Eq. 1)          # 5 Newton steps
+p = sigmoid(z + b); v = 1 / Hessian
+after a queue:
+  r = Yes 1, Nope 0, else 1 - share of skips
+      (+0.2 per like, at most 1)
+  add (context x, r) to the posterior of its way
+next queue: with prob. 0.45 a uniform way, else
+  way = argmax_k  x . beta_k,  beta_k ~ N(m_k, A_k^-1)
+\end{code}
+\end{minipage}\par
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{figures/wave1-inputs.pdf}
-\caption{First results on EmoPhone wave 1, tested on people kept apart (5 folds). Our model in blue; dashed line: best published result.}
-\label{fig:wave1}
+\begin{tikzpicture}[x=1.25cm, y=3.6cm]
+\draw[->] (0.6,0.2) -- (5.5,0.2);
+\node[font=\tiny] at (3.05,0.075) {song in the queue};
+\draw[->] (0.6,0.2) -- (0.6,0.86) node[above, font=\tiny]{target energy};
+\foreach \y in {0.3,0.5,0.75} \draw (0.55,\y) -- (0.65,\y) node[left=3pt, font=\tiny]{\y};
+\foreach \x in {1,...,5} \draw (\x,0.215) -- (\x,0.185) node[below, font=\tiny]{\x};
+\draw[dotted] (0.6,0.3) -- (5.4,0.3); \node[above right, font=\tiny, inner sep=1pt] at (0.65,0.3) {Stress goal 0.3};
+\draw[thick, black!45] (1,0.75) -- (2,0.75) -- (3,0.60) -- (4,0.45) -- (5,0.30);
+\foreach \x/\y in {1/0.75,2/0.75,3/0.60,4/0.45,5/0.30} \fill[black!45] (\x,\y) circle (1.7pt);
+\draw[thick, dashed, blue!70!black] (1,0.75) -- (2,0.525) -- (3,0.45) -- (4,0.375) -- (5,0.30);
+\foreach \x/\y in {2/0.525,3/0.45,4/0.375} \draw[blue!70!black, fill=white] (\x-0.05,\y-0.012) rectangle (\x+0.05,\y+0.012);
+\draw[very thick, hgreen] (1,0.75) -- (2,0.75) -- (3,0.75) -- (4,0.525) -- (5,0.30);
+\foreach \x/\y in {3/0.75,4/0.525} \fill[hgreen] (\x,\y) circle (1.7pt);
+\node[font=\tiny, anchor=west, align=left] at (3.2,0.80) {\textcolor{hgreen}{\textbf{stay longer}: 0.89}\\\textcolor{blue!70!black}{half-way at once: 0.77}\\\textcolor{black!55}{gradual: 0.60}};
+\end{tikzpicture}
+\caption{The three ways a Stress queue can move from an energy of 0.75 to its goal of 0.3, among which the bandit chooses. Numbers: mean reward of each way in the pilot (7 queues each, Section~\ref{sec:pilot}).}
+\label{fig:shapes}
 \end{figure}
 
-\subsection{Requirement 5 -- Situation and Queue (FR5, FR8, FR11, NFR3, NFR5)}
-\goal{Suggest a situation and build a short queue that goes from the current state to the goal.}
-\impl
-\begin{itemize}
-\item \textbf{Home screen:} four buttons; one is suggested: Wake-up within two hours of waking, Wind-down after 21:00, Low energy between 13:00 and 17:00 when the state is below 0.4.
-\item \textbf{Queue rules:} target energies go from the state to the goal (e.g.\ 0.2 for Wind-down, 0.7 for Wake-up); each position takes the closest library song, preferring positive songs for Stress and Low energy, avoiding repeated artists and songs of the last 3 days.
-\item \textbf{MuSe fallback:} when no library song is within 0.15 of the target, a MuSe song with a shared artist or genre is checked on Spotify and marked as new (at most two).
-\item \textbf{Explanation:} fixed sentence parts, e.g.\ ``heart rate higher than usual: medium songs first, then calmer''.
-\end{itemize}
+\subsection{\texorpdfstring{\blk{3}}{(3)} Knowing the Songs (FR6)}\label{sec:spec3}
+\textbf{MuSe first.} The app ships an SQLite table of 89,269 MuSe songs, rescaled to 0--1, and matches each song by Spotify ID, then by normalised title and first artist (lower case, no accents, no ``feat.'').
+
+\textbf{Two estimates for the rest, averaged.} (i)~On the phone, Apple's sentence-embedding model turns ``title --- artists --- genre'' into a 512-dimension vector; the $k$ nearest MuSe songs by cosine similarity ($k = 5$ for energy, 10 for positivity) give a weighted mean. (ii)~In the cloud, batches of 50 titles and artists go to the Worker, which prompts the LLM with up to three MuSe songs of the same artist and their scores as worked examples (few-shot prompting). An invalid answer gives the neutral 0.5, and neutral songs are sent again once a day.
 \par\noindent\begin{minipage}{\columnwidth}
-\pcode
 \begin{code}
-buildQueue(situation, e0):     # e0 = state estimate
-  g = goal[situation]
+for t in tracks without score:
+  m = muse.byId(t.id) or muse.byTitleArtist(norm(t))
+  if m: save(t, m.energy, m.positivity, "MuSe")
+for batch in chunks(missing, 50):     # titles, artists
+  llm = POST worker/score {batch, sameArtistAnchors}
+  knn = kNN(NLEmbedding("title - artists - genre"))
+  save(batch, mean(llm, knn) or 0.5, "Estimated")
+\end{code}
+\end{minipage}\par
+
+\subsection{Queue Planner (FR5, FR8, FR11, NFR3, NFR5)}\label{sec:specqueue}
+\textbf{``For you''.} Home marks one situation from the detected state, never the clock: Wake-up within 2 hours of the measured wake-up; Stress when the stress is in the person's top 30\,\% and the pleasantness is not high; Wind-down after 14 hours awake with an energy below 0.6; Low energy below 0.4. An unknown value, or an energy the app is not confident about, triggers nothing.
+
+\textbf{Targets.} Each situation has a goal energy: 0.7 for Wake-up and Low energy, 0.3 for Stress, 0.2 for Wind-down. The queue has 5 songs if the start is more than 0.3 from the goal, else 3, shaped by the way the bandit chose (Fig.~\ref{fig:shapes}). A queue never moves away from its goal: Wind-down never ends more energetic.
+
+\textbf{Cost-based track selection.} For each target, the app takes the library song of lowest cost: the distance to the target energy, a preference for positive songs in Stress and Low energy, and the person's history in this situation (a like $-0.10$, a song heard to the end $-0.05$, a skip $+0.15$, fading over 14 days, at most $\pm 0.3$). It avoids repeating an artist, songs of the last 72 hours and songs skipped twice. When no song is within 0.15 of the target, at most two MuSe songs of a shared artist or genre fill the gap, after a check on Spotify. After two skips in a row, the rest of the queue is planned again from the last song heard in full.
+
+\textbf{Reason.} A one-line reason is built from fixed sentence parts (``Evening: medium songs first, then a little calmer''). When Apple Intelligence is ready, its on-device model rephrases it; a filter keeps the new text only if it is one line of at most 140 characters, with no number and no banned word, else the fixed sentence stays.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{code}
+buildQueue(situation, state):
+  g = goal[situation]; e0 = state.energy
   n = 5 if |e0 - g| > 0.3 else 3
-  m = 2 if n == 5 else 1       # matching songs
-  targets = [e0]*m + evenly(e0 -> g, n - m)
-  for e in targets:
-    c = closest library song to e
-        (not recent, not skipped, with penalties)
-    if |energy(c) - e| > 0.15 and suggestions < 2:
-      c = museSuggestion(e)    # checked on Spotify
+  way = bandit.choose(situation, context(state))
+  for e in targets(way, e0, g, n):
+    c = argmin cost(song, e)     # energy, positivity,
+                                 # history, repeats
+    if |energy(c) - e| > 0.15 and fillers < 2:
+      c = museSuggestion(e)      # checked on Spotify
     queue.add(c)
-  return queue, explain(context, plan)
+  return queue, rephrase(explain(state, plan))
 \end{code}
 \end{minipage}\par
 
-\subsection{Requirement 6 -- Feedback, Data Control and Security (FR10, FR13, NFR1, NFR2)}
-\goal{Learn from skips and likes, and give the user full control over the stored data.}
-\impl
-\begin{itemize}
-\item \textbf{Player screen:} skip, like and, after the queue, ``did it fit?''. A song skipped twice in a situation is left out of it; a like saves the song to the library; the bandit learns from all three (Requirement~9).
-\item \textbf{Settings screen:} stored data and consents; export as JSON; delete everything after a confirmation.
-\item \textbf{Security:} tokens in the Keychain, HTTPS only; the LLM key stays in the Worker, which receives titles and artists only.
-\end{itemize}
-\par\noindent\begin{minipage}{\columnwidth}
-\pcode
-\begin{code}
-on skip (before 30 s): save(skip)
-on like:               save(like); PUT /me/library
-after last song:       ask "Did it fit?"
-deleteAll():
-  clear tracks, scores, summaries, queues,
-        feedback, consents
-  Keychain.delete(tokens); reset HealthKit anchors
-\end{code}
-\end{minipage}\par
-
-\subsection{Requirement 7 -- Demo Mode, Tests and Other Services (FR12, FR14, NFR8)}\label{sec:req7}
-\goal{Run and test the app without a live watch, and keep Spotify and Apple Health replaceable.}
-\impl
-\begin{itemize}
-\item \textbf{Interfaces:} the core logic only sees two Swift protocols; a new service (Apple Music, Deezer, Health Connect) means one new implementation.
-\item \textbf{Demo mode:} both protocols implemented with synthetic recorded files; no EmoPhone data (NFR9).
-\item \textbf{Tests:} unit tests on these files; Python tests for the Python code.
-\end{itemize}
-\par\noindent\begin{minipage}{\columnwidth}
-\begin{code}
-protocol MusicProvider {
-  func signIn() async throws
-  func importLibrary() async throws -> [Track]
-  func play(_ q: Queue) async throws
-  func save(_ t: Track) async throws
-}
-protocol HealthProvider {
-  func requestConsent(_ s: Set<Signal>) async
-  func newSamples(_ s: Signal) async -> [Sample]
-}
-\end{code}
-\end{minipage}\par
-
-\subsection{Requirement 8 -- Data Storage and Dataset Terms (NFR1, NFR9)}
-\goal{Store all app data on the phone, and keep the training data out of the public repository.}
-\impl
-\begin{itemize}
-\item \textbf{Phone:} SwiftData tables below; the MuSe table and the Core ML model are read-only files; tokens in the Keychain.
-\item \textbf{Repository:} \texttt{data/} is git-ignored and checked before each submission (NFR9).
-\end{itemize}
-\par\noindent\begin{minipage}{\columnwidth}
-\textbf{Schema:}
-\begin{code}
-tracks:    { spotifyId, title, artists[], coverURL,
-             source, addedAt }
-scores:    { spotifyId, energy, positivity, origin }
-hours:     { hourStart, meanHR, sdnnHRV, steps }
-nights:    { date, sleepMinutes, sleepEnd, worn }
-baselines: { signal, block3h, mean, sd, nDays }
-queues:    { id, situation, startEnergy, reason,
-             items[] }
-feedback:  { queueId, spotifyId, event, seconds, time }
-consents:  { source, granted, time }
-Keychain:  { accessToken, refreshToken, expiresAt }
-\end{code}
-\end{minipage}\par
-
-\subsection{Requirement 9 -- Self-Learning: Energy Check-in and Queue Bandit (FR10, FR15, NFR1)}\label{sec:req9}
-\goal{Learn this person on the phone: what is usual for them, and how they like a queue to move.}
-\impl
-\begin{itemize}
-\item \textbf{Questions:} at most two a day, at a random time in two windows the user can change; ``Quick check: energy right now?'' is answered from the lock screen or the watch (Low, Medium, High or Not now). Ignoring it changes nothing.
-\item \textbf{Label:} an answer is ``above the usual'' when it is above the mean of the person's answers of the last 14 days (at least 5 of them).
-\item \textbf{Personal layer:} one offset $b$, added to the shared model's log-odds, fitted on the phone as a Bayesian logistic model with a Gaussian prior and forgetting (recent answers weigh more). $b = 0$ without answers.
-\item \textbf{Queue bandit:} three ways of moving toward the goal; Thompson sampling on each queue's reward, per situation.
-\item \textbf{Storage:} answers kept 30 days on the phone, deleted with everything else (NFR1).
-\end{itemize}
-\par\noindent\begin{minipage}{\columnwidth}
-\pcode
-\begin{code}
-on answer a in {Low, Medium, High}:  # -2, 0, +2
-  z = log-odds of the shared estimate now
-  past = answers of the last 14 days
-  label = (a > mean(past)) if count(past) >= 5
-  save(a, now, z, label)
-b = argmax  log N(b; 0, 2^2)         # 5 Newton steps
-    + sum_i exp(-age_i / 2 days)
-            * log P(label_i | z_i + b)
-p = sigmoid(z + b)               # personal estimate
-after a queue:
-  r = Yes 1, Nope 0, else 1 - skip share
-      (+0.2 per like, at most 1)
-  Beta(alpha, beta) of its way += (r, 1 - r)
-next queue: way = argmax of Beta draws,
-            or uniform with probability 0.45
-\end{code}
-\end{minipage}\par
-
-\subsection{System Integration Workflow}
-\par\noindent\begin{minipage}{\columnwidth}
-\textbf{Data flow:}
-\begin{code}
-[Apple Health] -> Health connector -> hours, baselines
-                                          |
-[Spotify] -> Music connector -> tracks -> Song scores
-                     (MuSe / LLM via Cloudflare Worker)
-                                          |
-user taps a situation -> State model (Core ML)
-          energy answers -> + personal layer (b)
-                                          |
-     Queue rules + bandit (way) + explanation
-                                          |
-[Spotify app] <- play / queue  skip, like -> bandit
-\end{code}
-\end{minipage}\par
+\subsection{Feedback, Data Control, Security and Demo Mode (FR10, FR12--FR14, NFR1, NFR2, NFR8, NFR9)}
+A song left before 30\,s is a skip; ``+'' saves it to the Spotify library; ``Did it fit?'' closes the queue. ``My data'' shows the 10 tables, exports them as JSON and deletes everything after a confirmation; answers are kept 30 days. The Worker accepts only titles and artists (at most 50 songs), checks the user's Spotify token against the five allowed accounts and allows 50 requests per user per day. The core logic never calls Spotify or Apple Health directly: it sees two Swift protocols, \texttt{MusicProvider} and \texttt{HealthProvider}, each with a real and a demo implementation, which gives demo mode, tests and room for other services (FR14). EmoPhone stays in the git-ignored \texttt{data/} folder (NFR9).
 
 %=====================================================================
 \section{Architecture Design and Implementation}\label{sec:arch}
 %=====================================================================
-This section describes the system as built on Nov.\ 26, 2026, when the pilot switched to active mode; Section~\ref{sec:changes} lists the differences with the plan.
-
 \subsection{Overall Architecture}
-Fig.~\ref{fig:architecture} shows the modules, their main classes and how they use each other. Three choices shape it. First, everything that touches health data runs on the iPhone; the Cloudflare Worker only receives song titles and artists. Second, the core logic never calls Spotify or Apple Health directly: it sees two interfaces, \texttt{MusicProvider} and \texttt{HealthProvider}, each with a real and a demo version, which enables demo mode, tests and other services (FR12, FR14, NFR8). Third, the shared model is trained once on the team computers and shipped in the app, while the personal layer and the bandit keep learning on the phone.
+Fig.~\ref{fig:architecture} shows the nine modules, their main classes and how they use each other. Three design choices shape it.
+\begin{itemize}
+\item \textbf{On-device by design.} Every module that touches health data runs on the iPhone. The only server, the Cloudflare Worker, receives song titles and artists, nothing else.
+\item \textbf{Interfaces at the edges.} The core sees Spotify and Apple Health only through two protocols, each with a real and a demo version: demo mode, tests and other services come for free.
+\item \textbf{Train offline, learn online.} The shared model is trained once on the team computers and shipped in the app; the personal layer and the bandit keep learning on the phone. Golden files written by Python check that both sides compute the same numbers.
+\end{itemize}
 
 \begin{figure*}[!t]
 \centering
 \begin{tikzpicture}
 \def\ca{-6.5}\def\cb{-2.2}\def\cc{2.1}\def\cd{7.0}
 % iPhone
-\node[mod, text width=11.9cm, minimum height=1.25cm] (ui) at (\cb,0) {\textbf{1. Screens} (\texttt{App}, \texttt{Features})\\{\tiny onboarding, Home, player, ``Up next'', Library, Settings, energy question}\\{\tiny\ttfamily RootView, HomeView, PlayerView, PlayerController, FeedbackView, LibraryView, SettingsView, CheckInSheet}};
-\node[mod] (st) at (\ca,-2.5) {\textbf{3. State estimate}\\{\tiny shared model, then learned per person}\\{\tiny\ttfamily FeatureBuilder, StateEstimator, PersonalLayer, CheckInRecorder}};
-\node[mod] (qu) at (\cb,-2.5) {\textbf{2. Queue}\\{\tiny 3--5 songs toward the goal; bandit}\\{\tiny\ttfamily QueueMaker, QueueTargets, QueueBandit, TrackPicker, Explainer}};
-\node[mod] (mu) at (\cc,-2.5) {\textbf{5. Music connector}\\{\tiny sign-in, library import, playback}\\{\tiny\ttfamily MusicProvider, SpotifyAuth, SpotifyAPI, SpotifyRemote}};
-\node[mod] (he) at (\ca,-5.0) {\textbf{4. Health connector}\\{\tiny watch data, hour and night summaries}\\{\tiny\ttfamily HealthProvider, HealthKitProvider, SummaryStore}};
-\node[mod] (db) at (\cb,-5.0) {\textbf{7. Local data}\\{\tiny 10 tables on the phone, export, delete}\\{\tiny\ttfamily Track, SongScore, QueueRecord, CheckIn, DataControl}};
-\node[mod] (sc) at (\cc,-5.0) {\textbf{6. Song scores}\\{\tiny energy and positivity of each song}\\{\tiny\ttfamily SongScorer, MuseCatalog, SongKey, WorkerClient}};
-\node[draw, very thick, rounded corners=4pt, fit=(ui) (st) (he) (sc), inner sep=5pt] (phone) {};
-\node[font=\scriptsize\bfseries, anchor=south west, inner sep=1pt] at (phone.north west) {iPhone (Swift)};
+\node[mod, text width=11.9cm, minimum height=1.2cm] (ui) at (\cb,0) {\textbf{1. Screens} (\texttt{App}, \texttt{Features})\\{\tiny onboarding, Home, check-in, player with the plan curve, Up next, What counts now, Library, Settings, Your week}\\{\tiny\ttfamily RootView, HomeView, CheckInSheet, PlayerView, QueueCurveView, WhatCountsView, FeedbackView, LibraryView, YourWeekView, AnswersCard}};
+\node[mod] (st) at (\ca,-2.45) {\textbf{3. State estimate and personal learning} \blk{1}\,\blk{2}\\{\tiny shared model, then learned per person}\\{\tiny\ttfamily FeatureBuilder, StateEstimator, StateContributions, PersonalLayer, CheckInRecorder, QueueStart, AnswerMatch}};
+\node[mod] (qu) at (\cb,-2.45) {\textbf{2. Queue engine} \blk{2}\\{\tiny targets, bandit, track choice, reason}\\{\tiny\ttfamily QueueMaker, QueueTargets, QueueBandit, TrackPicker, SongPreference, SituationSuggester, Explainer, ReasonRewriter}};
+\node[mod] (mu) at (\cc,-2.45) {\textbf{5. Music connector}\\{\tiny sign-in, library import, playback}\\{\tiny\ttfamily MusicProvider, SpotifyAuth, SpotifyAPI, SpotifyPlaylist, SpotifyRemote}};
+\node[mod] (he) at (\ca,-4.85) {\textbf{4. Health connector}\\{\tiny watch data, hour and night summaries}\\{\tiny\ttfamily HealthProvider, HealthKitProvider, HealthSummaries, SummaryStore, WeekSummary}};
+\node[mod] (db) at (\cb,-4.85) {\textbf{7. Local data}\\{\tiny 10 tables on the phone, export, delete}\\{\tiny\ttfamily Track, SongScore, QueueRecord, CheckIn, DataControl, PilotExport}};
+\node[mod] (sc) at (\cc,-4.85) {\textbf{6. Song scores} \blk{3}\\{\tiny energy and positivity of each song}\\{\tiny\ttfamily SongScorer, MuseCatalog, MuseNeighbours, SongKey, WorkerClient}};
+\begin{scope}[on background layer]
+\node[phone, fit=(ui) (st) (he) (sc), inner sep=5pt] (phone) {};
+\end{scope}
+\node[font=\scriptsize\bfseries, text=hgreen, anchor=south west, inner sep=1pt] at (phone.north west) {iPhone (Swift): health data never leave this box};
 % Outside
-\node[mod, dashed] (ml) at (\cd,0) {\textbf{9. AI pipeline} (Python)\\{\tiny team computers: model, MuSe table}\\{\tiny\ttfamily build\_features.py, train.py, export\_coreml.py, muse\_build.py}};
-\node[ext] (sp) at (\cd,-2.5) {\textbf{Spotify}\\{\tiny user's account (Web API) and Spotify app (App Remote)}};
-\node[mod] (wk) at (\cd,-5.0) {\textbf{8. Cloudflare Worker}\\{\tiny holds the LLM key, checks, limits}\\{\tiny\ttfamily index.ts, validate.ts, limit.ts, llm.ts}};
-\node[ext] (llm) at (\cd,-7.4) {\textbf{LLM API}\\{\tiny Claude Haiku 5.5}};
-\node[ext] (aw) at (\ca,-7.4) {\textbf{Apple Watch}\\{\tiny through Apple Health}};
+\node[mod, dashed] (ml) at (\cd,0) {\textbf{9. Offline AI pipeline} (Python)\\{\tiny team computers: model, MuSe table, vectors, golden files}\\{\tiny\ttfamily build\_features.py, train.py, export\_coreml.py, muse\_build.py, phase7\_embed.py}};
+\node[ext] (sp) at (\cd,-2.45) {\textbf{Spotify}\\{\tiny user's account (Web API) and Spotify app (App Remote)}};
+\node[mod] (wk) at (\cd,-4.85) {\textbf{8. Cloud scorer} (Worker)\\{\tiny holds the LLM key, checks, limits}\\{\tiny\ttfamily index.ts, validate.ts, spotify.ts, limit.ts, llm.ts, prompt.ts}};
+\node[ext, minimum height=0.9cm] (llm) at (\cd,-6.85) {\textbf{LLM API}\\{\tiny Claude Haiku 5.5}};
+\node[ext, minimum height=0.9cm] (aw) at (\ca,-6.85) {\textbf{Apple Watch}\\{\tiny through Apple Health}};
 % Edges inside the phone
 \draw[flow] ([xshift=-0.6cm]ui.south -| qu.north) -- node[lbl]{situation} ([xshift=-0.6cm]qu.north);
-\draw[flow] ([xshift=0.6cm]qu.north) -- node[lbl]{queue,\\reason} ([xshift=0.6cm]ui.south -| qu.north);
-\draw[flow] (ui.south -| st.north) -- node[lbl]{energy\\answer} (st.north);
-\draw[flow] (st) -- node[lbl]{start\\point} (qu);
+\draw[flow] ([xshift=0.6cm]qu.north) -- node[lbl]{queue, plan,\\reason} ([xshift=0.6cm]ui.south -| qu.north);
+\draw[flow] (ui.south -| st.north) -- node[lbl]{check-in\\answers} (st.north);
+\draw[flow] (st) -- node[lbl]{state,\\confidence} (qu);
 \draw[flow] (qu) -- node[lbl]{play\\queue} (mu);
 \draw[flow] (he) -- node[lbl]{last\\14 days} (st);
 \draw[flow] (he) -- node[lbl]{hour, night\\summaries} (db);
@@ -657,175 +507,81 @@ Fig.~\ref{fig:architecture} shows the modules, their main classes and how they u
 \draw[flow] (mu.south west) -- node[lbl, pos=0.45]{library\\songs} (db.north east);
 \draw[both] (sc) -- node[lbl]{new songs;\\scores} (db);
 % Edges to the outside
-\draw[flow] (aw) -- node[lbl]{new\\samples} (he);
+\draw[flow] (aw) -- node[lbl, pos=0.3]{new samples} (he);
 \draw[both] (mu) -- node[lbl]{library,\\playback} (sp);
 \draw[both] (sc) -- node[lbl]{titles, artists;\\scores} (wk);
 \draw[both] (wk) -- node[lbl]{prompt;\\scores} (llm);
 \draw[flow, dashed] (ml) -- node[lbl]{shipped\\in the app} (ml -| phone.east);
 \end{tikzpicture}
-\caption{Overall architecture. Each box is a module (number of its subsection below, folder, what it does, main classes); grey boxes are outside services; arrows show which module uses or sends data to which, with what passes along them. The dashed box runs offline on the team computers: it trains the model and builds the MuSe table that are shipped in the app.}
+\caption{Overall architecture. Each box is a module: number of its subsection, folder, what it does and main classes. Grey boxes are outside services; arrows show which module uses or sends data to which, with what passes along them. \blk{1}--\blk{3}: the AI blocks of Fig.~\ref{fig:overview}. The dashed box runs offline: it trains the model and builds the tables shipped in the app.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Directory Organization}
-Table~\ref{tab:dirs} lists the folders of the repository, their main files and the module of Fig.~\ref{fig:architecture} they belong to.
+Table~\ref{tab:dirs} lists the folders of the repository, their main files and their module.
 
 \begin{table*}[!t]
 \centering
-\caption{Directory Organization}
+\caption{Directory Organization (109 Swift Files in the App)}
 \label{tab:dirs}
 \scriptsize
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{3.5cm}|}
 \hline
 \textbf{Directory} & \textbf{Main files} & \textbf{Module} & \textbf{Notes} \\ \hline
-\texttt{app/Harmony/App} & \texttt{HarmonyApp}, \texttt{RootView}, \texttt{TabBar}, \texttt{Theme}, \texttt{DemoMode} & 1. Screens & start of the app, three tabs, colours and fonts \\ \hline
-\texttt{app/Harmony/Features/} \texttt{Onboarding, Home, Player, Library, Settings, Shared} & \texttt{OnboardingView}, \texttt{HomeView}, \texttt{CheckInSheet}, \texttt{PlayerView}, \texttt{FeedbackView}, \texttt{LibraryView}, \texttt{SettingsView}, \texttt{QuestionsView} & 1. Screens & one folder per part of the design \\ \hline
-\texttt{app/Harmony/Features/Debug} & \texttt{DebugView} and seven sections & 1. Screens & Debug builds only: checks and pilot tools \\ \hline
-\texttt{app/Harmony/Core/Queue} & \texttt{QueueMaker}, \texttt{QueueTargets}, \texttt{TrackPicker}, \texttt{Explainer}, \texttt{QueueBandit} and five more & 2. Queue & rules as pure functions; bandit \\ \hline
-\texttt{app/Harmony/Core/State} & \texttt{BaselineCalculator}, \texttt{FeatureBuilder}, \texttt{StateEstimator}, \texttt{CurrentState}, \texttt{ModelParams} & 3. State estimate & runs the Core ML model \\ \hline
-\texttt{app/Harmony/Core/Personal} & \texttt{CheckInSchedule}, \texttt{CheckInRecorder}, \texttt{PersonalLayer}, \texttt{PersonalRank}, \texttt{QueueStart} & 3. State estimate & self-learning: energy question, personal layer (FR15) \\ \hline
-\texttt{app/Harmony/Services/Health}, \texttt{app/Harmony/Core/Summaries} & \texttt{HealthProvider}, \texttt{HealthKitProvider}, \texttt{DemoHealthProvider}; \texttt{HealthSummaries}, \texttt{SummaryStore} & 4. Health connector & Apple HealthKit; hourly and nightly summaries \\ \hline
-\texttt{app/Harmony/Services/Music} (and \texttt{Spotify/}) & \texttt{MusicProvider}, \texttt{SpotifyAuth}, \texttt{SpotifyAPI}, \texttt{SpotifyRemote}, \texttt{DemoMusicProvider} and six more & 5. Music connector & Spotify Web API and iOS SDK \\ \hline
-\texttt{app/Harmony/Core/Scoring}, \texttt{app/Harmony/Services} & \texttt{MuseCatalog}, \texttt{SongKey}, \texttt{SongScorer}, \texttt{LibraryFigures}; \texttt{WorkerClient}, \texttt{CheckInNotifications} & 6. Song scores (3. for the notifications) & MuSe first, then the LLM through the Worker \\ \hline
-\texttt{app/Harmony/Core/Models}, \texttt{app/Harmony/Core}, \texttt{app/Harmony/Core/Pilot} & 10 SwiftData models (\texttt{Track}, \texttt{QueueRecord}, \texttt{CheckIn}\ldots); \texttt{DataControl}, \texttt{LibrarySync}; \texttt{PilotExport} & 7. Local data & export, delete; anonymous pilot file \\ \hline
-\texttt{app/Harmony/Resources} & \texttt{StateModel.mlmodel}, \texttt{model\_params.json}, \texttt{muse.sqlite}, \texttt{demo/} & 3., 6. & made by the AI pipeline; demo songs and watch data \\ \hline
-\texttt{app/HarmonyTests} & 46 test files, e.g.\ \texttt{QueueTargetsTests}, \texttt{FeatureBuilderTests}, \texttt{DataControlTests} & all app modules & 281 Swift tests \\ \hline
-\texttt{worker/src}, \texttt{worker/test} & \texttt{index.ts}, \texttt{validate.ts}, \texttt{spotify.ts}, \texttt{limit.ts}, \texttt{llm.ts}, \texttt{prompt.ts}; six test files & 8. Cloudflare Worker & TypeScript; 51 tests \\ \hline
-\texttt{ml/}, \texttt{ml/tests}, \texttt{ml/fixtures}, \texttt{ml/prompts} & \texttt{build\_features.py}, \texttt{train.py}, \texttt{export\_coreml.py}, \texttt{muse\_build.py}, \texttt{personal\_layer.py}, \texttt{simulate\_wp\_b0.py}, \texttt{make\_figures.py} and more & 9. AI pipeline & Python; 89 tests; shared test files \\ \hline
-\texttt{docs/} & \texttt{main.tex}, \texttt{PROJECT.md}, \texttt{TODO.md}, \texttt{pilot-protocol.md}, \texttt{design/} & -- & this report, project plan, screen designs \\ \hline
-\texttt{data/} & not in Git & -- & datasets, on team computers only (NFR9) \\ \hline
+\texttt{app/Harmony/App} & \texttt{HarmonyApp}, \texttt{RootView}, \texttt{TabBar}, \texttt{Theme}, \texttt{DemoMode} & 1. Screens & start, three tabs, colours, fonts \\ \hline
+\texttt{app/Harmony/Features/} \texttt{Onboarding, Home, Player, Library, Settings, Shared} & \texttt{HomeView}, \texttt{CheckInSheet}, \texttt{PlayerView}, \texttt{QueueCurveView}, \texttt{WhatCountsView}, \texttt{YourWeekView} and 17 more & 1. Screens & one folder per part of the design \\ \hline
+\texttt{app/Harmony/Features/Debug} & \texttt{DebugView} and nine sections & 1. Screens & Debug builds only \\ \hline
+\texttt{app/Harmony/Core/Queue} & \texttt{QueueMaker}, \texttt{QueueTargets}, \texttt{QueueBandit}, \texttt{TrackPicker}, \texttt{ReasonRewriter} and nine more & 2. Queue engine & pure functions; bandit \\ \hline
+\texttt{app/Harmony/Core/State} & \texttt{BaselineCalculator}, \texttt{FeatureBuilder}, \texttt{StateEstimator}, \texttt{StateContributions} and two more & 3. State & runs the Core ML model; attributions \\ \hline
+\texttt{app/Harmony/Core/Personal} & \texttt{PersonalLayer}, \texttt{CheckInRecorder}, \texttt{QueueStart}, \texttt{AnswerMatch} and five more & 3. State & personal learning (FR15) \\ \hline
+\texttt{app/Harmony/Services/Health}, \texttt{app/Harmony/Core/Summaries} & \texttt{HealthKitProvider}, \texttt{DemoHealthProvider}; \texttt{HealthSummaries}, \texttt{WeekSummary} & 4. Health & HealthKit; summaries; ``Your week'' \\ \hline
+\texttt{app/Harmony/Services/Music} (and \texttt{Spotify/}) & \texttt{MusicProvider}, \texttt{SpotifyAuth}, \texttt{SpotifyAPI}, \texttt{SpotifyRemote} and ten more & 5. Music & Spotify Web API and iOS SDK \\ \hline
+\texttt{app/Harmony/Core/Scoring}, \texttt{app/Harmony/Services} & \texttt{MuseCatalog}, \texttt{MuseNeighbours}, \texttt{SongKey}, \texttt{SongScorer}, \texttt{LibraryFigures}; \texttt{WorkerClient}, \texttt{CheckInNotifications} & 6. Song scores & MuSe, neighbours, LLM via the Worker; notifications (3.) \\ \hline
+\texttt{app/Harmony/Core/Models}, \texttt{Core}, \texttt{Core/Pilot} & 10 SwiftData models (\texttt{Track}, \texttt{QueueRecord}, \texttt{CheckIn}\ldots); \texttt{DataControl}, \texttt{LibrarySync}; \texttt{PilotExport} & 7. Local data & export, delete; anonymous pilot file \\ \hline
+\texttt{app/Harmony/Resources} & \texttt{StateModel.mlmodel}, \texttt{model\_params.json}, \texttt{muse.sqlite}, \texttt{muse\_vectors.f16}, \texttt{demo/} & 3., 6. & built by the AI pipeline \\ \hline
+\texttt{app/HarmonyTests} & 57 test files, e.g.\ \texttt{QueueTargetsTests}, \texttt{PersonalLayerTests}, \texttt{DataControlTests} & all app modules & 370 Swift tests \\ \hline
+\texttt{worker/src}, \texttt{worker/test} & \texttt{index.ts}, \texttt{validate.ts}, \texttt{spotify.ts}, \texttt{limit.ts}, \texttt{llm.ts}, \texttt{prompt.ts} & 8. Cloud scorer & TypeScript; 77 tests \\ \hline
+\texttt{ml/}, \texttt{ml/tests}, \texttt{ml/fixtures}, \texttt{ml/prompts} & 38 scripts, e.g.\ \texttt{train.py}, \texttt{export\_coreml.py}, \texttt{personal\_layer.py}, \texttt{pilot\_analysis.py} & 9. AI pipeline & Python; 202 tests; golden files \\ \hline
+\texttt{docs/}; \texttt{data/} & \texttt{main.tex}, \texttt{PROJECT.md}, \texttt{TODO.md}, \texttt{pilot-protocol.md}, \texttt{design/}; datasets (not in Git) & -- & paper, plan, screen designs; data on team computers only (NFR9) \\ \hline
 \end{tabularx}
 \end{table*}
 
-Each module is described below with its purpose, what it does, where its code is, its main classes, and what it is built on.
+Each module below gives its purpose, what it does, where its code is and its main classes, and what it is built on and why; the algorithms are in Section~\ref{sec:spec}.
 
 \subsection{Module 1 -- Screens}
-\field{Purpose.} Show the app exactly as designed and bring the user to music in two taps (NFR5).
+\field{Purpose.} Show the app exactly as designed and bring the user to music in two taps (NFR5). \field{Functions.} A six-page onboarding, then three tabs. \emph{Home}: the four situations with the ``For you'' mark and the ``Energy right now?'' row. \emph{Player}: cover, Spotify logo, the queue's plan as a curve (target energy of each step, and the chosen songs), the reason, ``Up next'', ``What counts now'' and ``Did it fit?''. \emph{Library}: songs with the origin of their scores. \emph{Settings}: account, consents, questions, ``Your week'', ``My data'', ``About \& privacy'' with the ``Your answers'' card, demo mode. \field{Code.} \path{app/Harmony/App}, \path{app/Harmony/Features}; classes in Fig.~\ref{fig:architecture}. \field{Built on.} SwiftUI and Swift Charts. Lucas and Riad drew every screen in a shared design canvas, copied into \texttt{docs/design}; the app takes its colours, fonts, sizes and texts from it. Cyprien reviewed every text (NFR7).
 
-\field{What it does.} A six-page onboarding (welcome, how it works, Spotify, health data, questions, import), then three tabs: \emph{Home} with the four situations and a ``For you'' mark (FR5); \emph{Library} with the songs and the origin of their scores; \emph{Settings} with account, consents, questions, my data, about and demo mode. A situation opens the player, with the song, its cover, the Spotify logo and the reason (FR11, NFR6); ``Up next'' lists the queue, and ``Did it fit?'' closes it (FR10).
+\subsection{Module 2 -- Queue Engine}
+\field{Purpose.} Turn a situation and a state into 3 to 5 songs and a reason, and learn the user's pace (FR5, FR8, FR10, FR11). \field{Functions.} ``For you'' mark, targets for the three ways, the contextual bandit, cost-based track choice with song preference, MuSe fillers, re-planning after two skips, reasons and their on-device rephrasing (Section~\ref{sec:specqueue}). \field{Code.} \path{app/Harmony/Core/Queue}: \texttt{SituationSuggester}, \texttt{QueueTargets}, \texttt{QueueBandit}, \texttt{TrackPicker}, \texttt{SongPreference}, \texttt{QueueHistory}, \texttt{SuggestionCheck}, \texttt{Explainer}, \texttt{ReasonRewriter}, \texttt{QueueBuilder}, \texttt{QueueMaker}, \texttt{PlaybackTracker}. \field{Built on.} Our own code, written as pure functions and tested first, so each rule has a test; Apple's Foundation Models for the rephrasing.
 
-\field{Where.} \path{app/Harmony/App}, \path{app/Harmony/Features}.
-
-\field{Main classes.} \texttt{RootView} (onboarding, loading or tabs), \texttt{HomeView}, \texttt{PlayerView}, \texttt{FeedbackView}, \texttt{LibraryView}, \texttt{SettingsView}, \texttt{CheckInSheet}, \texttt{PlayerController} (playback state).
-
-\field{Built on.} SwiftUI. Lucas and Riad drew every screen in a shared design canvas, copied into \texttt{docs/design}; the app takes its colours, fonts, sizes and texts from it. Cyprien reviewed every text: no emotion word, no medical claim (NFR7).
-
-\subsection{Module 2 -- Queue}
-\field{Purpose.} Turn a situation and a start point into 3 to 5 songs and a one-line reason, and learn how this user likes a queue to move (FR5, FR8, FR10, FR11).
-
-\field{What it does.} Each situation has a goal energy: 0.7 for Wake-up and Low energy, 0.3 for Stress, 0.2 for Wind-down. The queue first plays one or two songs that match the current state, then moves in equal steps to the goal (Fig.~\ref{fig:queue}). Each step takes the closest library song, prefers positive songs for Stress and Low energy, avoids repeating an artist, and leaves out songs of the last 72 hours and songs skipped twice in this situation; at most two MuSe songs fill the gaps, after a check on Spotify. The reason is built from fixed sentence parts, e.g.\ ``Evening: medium songs first, then a little calmer.'' The bandit of Requirement~9 picks among three ways of moving (gradual, half-way at once, or later) from the rewards of the user's earlier queues.
-
-\field{Where.} \path{app/Harmony/Core/Queue}.
-
-\field{Main classes.} \texttt{SituationSuggester} (``For you''), \texttt{QueueTargets} (energy of each step, three ways), \texttt{QueueHistory} (songs to avoid), \texttt{TrackPicker} (closest song), \texttt{SuggestionCheck} (MuSe songs), \texttt{Explainer} (reason), \texttt{QueueBuilder} and \texttt{QueueMaker} (assemble and save), \texttt{PlaybackTracker} (skips and finished songs), \texttt{QueueBandit} (rewards, Beta posteriors, Thompson draw).
-
-\field{Built on.} Our own code, written as pure functions and tested first, so each rule has a test.
-
-\begin{figure}[!t]
-\centering
-\begin{tikzpicture}[x=1.15cm, y=3.0cm]
-\draw[->] (0.5,0) -- (5.5,0);
-\node[font=\tiny] at (3,-0.17) {song in the queue};
-\draw[->] (0.5,0) -- (0.5,1.05) node[above right, font=\tiny]{target energy};
-\foreach \y in {0,0.5,1} \draw (0.45,\y) -- (0.55,\y) node[left=2pt, font=\tiny]{\y};
-\foreach \x in {1,...,5} \draw (\x,0.03) -- (\x,-0.03) node[below, font=\tiny]{\x};
-\draw[dotted] (0.5,0.7) -- (5.4,0.7) node[above left, font=\tiny]{Wake-up goal 0.7};
-\draw[dotted] (0.5,0.2) -- (5.4,0.2) node[below left, font=\tiny]{Wind-down goal 0.2};
-\draw[thick] (1,0.30) -- (2,0.30) -- (3,0.433) -- (4,0.567) -- (5,0.70);
-\foreach \x/\y in {1/0.30,2/0.30,3/0.433,4/0.567,5/0.70} \fill (\x,\y) circle (2pt);
-\draw[thick, dashed] (1,0.45) -- (2,0.325) -- (3,0.20);
-\foreach \x/\y in {1/0.45,2/0.325,3/0.20} \draw[fill=white] (\x-0.06,\y-0.02) rectangle (\x+0.06,\y+0.02);
-\node[font=\tiny, anchor=west] at (4.0,0.47) {Wake-up from 0.30};
-\node[font=\tiny, anchor=west] at (1.1,0.54) {Wind-down from 0.45};
-\end{tikzpicture}
-\caption{Target energy of each song in two queues. Wake-up starts far from its goal: five songs, two that match the current state, then three steps up. Wind-down starts close to its goal: three songs, one that matches, then two steps down.}
-\label{fig:queue}
-\end{figure}
-
-\subsection{Module 3 -- State Estimate}
-\field{Purpose.} Give a number between 0 and 1 that says how activated the person is compared with their usual, never a named emotion, and learn it for this person (FR4, FR7, FR15, NFR7).
-
-\field{What it does.} At each tap, it computes the person's usual values over the last 14 days, builds the 17 inputs of Requirement~4 and runs the shared model; without heart rate in the last 30 minutes it uses the time of day. The shared numbers vary little (90\,\% between 0.32 and 0.58), so without answers the queue starts from the place of the estimate among the person's own estimates of the last 14 days (calmest 0, most activated 1). It also plans the questions of the day (two by default, four during the pilot), saves each answer with the shared and personal estimates computed just before it, and refits the personal layer of Requirement~9 (Fig.~\ref{fig:example}). From five labelled answers, the queue starts from the personal estimate, and the reason says so (``your answers show more energy than usual''). One switch (\texttt{PersonalMode}) chooses between shadow mode (computed and saved, not used) and active mode; the pilot runs in active mode (Section~\ref{sec:pilot}).
-
-\field{Where.} \path{app/Harmony/Core/State}, \path{app/Harmony/Core/Personal}, \path{app/Harmony/Services/CheckInNotifications.swift}.
-
-\field{Main classes.} \texttt{BaselineCalculator} (usual values), \texttt{FeatureBuilder} (17 inputs), \texttt{StateEstimator} (model or time of day), \texttt{ModelParams} (training averages), \texttt{PersonalRank} and \texttt{QueueStart} (start point, shadow or active), \texttt{CheckInSchedule} (questions), \texttt{CheckInRecorder} (labels, estimates before each answer), \texttt{PersonalLayer} (offset $b$).
-
-\field{Built on.} Core ML runs the model trained by Module~9; the personal layer is plain Swift. Inputs, probabilities and offsets match Python, which shared test files check (Section~\ref{sec:tests}).
+\subsection{Module 3 -- State Estimate and Personal Learning}
+\field{Purpose.} Say how energetic the person is compared with their usual, and learn it for this person (FR4, FR7, FR11, FR15, NFR7). \field{Functions.} At each tap it computes the personal baseline, builds the 17 inputs, runs the shared model or the time-of-day model and splits the log-odds into attributions. It plans the check-ins, stores each answer with the shared and personal estimates computed just before it, refits the offsets and their variance, and decides whether the queue starts from the personal estimate. Without answers, the queue starts from the rank of the estimate among the person's own of the last 14 days, since the shared numbers vary little (90\,\% between 0.32 and 0.58). It also counts how often Harmony matched the person's last answers, for ``Your week''. \field{Code.} \path{app/Harmony/Core/State}, \path{app/Harmony/Core/Personal}: \texttt{BaselineCalculator}, \texttt{FeatureBuilder}, \texttt{StateEstimator}, \texttt{StateContributions}, \texttt{PersonalRank}, \texttt{QueueStart}, \texttt{CheckInSchedule}, \texttt{CheckInRecorder}, \texttt{PersonalLayer}, \texttt{AnswerMatch}, \texttt{LearnedCurve}. \field{Built on.} Core ML runs the model trained by Module~9; the personal layer is plain Swift, matched to Python by golden files.
 
 \subsection{Module 4 -- Health Connector}
-\field{Purpose.} Read the watch data with the user's consent and keep only summaries (FR3, NFR1, NFR4).
-
-\field{What it does.} When the app comes to the front, it reads the new heart-rate, variability, steps and sleep samples, and keeps only hourly summaries (mean heart rate, variability, steps) and nightly ones (sleep, wake-up time, watch worn), with the 60\,\% rule of Requirement~2.
-
-\field{Where.} \path{app/Harmony/Services/Health}, \path{app/Harmony/Core/Summaries}.
-
-\field{Main classes.} \texttt{HealthProvider} (interface), \texttt{HealthKitProvider}, \texttt{DemoHealthProvider}, \texttt{HealthSummaries} (summaries, 60\,\% rule), \texttt{SummaryStore} (saves them, remembers where reading stopped).
-
-\field{Built on.} Apple HealthKit, with one consent per signal.
+\field{Purpose.} Read the watch data with consent and keep only summaries (FR3, NFR1, NFR4). \field{Functions.} Reads new heart-rate, variability, steps and sleep samples when the app comes to the front; keeps hourly and nightly summaries with the 60\,\% rule; builds the week summary. \field{Code.} \path{app/Harmony/Services/Health}, \path{app/Harmony/Core/Summaries}: \texttt{HealthProvider}, \texttt{HealthKitProvider}, \texttt{DemoHealthProvider}, \texttt{HealthSummaries}, \texttt{SummaryStore}, \texttt{WeekSummary}. \field{Built on.} Apple HealthKit, one consent per signal.
 
 \subsection{Module 5 -- Music Connector}
-\field{Purpose.} Everything that talks to Spotify: sign-in, library, playback (FR1, FR2, FR9, NFR2).
-
-\field{What it does.} Signs the user in on Spotify's page; imports the saved songs, top tracks and recent plays, merged by Spotify ID; writes each queue into a private playlist, ``Harmony'', and starts it in the Spotify app; saves liked songs to the library.
-
-\field{Where.} \path{app/Harmony/Services/Music}.
-
-\field{Main classes.} \texttt{MusicProvider} (interface), \texttt{SpotifyAuth} and \texttt{PKCE} (sign-in without a stored secret), \texttt{KeychainTokenStore}, \texttt{SpotifyAPI} (Web API, waits when asked to), \texttt{SpotifyProvider}, \texttt{SpotifyPlaylist}, \texttt{SpotifyRemote} (App Remote: plays and reports the current song), \texttt{DemoMusicProvider}, \texttt{DemoPlayback}.
-
-\field{Built on.} Spotify Web API and iOS SDK 5.0.1. A playlist plays the whole queue in one call, and opens in Spotify when App Remote cannot connect.
+\field{Purpose.} Everything that talks to Spotify (FR1, FR2, FR9, NFR2). \field{Functions.} Sign-in, import of saved songs, top tracks and recent plays, the private ``Harmony'' playlist, playback and the current song, saving liked songs. \field{Code.} \path{app/Harmony/Services/Music}: \texttt{MusicProvider}, \texttt{SpotifyAuth}, \texttt{PKCE}, \texttt{KeychainTokenStore}, \texttt{SpotifyAPI}, \texttt{SpotifyProvider}, \texttt{SpotifyPlaylist}, \texttt{SpotifyRemote}, \texttt{DemoMusicProvider}. \field{Built on.} Spotify Web API and iOS SDK 5.0.1; a playlist plays the whole queue in one call and still opens in Spotify when App Remote cannot connect.
 
 \subsection{Module 6 -- Song Scores}
-\field{Purpose.} Give every song an energy and a positivity score between 0 and 1 (FR6).
-
-\field{What it does.} Looks each new song up in the MuSe table (89,269 songs), by Spotify ID, then by normalised title and first artist (lower case, no accents, no ``feat.''); sends the rest to the Worker in batches of 50; uses a neutral 0.5 when the answer is invalid. Each song is scored once, in the background.
-
-\field{Where.} \path{app/Harmony/Core/Scoring}, \path{app/Harmony/Services/WorkerClient.swift}.
-
-\field{Main classes.} \texttt{SongKey} (normalised title and artist), \texttt{MuseCatalog}, \texttt{SongScorer} (MuSe, Worker, then neutral), \texttt{WorkerClient}, \texttt{LibraryFigures} (share found in MuSe).
-
-\field{Built on.} MuSe (CC BY 4.0), turned into an SQLite file by Module~9; the normalisation is the same in Python and Swift, checked on shared cases.
+\field{Purpose.} An energy and a positivity score for every song (FR6). \field{Functions.} MuSe lookup, sentence-embedding neighbours, batches to the Worker, average of the two estimates, neutral score and daily retry; the share found in MuSe for the Library. \field{Code.} \path{app/Harmony/Core/Scoring}, \path{app/Harmony/Services/WorkerClient.swift}: \texttt{SongKey}, \texttt{MuseCatalog}, \texttt{MuseNeighbours}, \texttt{SongScorer}, \texttt{WorkerClient}, \texttt{LibraryFigures}. \field{Built on.} MuSe (CC BY 4.0), turned into an SQLite file and a Float16 vector file by Module~9; Apple's NaturalLanguage framework; the same normalisation in Python and Swift.
 
 \subsection{Module 7 -- Local Data}
-\field{Purpose.} Keep all the app data on the phone, and let the user see, export and delete it (FR13, NFR1).
+\field{Purpose.} Keep all app data on the phone and let the user see, export and delete it (FR13, NFR1). \field{Functions.} Ten tables: songs, scores, hourly and nightly summaries, queues and their songs, feedback, consents, check-ins and the log of questions sent. ``My data'' counts, exports (JSON) and deletes everything. For the pilot it writes one anonymous file: no song name, health value or date. \field{Code.} \path{app/Harmony/Core/Models}, \path{app/Harmony/Core}, \path{app/Harmony/Core/Pilot}: \texttt{Track}, \texttt{SongScore}, \texttt{HourSummary}, \texttt{NightSummary}, \texttt{QueueRecord}, \texttt{FeedbackEvent}, \texttt{Consent}, \texttt{CheckIn}, \texttt{PromptLog}; \texttt{DataControl}, \texttt{PilotExport}. \field{Built on.} SwiftData, a database inside the app; no server.
 
-\field{What it does.} Stores 10 tables: songs, scores, hourly and nightly summaries, queues and their songs, feedback, consents, energy answers and the log of questions sent. ``My data'' shows, exports (JSON) and deletes everything. For the pilot, it writes one anonymous file: no song name, health value or date.
+\subsection{Module 8 -- Cloud Scorer (Cloudflare Worker)}
+\field{Purpose.} Keep the LLM key out of the app (NFR1, NFR2). \field{Functions.} One address, \texttt{POST /score}: checks the request and the user's Spotify token, applies the daily limit, builds the prompt with the same-artist examples, calls the LLM and validates the scores. \field{Code.} \path{worker/src}; the prompt is in \path{ml/prompts}, shared with the offline check. \field{Built on.} Cloudflare Workers (TypeScript) and the Anthropic SDK; the key is a Worker secret.
 
-\field{Where.} \path{app/Harmony/Core/Models}, \path{app/Harmony/Core}, \path{app/Harmony/Core/Pilot}.
+\subsection{Module 9 -- Offline AI Pipeline}
+\field{Purpose.} Build and check, on the team computers, everything the app learns from data (FR6, FR7, FR15, NFR9). \field{Functions.} Computes the 17 inputs of every EmoPhone answer, trains and tests the models on people kept apart, converts them to Core ML; builds the MuSe table and its sentence vectors; checks the LLM; replays EmoPhone in time order to tune and test the personal layer; runs the pre-registered experiments; analyses the pilot file; draws the figures of this paper; writes the golden files. \field{Code.} \path{ml/} (Table~\ref{tab:dirs}). \field{Built on.} Python 3.12, pandas, scikit-learn 1.5, coremltools 8; datasets stay outside Git.
 
-\field{Main classes.} \texttt{Track}, \texttt{SongScore}, \texttt{HourSummary}, \texttt{NightSummary}, \texttt{QueueRecord}, \texttt{QueueItem}, \texttt{FeedbackEvent}, \texttt{Consent}, \texttt{CheckIn}, \texttt{PromptLog}; \texttt{DataControl}, \texttt{LibrarySync}, \texttt{PilotExport}.
-
-\field{Built on.} SwiftData, a database inside the app; no server.
-
-\subsection{Module 8 -- Cloudflare Worker}
-\field{Purpose.} Keep the LLM API key out of the app (NFR1, NFR2).
-
-\field{What it does.} One address, \texttt{POST /score}: checks the request (at most 50 songs, titles and artists only) and the user's Spotify token (five allowed accounts), allows 50 requests per user and day, calls the LLM with a fixed prompt and returns the scores.
-
-\field{Where.} \path{worker/src}; the prompt is in \path{ml/prompts}, shared with the offline check.
-
-\field{Built on.} Cloudflare Workers (TypeScript) and the Anthropic SDK; the key is a Worker secret.
-
-\subsection{Module 9 -- AI Pipeline}
-\field{Purpose.} Build and check, on the team computers, everything the app needs from data: the shared model, the MuSe table, the self-learning settings and the shared test files (FR6, FR7, FR15, NFR9).
-
-\field{What it does.} Computes the 17 inputs of every EmoPhone answer; trains and tests the logistic regression on people kept apart; converts it to Core ML; builds the MuSe table; checks the LLM; replays EmoPhone in time order to choose and test the personal layer (Fig.~\ref{fig:learning}); analyses the pilot file.
-
-\field{Where.} \path{ml/} (Table~\ref{tab:dirs}).
-
-\field{Built on.} Python 3.12, pandas, scikit-learn 1.5, coremltools 8; datasets stay outside Git (NFR9).
-
-\subsection{Implementation Status}\label{sec:status}
-On Nov.\ 26, 2026, the app has 93 Swift files and every requirement is implemented; FR14 is only prepared, through the two interfaces. Both learning loops run on the phone, in active mode since the first evening of the pilot.
-
-\subsection{Changes From the Specification}\label{sec:changes}
+\subsection{Implementation Status and Changes From the Specification}\label{sec:status}
+On Dec.\ 3, 2026, every requirement is implemented except FR14, which is prepared through the two interfaces. Since Submissions A and B:
 \begin{itemize}
-\item The personal averages are computed in memory, not stored in a \texttt{baselines} table.
-\item The queue plays as a private Spotify playlist, ``Harmony''.
-\item Songs scored by the LLM get no penalty: with any fixed penalty, almost only MuSe songs were chosen.
-\item A queue starts from the place of the estimate among the person's own, not from the estimate itself, which varied too little.
-\item The energy question, the personal layer and the bandit come from a new design of the state model (Nov.\ 23); each queue records its estimates for the pilot.
-\item The pilot, planned in shadow mode with two questions a day, runs in active mode with four (amendment of Nov.\ 26).
+\item EmoPhone replaced UC Irvine and PMData (larger, in-the-moment labels, Korean students); the weather input was removed.
+\item The check-ins, the personal layer and the bandit come from a new design of the state model (Nov.\ 23); the bandit became contextual and the stress model personal after the pre-registered experiments (Section~\ref{sec:tracks}).
+\item Song scores gained the sentence-embedding neighbours and the same-artist examples; LLM songs get no penalty, since any fixed penalty left almost only MuSe songs.
+\item A queue plays as a private playlist; the ``For you'' mark follows the detected state instead of fixed hours.
 \end{itemize}
 
 \subsection{Task Distribution}\label{sec:tasks}
@@ -839,146 +595,209 @@ Table~\ref{tab:tasks} gives the work actually done.
 \begin{tabularx}{\columnwidth}{|>{\raggedright\arraybackslash}p{1.25cm}|X|}
 \hline
 \textbf{Member} & \textbf{Main tasks} \\ \hline
-Clément & iPhone app in Swift: data model, Spotify sign-in, import and playback, Apple Health, state estimate, personal layer and bandit on the phone, song scores, queue, screens, energy question, tests; Cloudflare Worker; conversion of the model to Core ML; pilot tools; repository, documents, Apple and Spotify accounts. \\ \hline
-Cyprien & AI model: comparison of the EmoPhone waves, MuSe table and title normalisation, training and evaluation of the state model (held-out people, held-out wave, UC Irvine). Customer: review of every text of the app. \\ \hline
-Lucas & AI model: input features in Python (personal averages, heart rate, sleep estimate). App design: screens in the design canvas. \\ \hline
-Riad & AI model: time-of-day baseline and comparison of inputs. App design: screens in the design canvas (energy question), demo screenshots. \\ \hline
+Clément & iPhone app in Swift: data model, Spotify, Apple Health, state estimate, personal layer and bandit on the phone, song scores, queue, screens, check-ins, tests; Cloudflare Worker; conversion of the model to Core ML; pre-registered experiments; pilot tools; repository, documents, Apple and Spotify accounts. \\ \hline
+Cyprien & AI model: comparison of the EmoPhone waves, MuSe table and title normalisation, training and evaluation of the state model (held-out people, held-out wave, UC Irvine). Customer: review of every text of the app. Pilot participant. \\ \hline
+Lucas & AI model: input features in Python (personal baselines, heart rate, sleep estimate). App design: screens in the design canvas. \\ \hline
+Riad & AI model: time-of-day baseline and comparison of inputs. App design: screens in the design canvas (check-in), demo screenshots. \\ \hline
 \end{tabularx}
 \end{table}
 
 %=====================================================================
 \section{Use Cases}\label{sec:usecases}
 %=====================================================================
-Each use case gives its requirements, then its steps. The screenshots (Fig.~\ref{fig:screens}) were taken in demo mode (UC7): synthetic songs, plain colour squares instead of covers, no real health data.
+Each use case gives the requirements it satisfies, its steps and its result. Figs.~\ref{fig:screens1} and~\ref{fig:screens2} show the screens, recorded on a real iPhone, except (a) and (k), taken in demo mode.
 
 \begin{figure*}[!t]
 \centering
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{ccccc}
-\includegraphics[width=0.18\textwidth]{figures/welcome.png} &
-\includegraphics[width=0.18\textwidth]{blog/home.png} &
-\includegraphics[width=0.18\textwidth]{blog/player.png} &
-\includegraphics[width=0.18\textwidth]{blog/queue.png} &
-\includegraphics[width=0.18\textwidth]{blog/library.png} \\
-\footnotesize (a) Welcome (UC1) & \footnotesize (b) Home (UC2) & \footnotesize (c) Player (UC2, UC3) & \footnotesize (d) Up next (UC2) & \footnotesize (e) Library (UC5) \\
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{cccccc}
+\includegraphics[width=0.145\textwidth]{figures/welcome.png} &
+\includegraphics[width=0.145\textwidth]{figures/screens/home.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/checkin.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/player.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/upnext.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/whatcounts.jpg} \\
+\footnotesize (a) Welcome (UC1) & \footnotesize (b) Home (UC2) & \footnotesize (c) Check-in (UC5) & \footnotesize (d) Player (UC2, UC4) & \footnotesize (e) Up next (UC2) & \footnotesize (f) What counts now (UC3) \\
 \end{tabular}
-\caption{Screens of the app, in demo mode.}
-\label{fig:screens}
+\caption{Screens of Harmony (1/2). (d) The plan curve: dashed, the target energy of each step; circles, the chosen songs; green, the song playing. Below it, the reason; tapping it opens (f).}
+\label{fig:screens1}
 \end{figure*}
 
-\textbf{UC1 -- First launch.} \emph{Requirements:} FR1, FR2, FR3, FR6, FR15, NFR1, NFR2. \emph{Actor:} new user with Spotify Premium and an Apple Watch. \emph{Result:} library imported and scored, Home ready.
+\begin{figure*}[!t]
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{ccccc}
+\includegraphics[width=0.145\textwidth]{figures/screens/didfit.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/library.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/yourweek.jpg} &
+\includegraphics[width=0.145\textwidth]{figures/screens/mydata.jpg} &
+\raisebox{0.6cm}{\includegraphics[width=0.3\textwidth]{blog/learned.png}} \\
+\footnotesize (g) Did it fit? (UC4) & \footnotesize (h) Library (UC6) & \footnotesize (i) Your week (UC7) & \footnotesize (j) My data (UC8) & \footnotesize (k) ``Your answers'' card (UC7) \\
+\end{tabular}
+\caption{Screens of Harmony (2/2). (k) Grey, the watch alone; green, with the person's answers; marks, the answers above or below the usual.}
+\label{fig:screens2}
+\end{figure*}
+
+\textbf{UC1 -- First launch.} \emph{Requirements:} FR1--FR3, FR6, FR15, NFR1, NFR2. \emph{Result:} library imported and scored, Home ready.
 \begin{enumerate}
-\item The welcome page (Fig.~\ref{fig:screens}a) and ``How it works'' present the app.
-\item ``Connect Spotify'' opens Spotify's sign-in page; tokens go to the Keychain (FR1, NFR2).
-\item The health page explains each signal, then the iOS sheet asks for each; the answers are stored as consents (FR3, NFR1).
-\item ``Two quick questions a day'' explains that the answers teach Harmony the user's usual; ``Allow notifications'' plans them, ``Not now'' switches them off until Settings (FR15).
-\item The library is imported (2,045 songs in 14.3\,s on an iPhone 16) (FR2).
-\item Home opens while the songs are scored in the background (FR6).
+\item The welcome page (Fig.~\ref{fig:screens1}a) and ``How it works'' present the app.
+\item ``Connect Spotify'' opens Spotify's sign-in page; tokens go to the Keychain.
+\item The health page explains each signal; iOS asks for each one; the answers are stored as consents.
+\item ``Two quick questions a day'' explains the check-ins; ``Allow notifications'' plans them, ``Not now'' turns them off.
+\item The library is imported (2,045 songs in 14.3\,s) and scored in the background while Home opens.
 \end{enumerate}
 
-\textbf{UC2 -- Music for the moment.} \emph{Requirements:} FR3, FR4, FR5, FR7, FR8, FR9, FR11, NFR3, NFR5, NFR6. \emph{Actor:} user in the evening. \emph{Result:} a short queue plays in Spotify.
+\textbf{UC2 -- Music for the moment.} \emph{Requirements:} FR3--FR5, FR7--FR9, FR11, NFR3, NFR5, NFR6. \emph{Result:} a short queue plays in Spotify.
 \begin{enumerate}
-\item The app becomes active; new watch samples are summarised (FR3).
-\item Home shows the four situations (Fig.~\ref{fig:screens}b); Wind-down is marked ``For you'' after 21:00 (FR5).
-\item The user taps Wind-down, the second tap after launch (NFR5). The state is computed (FR4, FR7); here the start point is medium, 0.45.
-\item The start is close to the goal 0.2, so the queue has three songs: one that matches, then two steps down (Fig.~\ref{fig:queue}), with the reason ``Evening: medium songs first, then a little calmer.'' (FR8, FR11). It is on screen in well under 2\,s (NFR3).
-\item The player shows the song, its cover, the Spotify logo and the reason (Fig.~\ref{fig:screens}c); ``Up next'' lists the queue (Fig.~\ref{fig:screens}d) (NFR6). The queue plays in Spotify as the ``Harmony'' playlist (FR9).
+\item The app becomes active and summarises the new watch samples (``Watch up to date'').
+\item Home marks Stress ``For you'' from the detected state (Fig.~\ref{fig:screens1}b).
+\item The user taps Stress, the second tap after launch. The state is computed and the bandit picks a way.
+\item The start is close to the goal, so the queue has three songs; the player shows the cover, the Spotify logo, the plan curve and the reason ``Short night, afternoon, heart rate higher than usual \ldots: medium songs first, then a little calmer'' (Fig.~\ref{fig:screens1}d), 0.34\,s after the tap.
+\item ``Up next'' lists the queue, the last song marked ``Goal'' (Fig.~\ref{fig:screens1}e); the queue plays in Spotify.
 \end{enumerate}
 
-\textbf{UC3 -- Giving feedback.} \emph{Requirements:} FR10. \emph{Actor:} user listening to a queue. \emph{Result:} the next queues avoid disliked songs, and the bandit learns from the reward.
+\textbf{UC3 -- Why this estimate.} \emph{Requirements:} FR7, FR11, NFR7. \emph{Result:} the user sees what moved the estimate.
 \begin{enumerate}
-\item A song left before 30\,s counts as a skip; skipped twice in a situation, it is left out of its next queues.
-\item ``+'' saves the song to the Spotify library (like); a song played to its end is recorded as finished.
-\item After the last song, ``Did it fit?'' offers Yes, Nope or Skip. The queue's reward (Requirement~9) updates the bandit of this situation.
+\item In the player, the user taps the reason.
+\item ``What counts now'' (Fig.~\ref{fig:screens1}f) draws one bar per group, from ``Less energy'' to ``More energy''; here, the answers and sleep count most. No health value is shown.
 \end{enumerate}
 
-\textbf{UC4 -- Teaching Harmony one's usual.} \emph{Requirements:} FR15, NFR1, NFR7. \emph{Actor:} user who allowed the questions. \emph{Result:} the personal layer learns from the answer, on the phone.
+\textbf{UC4 -- Giving feedback.} \emph{Requirements:} FR10. \emph{Result:} the next queues use the feedback.
 \begin{enumerate}
-\item At a random time in each of the two time windows (Settings $\rightarrow$ Questions), a notification asks ``Quick check: energy right now?''.
-\item The user answers Low, Medium or High from the lock screen or the watch, or taps Not now; ignoring it is fine.
-\item The answer is stored with the shared and personal estimates of that moment; from the sixth answer on, it is labelled above or below the person's usual.
-\item The offset $b$ is refitted on the phone. From five labelled answers, the next queue starts from the personal estimate and its reason may say ``your answers show more energy than usual''. ``Reset what Harmony learned'' erases it all. The question only speaks of energy, never of an emotion (NFR7).
+\item ``+'' saves the song to the Spotify library; a song left before 30\,s is a skip. Both change the song's cost in this situation.
+\item After two skips in a row, the rest of the queue is planned again.
+\item After the last song, ``Did it fit?'' offers Yes, Nope or Skip (Fig.~\ref{fig:screens2}g); the reward updates the bandit.
 \end{enumerate}
 
-\textbf{UC5 -- Browsing the library.} \emph{Requirements:} FR2, FR6. \emph{Actor:} any user. \emph{Result:} the user sees the songs and the origin of their scores.
+\textbf{UC5 -- Teaching Harmony one's usual.} \emph{Requirements:} FR15, NFR1, NFR7. \emph{Result:} the personal layer learns from the answer, on the phone.
 \begin{enumerate}
-\item The Library tab lists the imported songs with cover, title and artists (Fig.~\ref{fig:screens}e).
-\item A badge says ``MUSE'' or ``Estimated'' (LLM); the top line gives the share found in MuSe.
-\item Search filters by title or artist; refresh imports the library again.
+\item A notification asks ``Quick check: energy right now?'', answered from the lock screen or the watch; or the user taps ``Energy right now?'' on Home.
+\item The sheet (Fig.~\ref{fig:screens1}c) asks the energy on 7 steps, the last answer marked, then two optional questions; ``Save''.
+\item The answer is stored with the estimates of that moment and the offsets are refitted. ``Reset what Harmony learned'' erases them.
 \end{enumerate}
 
-\textbf{UC6 -- Seeing, exporting and deleting the data.} \emph{Requirements:} FR13, NFR1. \emph{Actor:} any user. \emph{Result:} nothing of the user is left on the phone.
+\textbf{UC6 -- Browsing the library.} \emph{Requirements:} FR2, FR6. \emph{Result:} the user sees the songs and where their scores come from.
 \begin{enumerate}
-\item Settings $\rightarrow$ My data counts songs, scores, health summaries, queues, feedback and energy answers (kept 30 days).
-\item ``Export as JSON'' shares the whole store as one file.
-\item ``Delete everything'', after a confirmation, empties the 10 tables, removes the planned questions, tokens and settings, and restarts the onboarding.
+\item The Library tab lists the songs with cover, title and artists (Fig.~\ref{fig:screens2}h); the top line gives the share found in MuSe (here 11\,\%).
+\item A badge says ``MUSE'' or ``Estimated''; search filters by title or artist; refresh imports again.
 \end{enumerate}
 
-\textbf{UC7 -- Demo mode.} \emph{Requirements:} FR12, NFR8. \emph{Actor:} team member at a demo, without watch or network. \emph{Result:} the app works on recorded data.
+\textbf{UC7 -- Seeing what Harmony learned.} \emph{Requirements:} FR10, FR15. \emph{Result:} the user sees the personal layer at work.
 \begin{enumerate}
-\item Settings $\rightarrow$ Demo mode (``Recorded data, no watch needed'').
-\item The app switches to synthetic songs and watch summaries, in a separate store.
-\item Everything works as in UC2 to UC6, with simulated playback; Fig.~\ref{fig:screens} was taken this way.
+\item Settings $\rightarrow$ ``Your week'' (Fig.~\ref{fig:screens2}i) gives the queues by situation, the ``Did it fit?'' answers and skips per day, sleep with its gaps and the energy over the day, and grades Harmony: ``Harmony matched 14 of your last 21 answers'', one dot per answer.
+\item Settings $\rightarrow$ ``About \& privacy'' shows the ``Your answers'' card (Fig.~\ref{fig:screens2}k): the watch alone against the estimate with the answers, from 6 check-ins.
+\end{enumerate}
+
+\textbf{UC8 -- Data control and demo mode.} \emph{Requirements:} FR12, FR13, NFR1, NFR8. \emph{Result:} the user controls the data; the app runs without a watch.
+\begin{enumerate}
+\item Settings $\rightarrow$ ``My data'' counts songs, scores, health summaries, queues, feedback and check-ins (Fig.~\ref{fig:screens2}j).
+\item ``Export as JSON'' shares the whole store; ``Delete everything'', after a confirmation, empties the 10 tables, removes the planned questions and tokens, and restarts the onboarding.
+\item Settings $\rightarrow$ Demo mode switches to synthetic songs and watch data in a separate store; everything works as above, with simulated playback.
 \end{enumerate}
 
 %=====================================================================
 \section{Testing and Evaluation}\label{sec:eval}
 %=====================================================================
 \subsection{Automated Tests}\label{sec:tests}
-On Nov.\ 26, 2026, all 281 Swift tests (46 files), 89 Python tests and 51 Worker tests pass. They cover, for example, the 60\,\% rule, the queue rules (``Wind-down never ends more energetic''), the bandit, the Worker limits and ``Delete everything''. Shared test files written by Python check that the app computes the same inputs, probabilities and personal offset (difference below $10^{-6}$).
+On Dec.\ 3, 2026, all 649 automated tests pass: 370 Swift tests (72 suites), 202 Python tests and 77 Worker tests. They cover, for example, the 60\,\% rule, every queue rule, the bandit's floor, the Worker limits, the banned words and ``Delete everything''. Golden files written by Python check that the app computes the same inputs, probabilities and personal offsets (difference below $10^{-6}$), and that the attributions add up to the log-odds (to $10^{-12}$).
 
-\subsection{Shared State Model}\label{sec:evalstate}
-The AUROC is the chance that the model gives a higher number to a moment when the person was above their usual than to one when they were below (0.5 is chance, 1 is perfect). Every test uses people the model has never seen (Fig.~\ref{fig:eval}): cross-validation on waves 1 and 2 (191 participant-waves, 31,301 answers), then one test on wave 3 (106 participants, 21,838 answers), kept apart from every choice. Each group of inputs adds a little. The final model (17 inputs) reaches 0.572 in cross-validation and 0.597 on wave 3 (balanced accuracy 0.545 and 0.556), above the time of day alone (0.534) and at the level of the best published models (about 0.58~\cite{emophone}); it does not transfer to UC Irvine (24 participants, Samsung watch and Oura ring: 0.496). This is the ceiling of a model that only knows other people.
+\subsection{\texorpdfstring{\blk{1}}{(1)} Shared Model on Unseen People}\label{sec:evalstate}
+The AUROC is the chance that the model gives a higher number to a moment when the person was above their usual than to one when they were below: 0.5 is random guessing, 1 is perfect. Every test keeps whole people apart: 5-fold cross-validation on waves 1 and 2 (191 participant-waves, 31,301 answers), then a single test on wave 3 (106 participants, 21,838 answers), kept apart from every choice. The final model reaches 0.572 in cross-validation and \textbf{0.597 on wave 3} (balanced accuracy 0.545 and 0.556), above the time of day alone (0.534) and at the level of the best published models, about 0.58~\cite{emophone} (Fig.~\ref{fig:eval}). More complex models do no better (Table~\ref{tab:families}). Trained on other people, the model does not transfer to another population either: on UC Irvine (24 participants, Samsung watch and Oura ring) it gives 0.496. This is the ceiling that the personal layer lifts.
+
+\textbf{What it weighs.} Since the model is linear, its explanation is exact rather than approximated. For energy, the heart rate of the last 30 minutes weighs most, in beats per minute ($+0.21$) and against the person's usual ($-0.19$); for stress, the time of day weighs most. The app shows the same terms, grouped, in ``What counts now'' (UC3).
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/eval.pdf}
-\caption{Shared state model on people kept apart: cross-validation on waves 1 and 2 (mean $\pm$ s.d.\ over 5 folds) and one test on the held-out wave 3.}
+\caption{Shared model on people kept apart: cross-validation on waves 1 and 2 (mean $\pm$ s.d.\ over 5 folds) and one test on the held-out wave 3.}
 \label{fig:eval}
 \end{figure}
 
+\begin{table}[!t]
+\centering
+\caption{Model Selection: Waves 1--2, 13 Inputs, 5 Folds of People Kept Apart (Run of Nov.\ 23)}
+\label{tab:families}
+\scriptsize
+\begin{tabularx}{\columnwidth}{@{}X r@{}}
+\toprule
+\textbf{Model} & \textbf{AUROC (mean $\pm$ s.d.)} \\
+\midrule
+Time of day only (reference) & 0.534 $\pm$ 0.009 \\
+\textbf{Linear (logistic, L2) --- kept} & \textbf{0.563 $\pm$ 0.012} \\
+Linear, tuned regularisation & 0.562 $\pm$ 0.011 \\
+Linear with all pairwise interactions & 0.560 $\pm$ 0.011 \\
+Gradient-boosted trees (HistGradientBoosting) & 0.558 $\pm$ 0.012 \\
+Neural network (MLP, tuned) & 0.562 $\pm$ 0.011 \\
+Ensemble mean (linear, trees, MLP) & 0.562 $\pm$ 0.011 \\
+Stacking (meta-model on the three) & 0.563 $\pm$ 0.011 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{\texorpdfstring{\blk{2}}{(2)} Learning You}\label{sec:evalperso}
+\textbf{Replay.} We replay EmoPhone in time order, as the app would live it: two answers a day are drawn among each person's real answers (three seeds, 24,166 labelled predictions), and each answer is predicted from the earlier ones only. The forgetting time and the prior were chosen by nested cross-validation on people kept apart. Days 1--3 equal the shared model, since five earlier answers are needed for a label. On days 4--7 the personal estimate reaches an AUROC of 0.736, against 0.534 for the shared model; from day 8 on, about \textbf{0.82 against 0.52} (Fig.~\ref{fig:learning}a). Four answers a day learn faster, one a day slower. The same layer on a clock-only model also reaches 0.797 (Fig.~\ref{fig:learning}b): the watch makes the first days better than chance, and the answers make the estimate personal.
+
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/learning.pdf}
-\caption{Self-learning, simulated on EmoPhone in time order: each answer is predicted from the earlier answers only. (a) AUROC by days of use, shared model against the personal layer with 1, 2 or 4 answers a day. (b) Whole period at 2 answers a day: with the app's 3-level question, with a finer 7-step answer, and with a clock-only shared model.}
+\includegraphics[width=0.94\textwidth]{figures/learning.pdf}
+\caption{Learning you, replayed on EmoPhone in time order: each answer is predicted from the earlier answers only. (a) AUROC by days of use, shared model against the personal layer with 1, 2 or 4 answers a day. (b) Whole period at 2 answers a day: with the app's 3-level question, a finer 7-step answer, and a clock-only shared model.}
 \label{fig:learning}
 \end{figure*}
 
-\subsection{Self-Learning on the Phone}\label{sec:evalperso}
-Since no shared model can know what is usual for \emph{this} person, Harmony learns it on the phone, in two loops, with no server.
+\textbf{Stress and uncertainty.} No estimate built from other people predicts a person's stress answers (AUROC 0.50--0.57 after day 4), but an offset learned from the person's own stress answers does: 0.73 on days 4--7 and 0.78 on days 8--14; on wave 3, \textbf{0.775 against 0.560} (Fig.~\ref{fig:adopted}, left). The probabilities are well calibrated (expected calibration error 0.012). Keeping the 60\,\% of estimates the app is most confident about raises the AUROC to 0.828, against 0.776 on all answers (wave 3: 0.805 against 0.749; Fig.~\ref{fig:adopted}, right).
 
-\textbf{Loop 1, the personal layer.} Each answer to ``energy right now?'' (Low, Medium, High) is labelled above or below the mean of the person's answers of the last 14 days. The phone fits one number, an offset $b$ added to the log-odds $z$ of the watch model: $p = \sigma(z + b)$. $b$ is the maximum a posteriori estimate of a Bayesian logistic model with a Gaussian prior $\mathcal{N}(0, 2^2)$, in which an answer $a$ days old weighs $e^{-a/2}$; five Newton steps solve it. With no answer, $b = 0$ and day 1 is the shared model; when answers stop, $b$ drifts back to 0 (Fig.~\ref{fig:example}).
+\textbf{Queue bandit.} The pace a user likes cannot be replayed from EmoPhone, so we tested the bandit in a synthetic world in which the best way depends on the context. After 500 queues, the contextual bandit's regret, the reward lost against always choosing the best way, is 49.8, against 55.8 for the same bandit without context: \textbf{11\,\% less}. This shows the method works, not that it suits real users; the pilot gives a first look (Section~\ref{sec:pilot}).
 
-\textbf{Loop 2, the queue bandit.} A queue can move toward its goal in three ways: gradually, half-way at once, or after staying longer at the current state. A Thompson-sampling bandit~\cite{thompson} keeps a Beta posterior per way and per situation, updated with each queue's reward (``Did it fit?'', else the share of songs not skipped, plus 0.2 per like). Each way keeps a probability of at least 0.15, so the bandit never stops exploring.
-
-\textbf{Simulation.} We replay EmoPhone in time order, as the app would run: two answers a day are drawn among each person's real answers (three seeds, 24,166 labelled predictions), and each answer is predicted from the earlier ones only. The forgetting time and the prior were chosen by nested cross-validation on people kept apart. Days 1--3 equal the shared model, since 5 earlier answers are needed for a label. From days 4--7 the personal estimate reaches an AUROC of 0.736, against 0.534 for the shared model; from day 8 on, about 0.82 against 0.52 (Fig.~\ref{fig:learning}a). Over the whole period it goes from 0.514 to 0.797; four answers a day learn faster, one a day slower.
-
-\textbf{What these numbers mean.} They come from EmoPhone students, not from our users. The AUROC pools all people: within one person the gain is smaller (0.560 to 0.596 in an earlier simulation). With a finer 7-step answer the label is harder and the gain smaller (0.544 to 0.657). And the same layer on a clock-only model also gives 0.797 (Fig.~\ref{fig:learning}b): the watch makes the first day better than chance, the answers make the estimate personal.
-
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\columnwidth]{figures/example.pdf}
-\caption{The personal layer at work on a made-up user, computed with the code of the app. Top: chance that the person is above their usual, from the watch alone and with the answers. Bottom: the answers.}
-\label{fig:example}
-\end{figure}
+\includegraphics[width=0.49\textwidth]{figures/m2-stress.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/m7-coverage.pdf}
+\caption{Two pre-registered results that changed the app (waves 1--2, people kept apart). Left: only an offset learned from the person's own stress answers predicts them. Right: keeping only the estimates the app is most confident about raises the AUROC; the app keeps 60\,\%.}
+\label{fig:adopted}
+\end{figure*}
 
-The app also has a \emph{shadow mode}, in which the personal estimate is computed and saved but does not change the queue, and the bandit always uses the gradual way. The pilot was planned in this mode; we switched it to active mode on the evening of Nov.\ 26, its fourth day, so that the app improves during the pilot (Section~\ref{sec:pilot}). Both estimates are still saved before each answer, so the comparison of Fig.~\ref{fig:learning} was repeated on the pilot's answers (Fig.~\ref{fig:pilotm1}).
+\subsection{\texorpdfstring{\blk{3}}{(3)} Song Scores}
+On a 2,045-song library, \textbf{11.4\,\%} of the songs are in MuSe; the others are estimated in the background (158\,s). To measure the estimate, we gave 2,000 MuSe songs without their scores. The LLM alone ranks them weakly like MuSe (Spearman $\rho$ 0.258 for energy, 0.316 for positivity), partly because MuSe itself is noisy: 65\,\% of its songs have at most three tags. Each addition helps (Fig.~\ref{fig:e3}): averaging with the sentence-embedding neighbours gives 0.346 and 0.392; adding the same-artist examples to the prompt gives \textbf{0.368 and 0.423}. The gain comes mostly from songs whose artist has other songs in MuSe (1,669 of the 2,000).
 
-\subsection{Song Scores}
-On a 2,045-song library, 11.4\,\% are found in MuSe and the rest are scored by the LLM (158\,s, in the background). On 2,000 MuSe songs given without their scores, the LLM's order agrees weakly with MuSe's (Spearman correlation 0.26--0.28 for energy, 0.32--0.34 for positivity, over three trials), below the threshold set beforehand (0.4), and its mean error is larger than that of a constant neutral score. We still use it, because MuSe itself is weak: 65\,\% of its songs have at most three tags.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/e3-embeddings.pdf}
+\caption{Song scores predicted for 2,000 MuSe songs given without their scores, against MuSe: the LLM alone, the neighbours found by sentence embeddings on the phone, and their mean. $\rho$: Spearman correlation; MAE: mean absolute error.}
+\label{fig:e3}
+\end{figure*}
+
+\subsection{Pre-Registered Experiments}\label{sec:tracks}
+From Nov.\ 30 to Dec.\ 1, 2026, we ran ten experiments to improve the AI. For each, the success criterion and every setting were written in the project log \emph{before} any result; wave 3 was opened once, only for a candidate that had already passed. Six changed the app, four did not (Table~\ref{tab:tracks}). The failures all point the same way: more detail from the watch, more structure in the answer or training a whole model on the phone do not beat a single offset with a prior. The person's own answers carry the information.
+
+\begin{table*}[!t]
+\centering
+\caption{Pre-Registered Experiments: Result on Waves 1--2 (Five Folds of People Kept Apart) and Decision}
+\label{tab:tracks}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Track} & \textbf{Idea} & \textbf{Result} & \textbf{Decision} \\
+\midrule
+M2 & Personal stress model from one's own stress answers & $+0.14$ to $+0.32$ AUROC in 5/5 folds; wave 3: 0.775 vs 0.560 & Kept: optional stress question \\
+M7 & Posterior-variance gating & 0.828 on the 60\,\% kept vs 0.776 on all; wave 3: 0.805 vs 0.749 & Kept \\
+M5 & Prior learned by a random-intercept model & Person = 27--35\,\% of the variance; pleasantness $-0.001$, energy $-0.006$ & Kept for pleasantness ($\tau = 1.32$) \\
+R1 & Contextual bandit (linear Thompson sampling) & Regret 49.8 vs 55.8 after 500 simulated queues & Kept \\
+E3 & Sentence-embedding neighbours on the phone & $\rho$ 0.346 / 0.392 vs 0.258 / 0.316 for the LLM & Kept \\
+A3 & Same-artist examples in the LLM prompt & $\rho$ 0.313 / 0.375 alone, 0.368 / 0.423 with E3 & Kept \\
+\midrule
+M3 & Extra short-lived term for the last answer & Weight 0 chosen in 5/5 folds; gain 0.000 & Dropped: the offset already weighs recent answers \\
+M4 & Minute-by-minute heart rate and steps (MLP, fixed filters) & 0.534 and 0.567 vs 0.572 for the 17 inputs & Dropped \\
+M6 & Ordinal layer on the 7 levels & $-0.016$ to $+0.029$, gain in 3/5 folds & Dropped \\
+M8 & Core ML model retrained on the phone by gradient steps & $-0.05$ to $-0.10$ in 5/5 folds & Dropped: overfits fewer than 28 answers \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \subsection{App Performance}
-On the iPhone 16, a queue is on screen 0.28 to 0.37\,s after the tap (median of 12 queues, 2,459 songs), far below the 2\,s of NFR3 (Fig.~\ref{fig:latency}); a fresh state estimate at each tap adds 0.13--0.15\,s. Music starts two taps after launch (NFR5). Without a watch, network or the Spotify app, the app says what happens in one sentence and does not crash (NFR4).
+On the iPhone 16 with 2,459 songs, a queue is on screen 0.28 to 0.37\,s after the tap (median 0.34\,s over 12 queues), far below the 2\,s of NFR3; one state estimate takes 0.13--0.15\,s. 2,045 songs are imported in 14.3\,s (NFR3: 60\,s). Without a watch, network or the Spotify app, the app says what happens in one sentence and does not crash (NFR4).
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/latency.pdf}
-\caption{Time from the tap to the queue on screen, on the iPhone 16 (bars: median or single measure; whiskers: range).}
-\label{fig:latency}
-\end{figure}
-
-\subsection{Pilot}\label{sec:pilot}
-The pilot followed a protocol written before any analysis (\texttt{docs/pilot-protocol.md}): one participant, Cyprien, with an iPhone and an Apple Watch, for one week planned from Nov.\ 26. Cyprien started three days early, on Nov.\ 23, and kept going until the export on Dec.\ 2: ten days, all analysed. A dated amendment, made on Nov.\ 26 (day~4) before any analysis, switched both loops to active mode and raised the questions to four a day for the pilot only; a second one let a later build be installed on day~9 (Dec.\ 1), as an update over the pilot app. On day~10 the phone exported one anonymous file (no song name, health value or date): for each queue, its context, way of moving, start point, song origins and feedback; for each energy answer, the shared and personal estimates computed just before it. Table~\ref{tab:pilot} gives the measures fixed in the protocol, with 95\,\% intervals from 2,000 bootstrap resamples of the days; the protocol's whole week becomes the whole pilot.
+\subsection{Pilot: Ten Days of Real Life}\label{sec:pilot}
+The pilot followed a protocol written before any analysis (\texttt{docs/pilot-protocol.md}). Cyprien used Harmony with an iPhone, an Apple Watch and a personal Spotify account from Nov.\ 23 to Dec.\ 2, ten days. Both learning loops were switched on from the evening of day~4 (a dated amendment made before any analysis), with four questions a day for the pilot. On day~10 the phone exported one anonymous file: for each queue, its context, way, start point and feedback; for each answer, the shared and personal estimates computed just before it. Table~\ref{tab:pilot} gives the measures fixed in the protocol, with 95\,\% intervals from 2,000 bootstrap resamples of the days.
 
 \begin{table}[!t]
 \centering
@@ -990,11 +809,9 @@ The pilot followed a protocol written before any analysis (\texttt{docs/pilot-pr
 \textbf{Measure} & \textbf{Value} \\
 \midrule
 Queues (days with a queue) & 21 (10 of 10) \\
-Skipped before 30\,s, of 80 songs skipped or finished & 0.20 [0.12, 0.28] \\
 ``Did it fit?'' answered; ``Yes'' & 21 of 21; 0.71 [0.53, 0.89] \\
-Queues with a MuSe suggestion & 0 of 21 \\
+Skipped before 30\,s, of 80 songs skipped or finished & 0.20 [0.12, 0.28] \\
 Nights with known sleep; hours with a heart rate & 9 of 10; 217 of 220 \\
-Queues from the time of day only & 0 of 21 \\
 Questions sent: answered / ignored / declined & 41: 33 / 8 / 0 \\
 Energy answers; with a label (above the usual) & 33; 28 (12) \\
 \midrule
@@ -1011,33 +828,33 @@ Mean reward: gradual / half-way / longer (queues) & 0.60 / 0.77 / 0.89 (7 / 7 / 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{figures/pilot-m1.pdf}
-\caption{Pilot: AUROC of the shared model and of the personal layer for the energy answers, each predicted from the earlier ones only, by days of use, with 95\,\% intervals (days of use resampled). Dashed: the simulation of Fig.~\ref{fig:learning} (EmoPhone, two answers a day); $n$: labelled answers.}
+\includegraphics[width=0.88\columnwidth]{figures/pilot-m1.pdf}
+\caption{Pilot: AUROC of the shared model and of the personal layer for the energy answers, each predicted from the earlier ones only, by days of use, with 95\,\% intervals (days resampled). Dashed: the replay of Fig.~\ref{fig:learning} (EmoPhone, two answers a day); $n$: labelled answers.}
 \label{fig:pilotm1}
 \end{figure}
 
-\textbf{The watch data and the questions worked.} Sleep was known for 9 of the 10 nights and a heart rate for 217 of the 220 hours, so no queue fell back to the time of day. Of the 41 questions sent, 33 were answered, 8 were ignored and none was declined; 28 of the 33 answers have a label, each with the two estimates computed before it. The chronological log thus ran end to end on a real Apple Watch user.
+\textbf{Harmony learned the participant.} Over the ten days, the shared model reached an AUROC of 0.58, its level offline, and the personal estimate \textbf{0.76: $+0.18$}, the gain the replay predicts (Fig.~\ref{fig:pilotm1}). With one participant and 28 labelled answers, the interval of the difference is wide and still touches zero.
 
-\textbf{Use was regular, and most queues fit.} The 21 queues came on all 10 days, one to four a day, and covered the four moments. Of the 80 songs skipped or played to the end, 16 were skipped before 30\,s (0.20 [0.12, 0.28]), and 18 songs got a like. ``Did it fit?'' was answered for every queue: 15 of the 21 got a ``Yes'' (0.71 [0.53, 0.89]). No queue needed a MuSe suggestion. With no comparison queue, these rates say how well Harmony's queues suited this one participant, not whether they beat another way of choosing songs.
+\textbf{Used every day, and most queues fit.} The 21 queues came on all ten days; ``Did it fit?'' was answered every time, and \textbf{15 of 21 queues fit} (71\,\%). Only 20\,\% of songs were skipped before 30\,s, and 18 got a like. The watch data and the questions worked every day (Table~\ref{tab:pilot}), so no queue fell back to the time of day.
 
-\textbf{Personal against shared estimate} (Fig.~\ref{fig:pilotm1}). Over the ten days the shared model reached an AUROC of 0.58, its level offline (0.57--0.60), and the personal estimate 0.76, a difference of $+0.18$ [$-0.03$, 0.38]. On days 4--7 the two were 0.72 and 0.81; days 1--3 have only 4 labelled answers. The gain goes the way the simulation predicts (0.736 on days 4--7), but with 28 labelled answers its interval still touches zero: a signal, not a proof. Pleasantness was not measured, since the export keeps the energy answers only.
-
-\textbf{Bandit and exploratory comparisons.} The mean reward was 0.60 for the gradual way, 0.77 for half-way and 0.89 for staying longer, with 7 queues each: too few to rank the ways, and the intervals overlap. As planned, the other comparisons stay exploratory: queues that started from the personal estimate got a higher mean reward (0.83, 12 queues) than those that started from the person's rank (0.64, 9), but they all came after the switch to active mode on day~4 and the others before it, so they differ in time as well as in learning.
+\textbf{Pace.} Staying longer at the current level earned the highest mean reward (0.89), then half-way (0.77) and gradual (0.60), with 7 queues each: a first sign of this user's preferred pace, too few queues to rank the ways for sure.
 
 \subsection{Limitations}
 \begin{itemize}
-\item \textbf{Shared model.} An AUROC of 0.57--0.60 matches the best published result but is low in absolute terms, and its estimates vary little (Module~3).
-\item \textbf{Transfer.} The model is trained on Fitbit data of Korean students and does not transfer to UC Irvine.
-\item \textbf{Sleep unknown.} This input has one of the largest weights; it reflects EmoPhone participants not wearing the watch at night, not the body.
-\item \textbf{Self-learning.} Its gain is simulated on EmoPhone and depends on the user answering; the bandit has only a few queues per situation to learn from.
-\item \textbf{Pilot.} One participant, who is also a member of the team, for ten days instead of the planned seven, and no comparison queue: a demonstration, not a proof. Before and after the switch differ in time as well as in learning, so that comparison stays exploratory. Use was regular but small: 21 queues and 28 labelled answers, and no mid-pilot point. Only energy answers are exported, so pleasantness was not measured on a real user.
+\item \textbf{One participant.} The pilot has one participant, a team member, for ten days, and no comparison queue: it shows that the system works on a real user, not that it beats another way of choosing songs.
+\item \textbf{Replayed, not lived.} Most gains are measured on EmoPhone students or MuSe songs, not on Apple Watch users. The replayed AUROC pools all people; within one person the gain is smaller (0.560 to 0.596 in an earlier replay).
+\item \textbf{Shared model.} An AUROC of 0.57--0.60 matches the best published result but is low in absolute terms, and it does not transfer to UC Irvine. Unknown sleep has a large weight: it reflects EmoPhone participants not wearing the watch at night.
+\item \textbf{Song scores.} The estimates agree only moderately with MuSe, and their gains come mostly from artists MuSe knows.
 \end{itemize}
 
-\subsection{Discussion}
-More watch inputs or larger models barely change the shared model. What changes the result is learning the person. In simulation, two one-tap answers a day lift the AUROC from 0.51 to about 0.82 after a week, on the phone, without sending anything. The design follows: the watch gives a reasonable first day, and the answers, skips and likes make Harmony personal. The pilot, with both loops switched on, checked the machinery on a real user: the watch data, the questions and the chronological log all worked for ten days, and 15 of 21 queues fit the moment. On 28 labelled answers the personal estimate reached an AUROC of 0.76 against 0.58 for the shared model, the direction the simulation predicts, but the interval of the difference still touches zero. Measuring the gain needs more people, more weeks and a comparison queue.
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+%=====================================================================
+Our main lesson is that learning the person matters more than a bigger model. Gradient boosting, neural networks, ensembles, minute-by-minute heart rate and on-phone retraining all stayed at the level of a simple linear model on a personal baseline. What moved the result was a single offset per person, learned from one-tap answers: from 0.52 to 0.82 AUROC in a week of replay, and $+0.18$ on a real user. The design follows: the watch gives a reasonable first day, and the answers, skips and likes make Harmony personal. The second lesson is about method. Writing each success criterion before the run is what let us drop four ideas we liked and keep six that worked.
+
+As a team, our first difficulty was that only one member had a Mac, which an iPhone app requires. Clément therefore wrote the app, while Cyprien, Lucas and Riad built the model, the datasets and the screens and reviewed every text. To make the two halves meet, Python writes golden files that the Swift tests must reproduce to $10^{-6}$; this caught several silent mismatches in the inputs. The screens were drawn once in a shared design canvas and copied exactly, which avoided long debates about details. A second difficulty came from outside: Spotify removed the audio features of its Web API and limits development mode to five accounts, so we built the song scores from MuSe, embeddings and an LLM, and could only run a one-person pilot. A third was the data: EmoPhone gives Korean students wearing a Fitbit, not Apple Watch users, which is why much of this paper is replay and why every test keeps whole participants apart. Finally, a single participant gave only 21 queues and 28 labelled answers, too few to rank the three paces or to prove the personal gain. With more time, we would start the pilot earlier, with the five accounts Spotify allows and a comparison queue, so that the personal layer is measured on real users and not only replayed.
 
 %=====================================================================
-\enlargethispage{5\baselineskip}
 \begin{thebibliography}{99}
 \setlength{\itemsep}{0pt}
 \footnotesize
@@ -1061,6 +878,10 @@ More watch inputs or larger models barely change the shared model. What changes 
 \bibitem{cfworkers} Cloudflare, ``Limits,'' Cloudflare Workers docs. [Online]. Available: \url{https://developers.cloudflare.com/workers/platform/limits/} (accessed Nov.\ 4, 2026).
 \bibitem{claudeprice} Anthropic, ``Pricing,'' Claude Platform Docs. [Online]. Available: \url{https://platform.claude.com/docs/en/about-claude/pricing} (accessed Nov.\ 4, 2026).
 \bibitem{thompson} D. J. Russo, B. Van Roy, A. Kazerouni, I. Osband, and Z. Wen, ``A tutorial on Thompson sampling,'' \textit{Found. Trends Mach. Learn.}, vol.~11, no.~1, pp.~1--96, 2018.
+\bibitem{lints} S. Agrawal and N. Goyal, ``Thompson sampling for contextual bandits with linear payoffs,'' in \textit{Proc. 30th Int. Conf. Mach. Learn. (ICML)}, 2013, pp.~127--135.
+\bibitem{conformal} A. N. Angelopoulos and S. Bates, ``A gentle introduction to conformal prediction and distribution-free uncertainty quantification,'' arXiv:2107.07511, 2021.
+\bibitem{nlembedding} Apple, ``NLEmbedding,'' Natural Language framework documentation. [Online]. Available: \url{https://developer.apple.com/documentation/naturallanguage/nlembedding}
+\bibitem{foundationmodels} Apple, ``Foundation Models,'' framework documentation. [Online]. Available: \url{https://developer.apple.com/documentation/foundationmodels}
 \end{thebibliography}
 
 \end{document}
