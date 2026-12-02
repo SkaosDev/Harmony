@@ -120,23 +120,52 @@ def opening(slide):
 
 
 def architecture(slide):
-    rect(slide, 2.89, 1.55, 6.78, 4.92, BG, GREEN)
-    text(slide, 3.13, 1.72, 6.11, .43, "On the iPhone", 24, GREEN, True)
-    card(slide, 3.14, 2.30, 6.26, 1.08, "HealthKit + SwiftData", "Read in memory • store summaries and feedback")
-    card(slide, 3.14, 3.57, 6.26, 1.08, "Local state AI", "Core ML inference • personal refit • queue learning")
-    card(slide, 3.14, 4.84, 6.26, 1.08, "Music selection", "Cached scores • track choice • explanations")
-    arrow(slide, 6.05, 3.29, "↓")
-    arrow(slide, 6.05, 4.56, "↓")
-    text(slide, .68, 2.55, 1.77, .98, "Watch\nhealth readings", 20, WHITE, True)
-    arrow(slide, 2.36, 2.83)
-    line(slide, 9.41, 5.35, 9.81, 5.35, BLUE, 1.4)
-    line(slide, 9.81, 4.01, 9.81, 5.35, BLUE, 1.4)
-    arrow(slide, 9.81, 3.82, "↔", BLUE)
-    text(slide, 10.29, 3.47, 2.29, .39, "Spotify", 22, BLUE, True)
-    text(slide, 10.29, 3.92, 2.29, .64, "Sign-in, library,\nplayback", 16, MUTED)
-    arrow(slide, 9.81, 5.16, "↔", BLUE)
-    text(slide, 10.29, 4.88, 2.29, .39, "Scoring Worker", 20, BLUE, True)
-    text(slide, 10.29, 5.34, 2.29, .82, "Song metadata and\npublic reference tracks", 15, MUTED)
+    text(slide, .68, 1.24, 11.9, .41,
+         "Offline Python pipeline → Core ML model and MuSe table shipped with the app", 17, BLUE, True)
+    rect(slide, 1.96, 1.91, 8.92, 4.70, BG, GREEN)
+    text(slide, 2.13, 2.00, 8.56, .28, "IPHONE · SWIFT / SWIFTUI", 14, GREEN, True)
+
+    nodes = [
+        (2.19, 2.40, "Health connector", "HealthProvider · HealthKit\nRaw samples read in memory"),
+        (5.12, 2.40, "State estimate", "17 features · Core ML\nLocal check-in refit"),
+        (8.05, 2.40, "Screens", "Situation · Check-in\nPlayer and explanations"),
+        (2.19, 3.94, "Local store", "SwiftData · summaries\nTracks, scores and feedback"),
+        (5.12, 3.94, "Queue engine", "Starting energy · bandit\nTargets, tracks and reason"),
+        (8.05, 3.94, "Music connector", "MusicProvider · Web API\nApp Remote for playback"),
+        (8.05, 5.40, "Song scoring", "Local MuSe and neighbours\nWorker for missing scores"),
+    ]
+    for x, y, title, detail in nodes:
+        rect(slide, x, y, 2.56, .92)
+        text(slide, x + .12, y + .06, 2.31, .31, title, 17, GREEN, True)
+        text(slide, x + .12, y + .40, 2.30, .46, detail, 12.5, WHITE)
+
+    arrow(slide, 4.73, 2.67)
+    arrow(slide, 7.65, 2.67, "←")
+    arrow(slide, 3.24, 3.44, "↓")
+    arrow(slide, 6.18, 3.44, "↓")
+    arrow(slide, 4.73, 4.22, "↔")
+    arrow(slide, 7.65, 4.22)
+    line(slide, 7.26, 3.92, 7.26, 3.61, GREEN, 1.3)
+    line(slide, 7.26, 3.61, 8.46, 3.61, GREEN, 1.3)
+    arrow(slide, 8.25, 3.19, "↑")
+    text(slide, 8.66, 3.43, 1.97, .34, "Queue and reason", 12, MUTED)
+    line(slide, 9.33, 4.87, 9.33, 5.23, GREEN, 1.3)
+    line(slide, 3.88, 5.23, 9.33, 5.23, GREEN, 1.3)
+    arrow(slide, 3.67, 4.84, "↑")
+    text(slide, 5.16, 4.89, 2.48, .28, "Imported library", 12, MUTED)
+    line(slide, 3.47, 4.87, 3.47, 5.86, GREEN, 1.3)
+    line(slide, 3.47, 5.86, 7.72, 5.86, GREEN, 1.3)
+    arrow(slide, 7.64, 5.67, "↔")
+    text(slide, 4.03, 5.46, 3.25, .30, "New tracks ↔ cached scores", 13, MUTED)
+
+    text(slide, .59, 2.46, 1.00, .68, "Apple\nWatch", 16, WHITE, True)
+    arrow(slide, 1.54, 2.67)
+    arrow(slide, 10.62, 4.22, "↔", BLUE)
+    text(slide, 11.07, 3.92, 1.63, .34, "Spotify", 17, BLUE, True)
+    text(slide, 11.07, 4.27, 1.64, .63, "Library and\nplayback", 13, MUTED)
+    arrow(slide, 10.62, 5.67, "↔", BLUE)
+    text(slide, 11.07, 5.37, 1.64, .34, "Worker → LLM", 15, BLUE, True)
+    text(slide, 11.07, 5.70, 1.65, .68, "Song metadata,\npublic references", 13, MUTED)
 
 
 def pipeline(slide):
@@ -158,31 +187,22 @@ def pipeline(slide):
          "No heart rate in the last 30 minutes? Use the clock-only model.", 22, AMBER, True)
 
 
-# Figure inputs transcribed from index.md, tables IV and VI.
-HELD_OUT = [("Clock only", .534), ("Clock + heart rate", .570), ("17-input model", .597)]
-REPLAY = [("Days 4–7", .534, .736), ("Days 8–14", .516, .820)]
-SHARED_CV = .572
-EXTERNAL = .496
+def blog_figure(slide, name, x, y, width, height):
+    path = HERE / "figures" / f"{name}.png"
+    with Image.open(path) as figure:
+        original_width, original_height = figure.size
+    ratio = min(width / original_width, height / original_height)
+    w, h = original_width * ratio, original_height * ratio
+    slide.shapes.add_picture(str(path), Inches(x + (width - w) / 2),
+                             Inches(y + (height - h) / 2), Inches(w), Inches(h))
 
 
 def benchmark(slide):
-    text(slide, .70, 1.48, 8.31, .43, "EmoPhone held-out wave · AUROC", 23, WHITE, True)
-    x0, width = 3.58, 4.72
-    for i, (label, value) in enumerate(HELD_OUT):
-        y = 2.30 + .82 * i
-        ink = GREEN if i == 2 else BLUE
-        text(slide, .72, y - .06, 2.75, .43, label, 19, WHITE, i == 2)
-        rect(slide, x0, y, width, .31, PANEL2)
-        rect(slide, x0, y, width * (value - .5) / .11, .31, ink)
-        text(slide, 8.45, y - .06, .75, .43, f"{value:.3f}", 19, ink, True)
-    for label in (.50, .55, .60):
-        x = x0 + width * (label - .5) / .11
-        text(slide, x - .28, 4.95, .56, .30, f"{label:.2f}", 13, MUTED,
-             align=PP_ALIGN.CENTER)
-    card(slide, 9.46, 1.61, 3.14, 1.55, "Cross-validation", f"{SHARED_CV:.3f} · 17 inputs")
-    card(slide, 9.46, 3.37, 3.14, 1.55, "External test", f"{EXTERNAL:.3f} · UC Irvine", AMBER)
-    text(slide, .72, 5.69, 11.7, .53,
-         "0.50 = chance. Larger models offered no clear validation gain.", 20, MUTED)
+    text(slide, .70, 1.32, 8.66, .42, "EmoPhone · energy ranking on unseen people", 21, WHITE, True)
+    blog_figure(slide, "eval", .69, 1.82, 8.89, 4.60)
+    card(slide, 9.79, 1.91, 2.83, 1.41, "Grey · validate", "Mean of five folds; whiskers show spread", MUTED)
+    card(slide, 9.79, 3.49, 2.83, 1.41, "Blue · hold out", "Wave 3 tested once; 17 inputs reach 0.597", BLUE)
+    card(slide, 9.79, 5.07, 2.83, 1.41, "Transfer test", "0.496 on UC Irvine, near chance", AMBER)
 
 
 def learning_loop(slide):
@@ -200,24 +220,10 @@ def learning_loop(slide):
 
 
 def replay(slide):
-    text(slide, .70, 1.43, 8.23, .50, "EmoPhone replay · two check-ins per day", 23, WHITE, True)
-    text(slide, .70, 1.97, 8.32, .34, "Pooled AUROC across participants", 16, MUTED)
-    x0, width = 2.79, 5.08
-    for index, (label, shared, personal) in enumerate(REPLAY):
-        y = 2.63 + 1.25 * index
-        text(slide, .72, y + .13, 1.92, .36, label, 19, WHITE, True)
-        for offset, value, ink in ((0, shared, BLUE), (.40, personal, GREEN)):
-            rect(slide, x0, y + offset, width, .28, PANEL2)
-            rect(slide, x0, y + offset, width * (value - .50) / .35, .28, ink)
-            text(slide, 8.02, y + offset - .05, .85, .40, f"{value:.3f}", 17, ink, True)
-    rect(slide, .73, 5.55, .17, .17, BLUE)
-    text(slide, 1.01, 5.46, 2.30, .35, "Shared model", 16, MUTED)
-    rect(slide, 3.40, 5.55, .17, .17, GREEN)
-    text(slide, 3.68, 5.46, 2.40, .35, "Personal offset", 16, MUTED)
-    card(slide, 9.30, 1.73, 3.31, 2.17, "Core ML challenger",
-         "Offline weight updates lost to the offset in all 5 folds.", AMBER)
-    card(slide, 9.30, 4.15, 3.31, 1.82, "Debug only",
-         "Train now fits a copy and saves a comparison.", BLUE)
+    text(slide, .70, 1.29, 11.9, .42, "Chronological EmoPhone replay · AUROC pooled across participants", 21, WHITE, True)
+    blog_figure(slide, "learning", .68, 1.80, 11.98, 3.65)
+    card(slide, .69, 5.60, 5.87, .99, "Two answers a day", "0.736 at days 4–7 · 0.820 at days 8–14")
+    card(slide, 6.76, 5.60, 5.87, .99, "Core ML weight updates", "Underperformed in all five folds · Debug only", AMBER)
 
 
 def queue(slide):
@@ -276,7 +282,7 @@ def backup(deck):
     )
 
 
-def build_powerpoint():
+def build_powerpoint(output_path=HERE / "Harmony.pptx"):
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.3333), Inches(7.5)
     deck.core_properties.title = "Harmony — Final project presentation"
@@ -284,11 +290,11 @@ def build_powerpoint():
     renderers = (opening, architecture, pipeline, benchmark, learning_loop, replay, queue, pilot, conclusion)
     sources = (
         "CSE 406 Software Engineering · Team G02 · Hanyang University",
-        "Sources  •  HealthKitProvider  /  HarmonyStore  /  QueueMaker  /  WorkerClient",
+        "Source  •  Submission C, §V-A, Fig. 3  /  updated to match the app’s local learning and scoring",
         "Sources  •  Submission C, §V and §VII  /  StateEstimator  /  FeatureBuilder",
-        "Sources  •  Project blog, Table IV and Phase 7 experiment M4",
+        "Sources  •  Project blog, Fig. 5 and Table IV  /  Phase 7 experiment M4",
         "Sources  •  PersonalLayer  /  CheckInRecorder  /  QueueStart  /  QueueBandit",
-        "Sources  •  Project blog, Table VI  /  PROJECT §6.9, M8  /  EnergyShadow",
+        "Sources  •  Project blog, Fig. 7 and Table VI  /  PROJECT §6.9, M8  /  EnergyShadow",
         "Sources  •  Project blog, MuSe coverage and Phase 7  /  SongScorer  /  PlayerController",
         "Sources  •  Pilot protocol §10.6–10.7  /  Submission C §VII-E",
         "CSE 406 Software Engineering · Team G02 · Hanyang University",
@@ -296,7 +302,7 @@ def build_powerpoint():
     for item, renderer, source in zip(SLIDES, renderers, sources, strict=True):
         renderer(base(deck, item, source))
     backup(deck)
-    deck.save(HERE / "Harmony.pptx")
+    deck.save(output_path)
 
 
 def build_script():

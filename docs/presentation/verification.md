@@ -30,12 +30,17 @@ The new presentation is a 45-second introduction, a 4:35 live walkthrough, a tec
 ## Completed checks
 
 - The final GitHub check returned the same `main` revision as the initial fetch. The local branch and the previous script commit were preserved.
-- Microsoft PowerPoint opened the file and rendered the nine regular slides. The architecture and hidden backup were also exported directly from the final file for visual inspection.
-- The PowerPoint archive and the hidden-slide flag passed validation. The nine sets of speaker notes and the demo wording were checked against the shared source. The timeline is contiguous and totals 15:00, with 4:35 assigned to the demo and 1,818 words of regular speech.
+- Microsoft PowerPoint opened the file and rendered the regular slides. The revised architecture, shared-model benchmark and chronological learning replay were exported for visual inspection. The hidden backup was also checked.
+- The PowerPoint archive and the hidden-slide flag passed validation. The nine sets of speaker notes and the demo wording were checked against the shared source. The timeline is contiguous and totals 15:00, with 4:35 assigned to the demo.
 
 ## Edit and regenerate
 
-[presentation.json](presentation.json) is the shared source for speech, timelines, and action cues. [demo-preflight.txt](demo-preflight.txt) holds setup and fallback instructions. [build.py](build.py) contains the two small figure datasets and the editable PowerPoint diagram layouts. Backup images come from [the existing blog captures](../blog/). Charts and diagrams are native PowerPoint shapes with editable labels and geometry.
+[presentation.json](presentation.json) is the shared source for speech, timelines, and action cues. [demo-preflight.txt](demo-preflight.txt) holds setup and fallback instructions. [build.py](build.py) contains the editable PowerPoint diagrams, including the architecture adapted from Submission C §V-A, Fig. 3. Slides 4 and 6 embed high-resolution exports of the original [shared-model benchmark](../figures/eval.svg) and [chronological learning replay](../figures/learning.svg) from the blog. Edit those plots in [ml/make_figures.py](../../ml/make_figures.py) and refresh the copies in [figures](figures/) from the matching PDFs with the commands below. Backup images come from [the existing blog captures](../blog/).
+
+```powershell
+pdftoppm -scale-to 2000 -singlefile -png docs/figures/eval.pdf docs/presentation/figures/eval
+pdftoppm -scale-to 2400 -singlefile -png docs/figures/learning.pdf docs/presentation/figures/learning
+```
 
 ```powershell
 python -m pip install python-pptx==1.0.2

@@ -1,6 +1,6 @@
 # Harmony oral presentation
 
-*15:00 total · 4:35 live demo · 1,818 spoken words by whitespace count.*
+*15:00 total · 4:35 live demo · 1,805 spoken words by whitespace count.*
 
 Use one presenter throughout, as in the previous script. If someone else drives the demo, keep the narration with the presenter and use the same cues. Speak the unlabelled paragraphs. The slide titles, times, and italicized cues are for rehearsal.
 
@@ -88,15 +88,15 @@ One answer can join the history, and the recent ones gradually count more. That 
 
 ## Slide 2 · Health AI stays on the iPhone · 5:20–6:30 · 1:10
 
-*On screen — Device boundary with HealthKit and local storage, state and learning, and queue selection. Separate arrows for the watch, Spotify and the scoring Worker.*
+*On screen — Seven iPhone modules adapted from Submission C, Fig. 3. The watch, offline training, Spotify and the scoring Worker sit outside the iPhone boundary.*
 
-*Presenter cue — Switch back to PowerPoint on this slide. Trace the health path inside the phone, then point to the two music-service arrows.*
+*Presenter cue — Switch back to PowerPoint. Start with Apple Watch → Health connector → State estimate → Queue engine. Point to the store and screens, then trace the two separate paths out to the music services.*
 
-What you just saw comes from two data paths. With permission, HealthKit gives Harmony access to readings from the watch. We process raw samples in memory and keep hourly and nightly summaries. SwiftData also stores the check-ins and playback events used by the local learning code. The shared model was trained offline on research data and ships with the app. Using it and adapting it to this listener requires no AI server.
+Follow the watch readings across the top. The health connector reads them through HealthKit, keeps raw samples in memory while it processes them, and saves hourly and nightly summaries. The state module combines the shipped Core ML model with local check-ins. The queue engine uses that estimate, your chosen situation and stored feedback to select tracks and return a reason to the player. The same store keeps each session’s feedback so it is available when we build the next queue.
 
-There are network calls on the music side. Spotify handles sign-in, library access and playback. When a song needs a score, our Cloudflare Worker receives its title and artist metadata and may receive public catalog examples from the same artist. Health readings and check-ins stay out of those requests.
+On the right, two separate modules handle music. The music connector imports the library and hands playback to Spotify. The song scorer uses MuSe locally. If it needs the Worker, it sends song metadata and any public reference tracks. The phone keeps health readings and check-ins inside this boundary.
 
-The two provider interfaces let us plug real or demo data into the same recommendation logic. That made missing-watch and playback cases reproducible in testing. We also kept the active fit small and avoided a training job running in the background. That limits the computation we add to each interaction.
+We train the shared model offline and ship it with the app. The active personal fit is small enough to run when it’s needed. Separate health and music interfaces let us test the same logic with real or demo data.
 
 *Advance to slide 3 at 6:30.*
 
@@ -114,15 +114,15 @@ Our training watch sampled more often than the Apple Watch, so we tested using o
 
 ## Slide 4 · The watch adds a modest signal · 7:40–8:55 · 1:15
 
-*On screen — Held-out EmoPhone wave results for clock, clock plus heart rate, and the 17-input model. Cross-validation and external-transfer results alongside.*
+*On screen — Blog Fig. 5 shows all four feature sets. Grey points and whiskers are cross-validation results, blue diamonds are the held-out wave, and the UC Irvine transfer result is separate.*
 
-*Presenter cue — Read across the three benchmark rows. Use the external result to motivate the personal layer.*
+*Presenter cue — Point to the chance line at 0.50 and explain the two series. Follow the blue diamonds down the four rows. Finish on the separate UC Irvine card.*
 
-The first experiment asked how much the watch adds beyond the clock. We kept each person’s answers together in cross-validation, then tested on a whole wave of data we’d held back. We used AUROC. Think of it this way. Pick one answer above someone’s usual and one below. How often does the model rank the above-usual answer higher? A score of point five is chance.
+This graph asks how much the watch adds beyond the clock. AUROC measures how often an above-usual answer ranks higher than a below-usual one. Point five is chance. The grey dots show the mean of five validation folds that kept whole participants together. The whiskers show how much the scores varied across folds. Each blue diamond is a score from a separate wave we held back and tested once.
 
-On the held-out wave, the clock alone scored point five three four. Adding heart rate brought it to point five seven zero. The final seventeen-input logistic regression got to point five nine seven. Boosted trees and a small neural network offered no clear gain across the validation splits. Minute-by-minute inputs also missed the criterion for replacing the shipped model.
+Follow the blue diamonds. The clock scored point five three four. Heart rate brought it to point five seven. Adding steps and sleep gave us a smaller gain. Keeping four unnormalized heart-rate and step features brought the final logistic model to point five nine seven. Larger models offered no clear validation gain.
 
-On a separate UC Irvine dataset with different people, devices and reporting scales, the model scored around chance. That modest and fragile signal is why we built a second way to learn from the person holding the phone.
+On a separate UC Irvine dataset with different people, devices and rating scales, performance was around chance. The watch gives us a starting point. To learn the listener’s usual, we needed their answers.
 
 *Advance to slide 5 at 8:55.*
 
@@ -144,13 +144,15 @@ The other loop listens to what you do with the music. A contextual bandit picks 
 
 ## Slide 6 · A small refit learned more from sparse answers · 10:30–11:40 · 1:10
 
-*On screen — Grouped chart of chronological EmoPhone replay. Shared model and fitted offset at days 4–7 and 8–14, plus a separate callout on the Debug Core ML challenger.*
+*On screen — Blog Fig. 7 shows learning at one, two or four answers a day and whole-period comparisons for two answers a day. A separate callout covers the Debug Core ML challenger.*
 
-*Presenter cue — Say “offline replay” before pointing to the bars. Then point to the challenger callout.*
+*Presenter cue — Say “offline replay” first. On the left, compare the thick blue line with the grey baseline. On the right, point to the app question versus the clock-only starting model. Finish on the Debug callout.*
 
-We replayed the EmoPhone answers in time order and simulated two check-ins a day. Each prediction could use only answers that came before it. By days four to seven, the shared estimate scored point five three four and the personal offset scored point seven three six. By days eight to fourteen the scores were point five one six and point eight two zero. These are pooled results across participants. An earlier within-person analysis found a smaller gain, so we treat the replay as evidence for the design choice.
+In this offline replay, each prediction could use only earlier EmoPhone answers. On the left, grey is the shared model and thick blue is the personal fit with two answers a day. Both start around point five one. Blue rises to point seven four on days four to seven and point eight two on days eight to fourteen. With four answers a day it learns sooner. With one it takes longer.
 
-We also built a Core ML version that fine-tunes a copy of the energy model on the phone. The comparable offline weight-update experiment underperformed the offset in all five folds. The implementation is still useful as a feasibility test. In a Debug build, the Train now button fits the copy using recent labelled answers and saves the comparison. Queues continue to use the lightweight refit.
+On the right, the personal fit reaches nearly point eight across the full period even from a clock-only model. That points to the answers as the main source of the gain. These scores pool participants in the replay. An earlier analysis within individuals found a smaller gain.
+
+We also tried updating the energy model’s weights. It lost to the offset in all five offline folds. The iPhone can run that experiment from Debug. Everyday queues use the lightweight refit.
 
 *Advance to slide 7 at 11:40.*
 
