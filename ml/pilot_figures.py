@@ -1,11 +1,11 @@
 """Pilot figures (TODO 7.21 C1 and 7.1 M1): aggregates of the pilot export only, PDF + SVG in
 docs/figures/, no date and no raw value.
 
-    python ml/pilot_figures.py data/pilot/cyprien-data.json
+    python ml/pilot_figures.py data/pilot/cyprien-data-2.json
 
 Reads the export (format harmony-pilot-2, data/pilot/, never committed) through pilot_analysis and
 draws:
-- pilot-week: skip rate and "Yes" to "Did it fit?" over the week, 95 % intervals (days resampled);
+- pilot-week: skip rate and "Yes" to "Did it fit?" over the pilot, 95 % intervals (days resampled);
 - pilot-m1: chronological AUROC of the common model and of the personal layer by days of use, with
   their intervals, and the WP-B0 simulation (EmoPhone, 2 answers a day) dashed where it has a value;
 - pilot-strategies: mean reward of each queue strategy, with intervals;
@@ -43,7 +43,7 @@ def _errorbar(ax, x, y, ci, color, label=None, marker="o"):
 
 
 def week(result):
-    """Skip rate and "Yes" rate over the week."""
+    """Skip rate and "Yes" rate over the pilot."""
     table = result["week"]
     rows = [("Songs skipped (< 30 s)", table["skip_rate"], table["skip_ci"]),
             ("“Yes” to Did it fit?", table["fit_rate"], table["fit_ci"])]
@@ -57,7 +57,7 @@ def week(result):
     ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
-    ax.set_xlabel(f"Share over the week, 95 % interval (days resampled); {table['queues']} queues, "
+    ax.set_xlabel(f"Share over the pilot, 95 % interval (days resampled); {table['queues']} queues, "
                   f"{table['days']} days")
     mf.light_grid(ax, "x")
     mf.save(fig, "pilot-week")
@@ -114,7 +114,7 @@ def strategies(result):
 
 
 def watch(result):
-    """Watch coverage over the week."""
+    """Watch coverage over the pilot."""
     watch = result["watch"]
     rows = [("Nights with known sleep", watch["nights_known"]),
             ("Hours with a heart rate", watch["hours_with_hr"]),
@@ -137,7 +137,7 @@ def watch(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("export", nargs="?", default="data/pilot/cyprien-data.json")
+    parser.add_argument("export", nargs="?", default="data/pilot/cyprien-data-2.json")
     args = parser.parse_args()
     result = P.summary(P.load(args.export))
     for figure in (week, m1, strategies, watch):

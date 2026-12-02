@@ -2,13 +2,13 @@
 
 Reads the anonymous export of the app (Settings > Debug > Pilot > Export pilot data, format
 harmony-pilot-2, kept in data/pilot/, never committed) and prints Markdown tables:
-skip rate and "Did it fit?" over the week (4.7), MuSe suggestions (4.8), watch coverage (4.9),
+skip rate and "Did it fit?" over the pilot (4.7), MuSe suggestions (4.8), watch coverage (4.9),
 check-ins (6.15, analysis WP-P of the design v2): answer rate, chronological AUROC of the common
 model and of the personal layer by days of use, reward by queue strategy. Then, as exploratory
 (protocol sections 10.6-10.7, TODO 7.22): queues by start point (e0Source) and before / after each
 installation during the pilot.
 
-    python ml/pilot_analysis.py data/pilot/cyprien-data.json [--install "label=day:HH:MM" ...]
+    python ml/pilot_analysis.py data/pilot/cyprien-data-2.json [--install "label=day:HH:MM" ...]
 """
 import argparse
 import json
@@ -21,7 +21,7 @@ FORMAT = "harmony-pilot-2"
 RESAMPLES = 2000
 SEED = 406
 # Days of use of the chronological AUROC, fixed before the data (protocol section 7.3).
-DAY_BINS = (("Days 1–3", 1, 3), ("Days 4–7", 4, 7), ("Whole week", 1, math.inf))
+DAY_BINS = (("Days 1–3", 1, 3), ("Days 4–7", 4, 7), ("Whole pilot", 1, math.inf))
 LIKE_BONUS = 0.2
 
 
@@ -62,7 +62,7 @@ def fit_rate(queues):
 
 
 def bootstrap(queues, metric, key="day", seed=SEED):
-    """95 % interval of metric over the week, days resampled (protocol section 7.4): pilot days for
+    """95 % interval of metric over the pilot, days resampled (protocol section 7.4): pilot days for
     the queues, days of use (`key="dayOfUse"`) for the check-ins."""
     days = sorted({q[key] for q in queues})
     if not days:
@@ -79,7 +79,7 @@ def bootstrap(queues, metric, key="day", seed=SEED):
 
 
 def week(queues):
-    """TODO 4.7: skip and fit rates over the week; every pilot day uses the watch (TODO 4.4)."""
+    """TODO 4.7: skip and fit rates over the pilot; every pilot day uses the watch (TODO 4.4)."""
     return {
         "days": len({q["day"] for q in queues}),
         "queues": len(queues),
@@ -166,9 +166,10 @@ def strategies(queues):
 # Exploratory part (protocol sections 10.6 and 10.7, TODO 7.22), marked as such in the tables.
 SOURCES = ("rank", "raw", "personal")        # where a queue's start point came from (e0Source)
 NOT_LOGGED = "not logged"                    # queues exported before the field existed
-# Installations during the pilot: (label, pilot day, hour, minute). Section 10.7 lists the others,
-# given on the command line.
-INSTALLS = (("Active build (§10.6)", 1, 18, 20),)
+# Installations during the pilot: (label, pilot day, hour, minute). The participant's day 1 is 23 Nov
+# (protocol section 10.8), so the active build of 26 Nov falls on day 4. Section 10.7 lists the
+# others, given on the command line.
+INSTALLS = (("Active build (§10.6)", 4, 18, 20),)
 
 
 def queue_measures(queues):
@@ -287,7 +288,7 @@ def week_table(table, title):
         ("\"Did it fit?\" answered", number(table["answer_rate"])),
         ("\"Yes\" among answers", interval(table["fit_rate"], table["fit_ci"])),
     ]
-    lines = [f"**{title}**", "", "| | Week [95 % CI, days] |", "|---|---:|"]
+    lines = [f"**{title}**", "", "| | Pilot [95 % CI, days] |", "|---|---:|"]
     return "\n".join(lines + [f"| {name} | {value} |" for name, value in rows])
 
 
@@ -335,7 +336,7 @@ def markdown(result):
     muse, watch, checkins = result["muse"], result["watch"], result["checkins"]
     prompts, sent = checkins["prompts"], checkins["sent"]
     return "\n\n".join([
-        week_table(result["week"], "TODO 4.7 — over the week"),
+        week_table(result["week"], "TODO 4.7 — over the pilot"),
         count_table([("Queues with ≥ 1 MuSe suggestion", muse["queues_with_suggestion"]),
                      ("Songs that are MuSe suggestions", muse["suggested_songs"]),
                      ("Skip rate, MuSe suggestions", muse["skip_suggestions"]),
@@ -361,7 +362,7 @@ def markdown(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("export", nargs="?", default="data/pilot/cyprien-data.json")
+    parser.add_argument("export", nargs="?", default="data/pilot/cyprien-data-2.json")
     parser.add_argument("--install", action="append", default=[], type=parse_install,
                         metavar="LABEL=DAY:HH:MM",
                         help="an installation of protocol §10.7 (pilot day and time), repeatable")

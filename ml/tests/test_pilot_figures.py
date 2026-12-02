@@ -44,7 +44,7 @@ class PilotFiguresTest(unittest.TestCase):
         # Days 1-3 have a single labelled answer: no AUROC, nothing drawn, no error.
         common, personal = m1["Days 1–3"]
         self.assertTrue(math.isnan(common) and math.isnan(personal))
-        self.assertEqual(m1["Whole week"], (self.result["checkins"]["auroc"][-1]["common"],
+        self.assertEqual(m1["Whole pilot"], (self.result["checkins"]["auroc"][-1]["common"],
                                             self.result["checkins"]["auroc"][-1]["personal"]))
         self.assertEqual(strategies, {"s1": 0.5})
         self.assertAlmostEqual(watch["Hours with a heart rate"], 60 / 92)

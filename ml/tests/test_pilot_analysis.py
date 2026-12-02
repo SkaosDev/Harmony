@@ -12,12 +12,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pilot_analysis as P                                       # noqa: E402
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "pilot_export_example.json"
+# The synthetic export starts on its own day 1: its active build is placed on day 1 at 18:20.
+FIXTURE_INSTALLS = (("Active build (§10.6)", 1, 18, 20),)
 
 
 class PilotAnalysisTest(unittest.TestCase):
     def setUp(self):
         self.data = P.load(FIXTURE)
-        self.result = P.summary(self.data)
+        self.result = P.summary(self.data, FIXTURE_INSTALLS)
 
     def test_week(self):
         table = self.result["week"]
@@ -78,7 +80,7 @@ class PilotAnalysisTest(unittest.TestCase):
 
     def test_chronological_auroc_by_days_of_use(self):
         rows = {row["bin"]: row for row in self.result["checkins"]["auroc"]}
-        self.assertEqual(list(rows), ["Days 1–3", "Days 4–7", "Whole week"])
+        self.assertEqual(list(rows), ["Days 1–3", "Days 4–7", "Whole pilot"])
         # Days 1-3: one labelled answer, a single class, so no AUROC.
         early = rows["Days 1–3"]
         self.assertEqual((early["n"], early["above"]), (1, 1))
@@ -90,7 +92,7 @@ class PilotAnalysisTest(unittest.TestCase):
         self.assertAlmostEqual(late["personal"], 1.0)
         self.assertAlmostEqual(late["difference"], 1.0)
         # Week: above 0.53 / 0.53 and 0.49 / 0.61, below 0.52 / 0.50.
-        week = rows["Whole week"]
+        week = rows["Whole pilot"]
         self.assertEqual((week["n"], week["above"]), (3, 2))
         self.assertAlmostEqual(week["common"], 0.5)
         self.assertAlmostEqual(week["personal"], 1.0)
@@ -126,7 +128,7 @@ class PilotAnalysisTest(unittest.TestCase):
         self.assertIn("TODO 6.15", text)
         self.assertIn("| Answered | 9/12 | 0.75 |", text)
         self.assertIn("| Days 1–3 | 1 | 1 | – | – | – |", text)
-        self.assertIn("| Whole week | 3 | 2 | 0.50 [", text)
+        self.assertIn("| Whole pilot | 3 | 2 | 0.50 [", text)
         self.assertIn("| s1 | 4 | 0.50 [", text)
 
     def test_queues_by_start_point(self):
@@ -174,7 +176,7 @@ class PilotAnalysisTest(unittest.TestCase):
         for wrong in ("x=0:10:00", "x=5:24:00", "x=5:10"):
             with self.assertRaises(ValueError):
                 P.parse_install(wrong)
-        rows = P.summary(self.data, P.INSTALLS + (P.parse_install("Later=3:00:00"),))["exploratory"]["installs"]
+        rows = P.summary(self.data, FIXTURE_INSTALLS + (P.parse_install("Later=3:00:00"),))["exploratory"]["installs"]
         self.assertEqual([(r["install"], r["side"], r["n"]) for r in rows[2:]],
                          [("Later", "before", 3), ("Later", "after", 2)])
 
