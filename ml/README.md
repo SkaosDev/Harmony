@@ -19,7 +19,8 @@ Python code for the state model and the song scores.
 | `normalize.py` | Normalizes song titles and artists for MuSe lookup (TODO 1.40); shared cases: `ml/fixtures/normalize_cases.json`. |
 | `muse_build.py` | Rebuilds the ignored local SQLite file (TODO 1.39): run `python ml/muse_download.py`, then `python ml/muse_build.py`; no database file is stored in Git. |
 | `llm_check.py`, `llm_anchors.py`, `prompts/` | LLM song scores (TODO 2.29–2.30). `prompts/score.txt` (system prompt, with the 48 reference songs printed by `python ml/llm_anchors.py`) and `prompts/score_config.json` (model, max tokens, effort, output schema) are the single source read by the Worker and by this script; shared cases: `ml/fixtures/score_cases.json`. `python ml/llm_check.py` (needs `ANTHROPIC_API_KEY`) sends 2,000 MuSe titles and artists (never their scores) through the Batch API, keeps the batch in `data/llm_check/` (resumable) and prints aggregates only: correlation and error against MuSe, and the TODO 2.31 rule. Trial 3 (`docs/PROJECT.md` §7): `--part dev --effort low|medium`, then `--part test --shrink K_ENERGY K_POSITIVITY`. A3 (TODO 7.15): `--part test --anchors` also sends, with each song, up to 3 MuSe songs of the same artist and their public MuSe scores (`--dry-run` builds the requests without the API); `python ml/make_anchor_cases.py` writes the app's parity cases `ml/fixtures/anchor_cases.json`. Tests: `ml/tests/test_llm_check.py`. |
-| `pilot_analysis.py` | Pilot analysis (TODO 4.7–4.9, 6.15, `docs/pilot-protocol.md` §7): `python ml/pilot_analysis.py data/pilot/harmony-pilot.json` reads the app's anonymous export (`harmony-pilot-2`, never committed) and prints aggregate tables only, check-ins included (answer rate, chronological AUROC common vs personal, reward by strategy); shared example: `ml/fixtures/pilot_export_example.json`. |
+| `pilot_analysis.py` | Pilot analysis (TODO 4.7–4.9, 6.15, `docs/pilot-protocol.md` §7): `python ml/pilot_analysis.py data/pilot/cyprien-data-2.json` reads the app's anonymous export (`harmony-pilot-2`, never committed) and prints aggregate tables only, check-ins included (answer rate, chronological AUROC common vs personal, reward by strategy), then the exploratory tables; shared example: `ml/fixtures/pilot_export_example.json`. |
+| `pilot_figures.py` | Pilot figures (TODO 7.21, 7.1): `python ml/pilot_figures.py data/pilot/cyprien-data-2.json` draws `docs/figures/pilot-week`, `pilot-m1`, `pilot-strategies` and `pilot-watch` (PDF + SVG, aggregates only, no date). |
 | `make_figures.py` | Charts of the report, the blog and the README (aggregate results only): `python ml/make_figures.py` → `docs/figures/*.pdf` (report) and `*.svg` (blog, Markdown). The numbers are constants with their source in a comment; when `data/results/wp-b0.json` is present, the script checks them against it. The made-up user of `example` goes through `personal_layer.py`, the same computation as the app. |
 | `requirements.txt` | Python dependencies. |
 
@@ -40,8 +41,8 @@ never paste them into a chat, never ship them in the app (NFR9).
 ## Phase 6 — évaluation locale du modèle d'état
 
 Les critères sont dans `docs/PROJECT.md` §3. Les tables et les fichiers joblib
-restent dans `data/`. Le pilote (26 nov.–2 déc.) tourne sur le modèle v3 à 17 features,
-figé pendant le pilote (TODO 6.4).
+restent dans `data/`. Le pilote (26 nov.–2 déc.) a tourné sur le modèle v3 à 17 features,
+figé pendant le pilote (TODO 6.4) ; ses résultats sont dans `docs/PROJECT.md` §12.
 Les résultats agrégés sont résumés dans `docs/PROJECT.md` §6.5 et §6.8.
 
 ```text
