@@ -147,27 +147,6 @@ class PilotAnalysisTest(unittest.TestCase):
         self.assertEqual((personal["fit_rate"], personal["reward"]), (1.0, 1.0))
         self.assertAlmostEqual(personal["skip_rate"], 1 / 3)
 
-    def test_sensitivity_leaves_out_queues_without_a_start_point(self):
-        # Not in the protocol (section 10.8): every queue of the fixture logs its start point, so
-        # nothing is left out; a queue without the field (a scripted Debug › Video queue) is.
-        table = self.result["sensitivity"]
-        self.assertEqual(table["left_out"], 0)
-        self.assertEqual({k: table[k] for k in self.result["week"]}, self.result["week"])
-        queues = [dict(q) for q in self.data["queues"]]
-        del queues[0]["e0Source"]
-        table = P.sensitivity(queues)
-        self.assertEqual(table["left_out"], 1)
-        self.assertEqual({k: table[k] for k in P.week(queues[1:])}, P.week(queues[1:]))
-        self.assertEqual(table["reward"], P.mean_reward(queues[1:]))
-
-    def test_sensitivity_table(self):
-        text = P.markdown(self.result)
-        self.assertIn("Sensitivity, not in the protocol", text)
-        self.assertIn("| Queues left out (no start point logged) | 0 |", text)
-        self.assertIn("| Mean reward | ", text)
-        # The tables of the protocol come first and are unchanged.
-        self.assertLess(text.index("TODO 4.7"), text.index("Sensitivity"))
-
     def test_before_and_after_the_active_build(self):
         # Installed on day 1 at 18:20: the 8 h queue is before, the 4 others after; the answers of
         # day 1 are left out (the export keeps their day only).

@@ -4,12 +4,11 @@ Reads the anonymous export of the app (Settings > Debug > Pilot > Export pilot d
 harmony-pilot-2, kept in data/pilot/, never committed) and prints Markdown tables:
 skip rate and "Did it fit?" over the week (4.7), MuSe suggestions (4.8), watch coverage (4.9),
 check-ins (6.15, analysis WP-P of the design v2): answer rate, chronological AUROC of the common
-model and of the personal layer by days of use, reward by queue strategy. Then a sensitivity table,
-not in the protocol (protocol section 10.8): the week without the queues that log no start point.
-Then, as exploratory (protocol sections 10.6-10.7, TODO 7.22): queues by start point (e0Source) and
-before / after each installation during the pilot.
+model and of the personal layer by days of use, reward by queue strategy. Then, as exploratory
+(protocol sections 10.6-10.7, TODO 7.22): queues by start point (e0Source) and before / after each
+installation during the pilot.
 
-    python ml/pilot_analysis.py data/pilot/harmony-pilot.json [--install "label=day:HH:MM" ...]
+    python ml/pilot_analysis.py data/pilot/cyprien-data.json [--install "label=day:HH:MM" ...]
 """
 import argparse
 import json
@@ -164,15 +163,6 @@ def strategies(queues):
     return rows
 
 
-# Sensitivity, not in the protocol (added after the export, protocol section 10.8): the scripted
-# Stress queue of Debug › Video (made for the presentation video, not real use) logs no start point,
-# so the week is measured again without the queues that have none. The tables above keep every queue.
-def sensitivity(queues):
-    kept = [q for q in queues if q.get("e0Source") is not None]
-    return {**week(kept), "left_out": len(queues) - len(kept),
-            "reward": mean_reward(kept), "reward_ci": bootstrap(kept, mean_reward)}
-
-
 # Exploratory part (protocol sections 10.6 and 10.7, TODO 7.22), marked as such in the tables.
 SOURCES = ("rank", "raw", "personal")        # where a queue's start point came from (e0Source)
 NOT_LOGGED = "not logged"                    # queues exported before the field existed
@@ -269,7 +259,6 @@ def summary(data, installs=INSTALLS):
             "auroc": chronological(pairs),
         },
         "strategies": strategies(queues),  # TODO 6.15
-        "sensitivity": sensitivity(queues),  # not in the protocol (section 10.8)
         "exploratory": {  # TODO 7.22
             "sources": by_source(queues),
             "installs": [row for install in installs for row in before_after(data, install)],
@@ -300,12 +289,6 @@ def week_table(table, title):
     ]
     lines = [f"**{title}**", "", "| | Week [95 % CI, days] |", "|---|---:|"]
     return "\n".join(lines + [f"| {name} | {value} |" for name, value in rows])
-
-
-def sensitivity_table(table, title):
-    return "\n".join([week_table(table, title),
-                      f"| Queues left out (no start point logged) | {table['left_out']} |",
-                      f"| Mean reward | {cell(table['reward'], table['reward_ci'])} |"])
 
 
 def count_table(rows, title):
@@ -353,9 +336,6 @@ def markdown(result):
     prompts, sent = checkins["prompts"], checkins["sent"]
     return "\n\n".join([
         week_table(result["week"], "TODO 4.7 — over the week"),
-        sensitivity_table(result["sensitivity"],
-                          "Sensitivity, not in the protocol (added after the export, §10.8) — queues with a "
-                          "logged start point only (the scripted Debug › Video queues have none)"),
         count_table([("Queues with ≥ 1 MuSe suggestion", muse["queues_with_suggestion"]),
                      ("Songs that are MuSe suggestions", muse["suggested_songs"]),
                      ("Skip rate, MuSe suggestions", muse["skip_suggestions"]),
@@ -381,7 +361,7 @@ def markdown(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("export", nargs="?", default="data/pilot/harmony-pilot.json")
+    parser.add_argument("export", nargs="?", default="data/pilot/cyprien-data.json")
     parser.add_argument("--install", action="append", default=[], type=parse_install,
                         metavar="LABEL=DAY:HH:MM",
                         help="an installation of protocol §10.7 (pilot day and time), repeatable")

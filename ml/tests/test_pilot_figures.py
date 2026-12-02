@@ -41,7 +41,6 @@ class PilotFiguresTest(unittest.TestCase):
             strategies = F.strategies(self.result)
             watch = F.watch(self.result)
         self.assertAlmostEqual(week["Songs skipped (< 30 s)"], 5 / 14)
-        self.assertAlmostEqual(week["Songs skipped (< 30 s), sensitivity"], self.result["sensitivity"]["skip_rate"])
         # Days 1-3 have a single labelled answer: no AUROC, nothing drawn, no error.
         common, personal = m1["Days 1–3"]
         self.assertTrue(math.isnan(common) and math.isnan(personal))
