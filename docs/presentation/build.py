@@ -366,8 +366,8 @@ def pilot(slide):
     card(slide, .72, 3.92, 5.70, 1.79, "Speed on an iPhone 16",
          "Queue on screen: 0.34 s (median of 12)\nFresh estimate: 0.13–0.15 s\nEarlier build, 2,459 songs", BLUE)
     card(slide, 6.74, 3.92, 5.82, 1.79, "Outcomes: too few answers to tell",
-         "Watch: 6 of 7 nights · questions: 20 of 27\n43 of 44 decided songs skipped < 30 s\n"
-         "Personal 0.54 vs shared 0.50 (24 answers)", AMBER)
+         "Watch: 6 of 7 nights · questions: 20 of 26\nSkipped < 30 s: 12 of 58 · fit: 10 of 15\n"
+         "Personal 0.76 vs shared 0.74 (15 answers)", AMBER)
 
 
 def conclusion(slide):

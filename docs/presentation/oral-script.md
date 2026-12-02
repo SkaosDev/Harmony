@@ -1,6 +1,6 @@
 # Harmony oral presentation
 
-*15:00 total · 4:40 live demo · 1,792 spoken words by whitespace count.*
+*15:00 total · 4:40 live demo · 1,795 spoken words by whitespace count.*
 
 One presenter throughout, phone mirrored for the demo. Speak the plain paragraphs. In the demo, each ▶ line is what you do on the iPhone, and the paragraph under it is what you say while doing it. Slide titles, times and italic cues are for rehearsal.
 
@@ -232,7 +232,7 @@ Last, the real phone. One of us ran Harmony for a week from November 26, with an
 
 Speed, on an iPhone 16 with 2,459 songs, measured on an earlier build: the queue is on screen in 0.34 seconds, the median of 12 runs, far below our 2-second target. A fresh estimate adds 0.13 to 0.15 seconds.
 
-The week's numbers: the watch covered six nights of seven, and 20 of 27 questions got an answer. But use was light: most songs were skipped within 30 seconds. And 24 answers, 0.54 personal against 0.50 shared, are too few to tell. Harmony holds up day to day; showing that it helps needs more people.
+The week's numbers: the watch covered six nights of seven, 20 of 26 questions got an answer, one song in five was skipped within 30 seconds, and 10 of 15 queues fit. But 15 answers, 0.76 personal against 0.74 shared, are too few to tell. Harmony holds up day to day; showing that it helps needs more people.
 
 *Advance to slide 10 at 14:10.*
 
