@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="282.834414pt" height="99.597313pt" viewBox="0 0 282.834414 99.597313" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="283.672305pt" height="99.597313pt" viewBox="0 0 283.672305 99.597313" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -21,8 +21,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 99.597313 
-L 282.834414 99.597313 
-L 282.834414 -0 
+L 283.672305 99.597313 
+L 283.672305 -0 
 L 0 -0 
 z
 " style="fill: #ffffff"/>
@@ -133,7 +133,7 @@ L 269.764844 1.44
      </g>
     </g>
     <g id="text_7">
-     <text style="font-size: 7.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #191919" x="173.509844" y="96.53866" transform="rotate(-0 173.509844 96.53866)">Share over the week, 95 % interval (days resampled); 15 queues, 7 days</text>
+     <text style="font-size: 7.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #191919" x="173.509844" y="96.53866" transform="rotate(-0 173.509844 96.53866)">Share over the pilot, 95 % interval (days resampled); 21 queues, 10 days</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -164,8 +164,8 @@ L -3.5 0
     </g>
    </g>
    <g id="LineCollection_1">
-    <path d="M 97.169671 21.096 
-L 137.001569 21.096 
+    <path d="M 101.318594 21.096 
+L 130.195094 21.096 
 " clip-path="url(#pf71629ef40)" style="fill: none; stroke: #2370cd; stroke-width: 0.9"/>
    </g>
    <g id="line2d_15">
@@ -175,27 +175,27 @@ L 0 -2
 " style="stroke: #2370cd"/>
     </defs>
     <g clip-path="url(#pf71629ef40)">
-     <use xlink:href="#m7e4f14ffce" x="97.169671" y="21.096" style="fill: #2370cd; stroke: #2370cd"/>
+     <use xlink:href="#m7e4f14ffce" x="101.318594" y="21.096" style="fill: #2370cd; stroke: #2370cd"/>
     </g>
    </g>
    <g id="line2d_16">
     <g clip-path="url(#pf71629ef40)">
-     <use xlink:href="#m7e4f14ffce" x="137.001569" y="21.096" style="fill: #2370cd; stroke: #2370cd"/>
+     <use xlink:href="#m7e4f14ffce" x="130.195094" y="21.096" style="fill: #2370cd; stroke: #2370cd"/>
     </g>
    </g>
    <g id="LineCollection_2">
-    <path d="M 157.467344 53.856 
-L 244.096844 53.856 
+    <path d="M 178.575896 53.856 
+L 248.374844 53.856 
 " clip-path="url(#pf71629ef40)" style="fill: none; stroke: #2370cd; stroke-width: 0.9"/>
    </g>
    <g id="line2d_17">
     <g clip-path="url(#pf71629ef40)">
-     <use xlink:href="#m7e4f14ffce" x="157.467344" y="53.856" style="fill: #2370cd; stroke: #2370cd"/>
+     <use xlink:href="#m7e4f14ffce" x="178.575896" y="53.856" style="fill: #2370cd; stroke: #2370cd"/>
     </g>
    </g>
    <g id="line2d_18">
     <g clip-path="url(#pf71629ef40)">
-     <use xlink:href="#m7e4f14ffce" x="244.096844" y="53.856" style="fill: #2370cd; stroke: #2370cd"/>
+     <use xlink:href="#m7e4f14ffce" x="248.374844" y="53.856" style="fill: #2370cd; stroke: #2370cd"/>
     </g>
    </g>
    <g id="line2d_19">
@@ -213,12 +213,12 @@ z
 " style="stroke: #2370cd"/>
     </defs>
     <g clip-path="url(#pf71629ef40)">
-     <use xlink:href="#m11edb2bc62" x="117.084499" y="21.096" style="fill: #2370cd; stroke: #2370cd"/>
+     <use xlink:href="#m11edb2bc62" x="115.756844" y="21.096" style="fill: #2370cd; stroke: #2370cd"/>
     </g>
    </g>
    <g id="line2d_20">
     <g clip-path="url(#pf71629ef40)">
-     <use xlink:href="#m11edb2bc62" x="205.594844" y="53.856" style="fill: #2370cd; stroke: #2370cd"/>
+     <use xlink:href="#m11edb2bc62" x="214.761987" y="53.856" style="fill: #2370cd; stroke: #2370cd"/>
     </g>
    </g>
    <g id="patch_3">

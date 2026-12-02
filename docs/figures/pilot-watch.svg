@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="303.887146pt" height="105.141312pt" viewBox="0 0 303.887146 105.141312" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="303.778445pt" height="105.141312pt" viewBox="0 0 303.778445 105.141312" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -21,8 +21,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 105.141312 
-L 303.887146 105.141312 
-L 303.887146 0 
+L 303.778445 105.141312 
+L 303.778445 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
@@ -175,16 +175,16 @@ L -3.5 0
    </g>
    <g id="patch_3">
     <path d="M 109.665391 4.968 
-L 253.151105 4.968 
-L 253.151105 20.186824 
+L 260.325391 4.968 
+L 260.325391 20.186824 
 L 109.665391 20.186824 
 z
 " clip-path="url(#pa4d5d2b452)" style="fill: #2370cd"/>
    </g>
    <g id="patch_4">
     <path d="M 109.665391 32.638588 
-L 274.891365 32.638588 
-L 274.891365 47.857412 
+L 274.782663 32.638588 
+L 274.782663 47.857412 
 L 109.665391 47.857412 
 z
 " clip-path="url(#pa4d5d2b452)" style="fill: #2370cd"/>
@@ -208,13 +208,13 @@ L 302.175391 79.056
 " style="fill: none; stroke: #666666; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_11">
-    <text style="font-size: 6.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #191919" x="256.151105" y="14.132714" transform="rotate(-0 256.151105 14.132714)">6 / 7</text>
+    <text style="font-size: 6.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #191919" x="263.325391" y="14.132714" transform="rotate(-0 263.325391 14.132714)">9 / 10</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 6.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #191919" x="277.891365" y="41.803303" transform="rotate(-0 277.891365 41.803303)">152 / 154</text>
+    <text style="font-size: 6.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #191919" x="277.782663" y="41.803303" transform="rotate(-0 277.782663 41.803303)">217 / 220</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 6.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #191919" x="112.665391" y="69.473891" transform="rotate(-0 112.665391 69.473891)">0 / 15</text>
+    <text style="font-size: 6.5px; font-family: 'Times New Roman', 'Times', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #191919" x="112.665391" y="69.473891" transform="rotate(-0 112.665391 69.473891)">0 / 21</text>
    </g>
   </g>
  </g>
