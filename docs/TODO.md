@@ -365,7 +365,8 @@
 - [x] **7.21** (P0) C1 : `ml/pilot_figures.py` (skip et fit avec intervalles, M1, stratégies, couverture). — ✔ figures régénérées depuis l'export, sans donnée brute dans Git.
   — 2 déc. (branche `pilot/resultats`) : export réel rangé dans `data/pilot/` (ignoré ; il avait été indexé par erreur dans `pilot/`, retiré avant tout commit) ; `python ml/pilot_figures.py data/pilot/harmony-pilot.json` → `docs/figures/pilot-week`, `pilot-m1`, `pilot-strategies`, `pilot-watch` (PDF + SVG, agrégats seulement, aucune date dans les SVG) ; `pilot-week` montre aussi la sensibilité sans les 4 files scriptées (protocole §10.8) ; `git ls-files data/` = `data/README.md`.
 - [x] **7.22** (P0) C2 : partie exploratoire de `ml/pilot_analysis.py` (`e0Source`, avant et après). — ✔ tests sur l'export synthétique.
-- [ ] **7.23** (P0) C3 : rapport et blog (pilote, figures M, E et R, Discussion d'équipe ≥ 200 mots, limites) ; PDF compilé avec `tectonic`. — ✔ PDF sans erreur ; « Results will be in the final paper » supprimé.
+- [x] **7.23** (P0) C3 : rapport et blog (pilote, figures M, E et R, Discussion d'équipe ≥ 200 mots, limites) ; PDF compilé avec `tectonic`. — ✔ PDF sans erreur ; « Results will be in the final paper » supprimé.
+  — 2 déc. (branche `pilot/resultats`) : rapport VII-H « Pilot » (tableau X, Fig. 15 `pilot-m1`), résumé, statut, limites et Discussion (468 mots, dont 207 pour l'équipe) ; blog IV-I « The Pilot » (tableau IX, Fig. 15 `pilot-m1` + `pilot-week`), conclusion VI complétée (réponses aux trois questions ouvertes), journal au 2 déc. ; `Submission-C` (.tex, .pdf, .md) et README alignés. « Results will be in the final paper » et « This section will be completed after the pilot » supprimés ; PDF compilés avec `tectonic`, sans erreur (main 20 pages, Submission C 15).
 
 ---
 
