@@ -1,6 +1,6 @@
 # Harmony oral presentation
 
-*15:00 total · 4:40 live demo · 1,783 spoken words by whitespace count.*
+*15:00 total · 4:40 live demo · 1,792 spoken words by whitespace count.*
 
 One presenter throughout, phone mirrored for the demo. Speak the plain paragraphs. In the demo, each ▶ line is what you do on the iPhone, and the paragraph under it is what you say while doing it. Slide titles, times and italic cues are for rehearsal.
 
@@ -224,15 +224,15 @@ Four failed, so they're not in the app: a recent-state term got zero weight in e
 
 ## Slide 9 · What we verified on a real iPhone · 13:10–14:10 · 1:00
 
-*On screen — One-person pilot milestones, device speed from an earlier build, and the amber limit card.*
+*On screen — One-person pilot milestones, device speed from an earlier build, and the amber card with the pilot's numbers.*
 
-*Presenter cue — Top row: the two pilot milestones. Bottom left: speed. End on the amber card: the pilot shows feasibility, not outcomes.*
+*Presenter cue — Top row: the two pilot milestones. Bottom left: speed. End on the amber card: the pilot shows that Harmony runs, not yet that it helps.*
 
-Last, the real phone. One of us has used Harmony every day since November 26, with an Apple Watch and both loops on. On day six, we installed the Phase 7 build as an update: the data was kept, and the new screens ran on that phone.
+Last, the real phone. One of us ran Harmony for a week from November 26, with an Apple Watch and both loops on. On day six, the Phase 7 build went on as an update, data kept.
 
 Speed, on an iPhone 16 with 2,459 songs, measured on an earlier build: the queue is on screen in 0.34 seconds, the median of 12 runs, far below our 2-second target. A fresh estimate adds 0.13 to 0.15 seconds.
 
-What we can't show yet is outcomes: one person and a mid-week update show that Harmony holds up day to day, not that its queues work better. Skip and fit numbers go in the final report.
+The week's numbers: the watch covered six nights of seven, and 20 of 27 questions got an answer. But use was light: most songs were skipped within 30 seconds. And 24 answers, 0.54 personal against 0.50 shared, are too few to tell. Harmony holds up day to day; showing that it helps needs more people.
 
 *Advance to slide 10 at 14:10.*
 

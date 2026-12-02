@@ -365,8 +365,9 @@ def pilot(slide):
          "Stored data kept · new screens run on the phone")
     card(slide, .72, 3.92, 5.70, 1.79, "Speed on an iPhone 16",
          "Queue on screen: 0.34 s (median of 12)\nFresh estimate: 0.13–0.15 s\nEarlier build, 2,459 songs", BLUE)
-    card(slide, 6.74, 3.92, 5.82, 1.79, "Not yet: outcomes",
-         "One person, mid-week update.\nSkip and fit numbers in the final report.", AMBER)
+    card(slide, 6.74, 3.92, 5.82, 1.79, "Outcomes: too few answers to tell",
+         "Watch: 6 of 7 nights · questions: 20 of 27\n43 of 44 decided songs skipped < 30 s\n"
+         "Personal 0.54 vs shared 0.50 (24 answers)", AMBER)
 
 
 def conclusion(slide):
@@ -417,7 +418,7 @@ def build_powerpoint(output_path=HERE / "Harmony.pptx"):
         "Sources  •  Project blog, Fig. 7 and Table VI",
         "Sources  •  Project blog, MuSe coverage, Table VII and Fig. 9  /  Phase 7 tracks E3, A3, A1, A2",
         "Source  •  Project blog, Table VIII (Phase 7 tracks M2–M8, E3, A3, R1)",
-        "Sources  •  Pilot protocol §10.6–10.7  /  Submission C §VII-E  /  project blog, Fig. 10",
+        "Sources  •  Pilot protocol §10.6–10.8  /  Submission C §VII-E and VII-F  /  project blog, Fig. 10 and Table IX",
         "CSE 406 Software Engineering · Team G02 · Hanyang University",
     )
     for item, renderer, source in zip(SLIDES, renderers, sources, strict=True):
