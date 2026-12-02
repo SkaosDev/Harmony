@@ -5,7 +5,8 @@ docs/figures/, no date and no raw value.
 
 Reads the export (format harmony-pilot-2, data/pilot/, never committed) through pilot_analysis and
 draws:
-- pilot-week: skip rate and "Yes" to "Did it fit?" over the week, 95 % intervals (days resampled);
+- pilot-week: skip rate and "Yes" to "Did it fit?" over the week, 95 % intervals (days resampled),
+  and the same without the queues that log no start point (sensitivity, protocol section 10.8);
 - pilot-m1: chronological AUROC of the common model and of the personal layer by days of use, with
   their intervals, and the WP-B0 simulation (EmoPhone, 2 answers a day) dashed where it has a value;
 - pilot-strategies: mean reward of each queue strategy, with intervals;
@@ -43,25 +44,34 @@ def _errorbar(ax, x, y, ci, color, label=None, marker="o"):
 
 
 def week(result):
-    """Skip rate and "Yes" rate over the week."""
-    table = result["week"]
-    rows = [("Songs skipped (< 30 s)", table["skip_rate"], table["skip_ci"]),
-            ("“Yes” to Did it fit?", table["fit_rate"], table["fit_ci"])]
-    fig, ax = plt.subplots(figsize=(mf.COL, 1.3))
-    for y, (_, value, ci) in enumerate(rows):
-        if _finite(value):
-            low, high = ci
-            ax.errorbar([value], [y], xerr=[[value - low], [high - value]] if _finite(low) else None,
-                        fmt="o", color=mf.OURS, ms=4, lw=0.9, capsize=2)
-    ax.set_yticks(range(len(rows)), [name for name, _, _ in rows])
-    ax.set_ylim(-0.6, len(rows) - 0.4)
+    """Skip rate and "Yes" rate over the week, with the sensitivity of protocol section 10.8 (queues
+    with a logged start point only) as hollow markers just below."""
+    table, kept = result["week"], result["sensitivity"]
+    names = ("Songs skipped (< 30 s)", "“Yes” to Did it fit?")
+    rows = [(names[0], table["skip_rate"], table["skip_ci"]), (names[1], table["fit_rate"], table["fit_ci"])]
+    sensitivity = [(names[0], kept["skip_rate"], kept["skip_ci"]), (names[1], kept["fit_rate"], kept["fit_ci"])]
+    fig, ax = plt.subplots(figsize=(mf.COL, 1.7))
+    drawn = set()
+    for offset, series, face, label in ((0, rows, mf.OURS, f"All {table['queues']} queues (protocol)"),
+                                        (0.25, sensitivity, "white",
+                                         f"Without the {kept['left_out']} queues with no start point (sensitivity)")):
+        for y, (_, value, ci) in enumerate(series):
+            if _finite(value):
+                low, high = ci
+                ax.errorbar([value], [y + offset], xerr=[[value - low], [high - value]] if _finite(low) else None,
+                            fmt="o", color=mf.OURS, mfc=face, ms=4, lw=0.9, capsize=2,
+                            label=None if label in drawn else label)
+                drawn.add(label)
+    ax.set_yticks(range(len(rows)), list(names))
+    ax.set_ylim(-0.6, len(rows) - 0.15)
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
-    ax.set_xlabel(f"Share over the week, 95 % interval (days resampled); {table['queues']} queues, "
-                  f"{table['days']} days")
+    ax.set_xlabel(f"Share over the week, 95 % interval (days resampled); {table['days']} days with a queue")
     mf.light_grid(ax, "x")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.42), ncol=1, fontsize=6.5)
     mf.save(fig, "pilot-week")
-    return {name: value for name, value, _ in rows}
+    return {**{name: value for name, value, _ in rows},
+            **{f"{name}, sensitivity": value for name, value, _ in sensitivity}}
 
 
 def m1(result):
