@@ -262,7 +262,8 @@ and the team.
      a day"; the app keeps two questions a day for every other user.
   3. The export adds, for each queue, where its start point came from (`e0Source`, section 7.2).
 - **What stays.** The measures of section 7.3, fixed before the data, are computed as planned
-  (days 1–3, 4–7, the week). Day 1 before the installation ran in shadow mode.
+  (days 1–3, 4–7, the week). Before the installation the pilot ran in shadow mode (for the
+  participant: days 1–3 and day 4 until 18:20, section 10.8).
 - **Added as exploratory, marked as such in the analysis:** queues that start from the rank against
   queues that start from the personal estimate (`e0Source`); the reward of each strategy chosen by
   the bandit; before against after the switch.
@@ -271,7 +272,8 @@ and the team.
   participant who also built the app, this is a demonstration, not a proof.
 - **Consent.** Item 6 of section 9 is revised as shown there, and accepted in writing by the
   participant before the installation of the active build.
-- **Installed:** 26 Nov 2026 at 18:20 (day 1), over the pilot app, which was not deleted: the
+- **Installed:** 26 Nov 2026 at 18:20 (planned day 1; day 4 of the participant's pilot, section
+  10.8), over the pilot app, which was not deleted: the
   answers and data of day 1 stayed. After the installation, the participant switches on
   "Pilot: 4 questions a day" in Settings › Debug › Personal layer.
 
@@ -289,7 +291,8 @@ Written on 30 Nov 2026, pilot day 5, before any export or analysis; decided by t
 - **Added as exploratory, marked as such in the analysis:** before against after each installation
   listed below (queues split by day and hour; check-ins by day of use).
 - **Installations** (time, content), filled in as they happen:
-  - **1 Dec 2026, 03:52 KST (day 6)**, build `6bf1aef`, an update over the pilot build (SwiftData
+  - **1 Dec 2026, 03:52 KST (planned day 6; day 9 of the participant's pilot, section 10.8)**,
+    build `6bf1aef`, an update over the pilot build (SwiftData
     migration from the pilot build checked on the simulator, 30 Nov; no stored model has changed
     since). Content: M2 stress offset and the optional stress question in the check-in sheet; M5
     pleasantness prior 1.32; M7 abstention of "For you"; R1 contextual bandit; A1 song preference;
@@ -301,7 +304,14 @@ Written on 30 Nov 2026, pilot day 5, before any export or analysis; decided by t
 Written on 2 Dec 2026, after the export, by the team with the participant.
 
 - **Export.** The participant exported the pilot data (Debug › Pilot, format `harmony-pilot-2`) on
-  2 Dec 2026, day 7. The file is kept in `data/pilot/` (ignored by Git) and is never committed.
+  2 Dec 2026. The file is kept in `data/pilot/` (ignored by Git) and is never committed.
+- **Ten days instead of seven.** The participant started the pilot app on 23 Nov 2026, three days
+  before the planned day 1, and used it until the export on 2 Dec. The export counts the pilot days
+  from 23 Nov: the active build of section 10.6 (26 Nov, 18:20) falls on day 4 and the Phase 7
+  build of section 10.7 (1 Dec, 03:52) on day 9; days 1–3 and day 4 until 18:20 ran in shadow mode.
+  The day numbers written in sections 8, 10.6 and 10.7 follow the planned calendar (day 1 = 26 Nov).
+  All ten days are analysed (team decision, 2 Dec, after the export): the bins of section 7.3 stay
+  (days 1–3 and 4–7), and "the week" becomes the whole pilot (days 1–10).
 - **Mid-pilot point (section 8) not held.** No day-4 notes were taken; TODO 4.6 stays open.
 - **What is computed.** The measures of section 7.3 are computed as planned, on every exported
   queue, with the exploratory tables of sections 10.6–10.7 marked as such. No other analysis was
