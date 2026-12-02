@@ -9,7 +9,7 @@ Group G02 "FireStarter" — Repository: <https://github.com/SkaosDev/Harmony>
 
 *Submissions C and D, handed in together: architecture design, implementation, use cases. Sections I–IV revise Submissions A and B; Sections V–VII are new. Markdown version of `Submission-C.pdf` (Nov. 26, 2026).*
 
-**Abstract —** Waking up, stress, an afternoon dip and falling asleep are moments in which the right music helps, but nobody wants to search for it then. We built an **iPhone app** that plays a short queue from the user’s own **Spotify** library to fit the moment. Each song gets an energy and a positivity score from the public **MuSe** dataset or, when missing, from a **language model**. A small model trained on **EmoPhone** (282 students in Korea) reads the **Apple Watch** heart rate, steps and sleep and estimates whether the person is more or less activated than usual. Like every published model on these data, it is modest (AUROC 0.57–0.60): a model that only knows other people cannot know *you*. Harmony therefore **learns on the phone**: a one-tap question, “energy right now?”, updates a Bayesian personal layer, and a Thompson-sampling bandit learns from skips and likes how to shape the queue. Replayed in time order on EmoPhone, the personal estimate goes from an AUROC of 0.51 on the first days to 0.82 after a week, at two answers a day. Health data never leave the phone (**Swift**, **SwiftUI**, **HealthKit**, **Core ML**); the model is trained in **Python** with **scikit-learn**. The app is built and tested. In a one-week pilot with one participant and the learning switched on, the watch data and the questions worked every day (a heart rate for 99% of the hours, 20 of 26 questions answered) and 10 of 15 queues fit the moment, but 15 labelled answers are too few to tell the personal estimate from the shared one (AUROC 0.76 against 0.74).
+**Abstract —** Waking up, stress, an afternoon dip and falling asleep are moments in which the right music helps, but nobody wants to search for it then. We built an **iPhone app** that plays a short queue from the user’s own **Spotify** library to fit the moment. Each song gets an energy and a positivity score from the public **MuSe** dataset or, when missing, from a **language model**. A small model trained on **EmoPhone** (282 students in Korea) reads the **Apple Watch** heart rate, steps and sleep and estimates whether the person is more or less activated than usual. Like every published model on these data, it is modest (AUROC 0.57–0.60): a model that only knows other people cannot know *you*. Harmony therefore **learns on the phone**: a one-tap question, “energy right now?”, updates a Bayesian personal layer, and a Thompson-sampling bandit learns from skips and likes how to shape the queue. Replayed in time order on EmoPhone, the personal estimate goes from an AUROC of 0.51 on the first days to 0.82 after a week, at two answers a day. Health data never leave the phone (**Swift**, **SwiftUI**, **HealthKit**, **Core ML**); the model is trained in **Python** with **scikit-learn**. The app is built and tested. In a ten-day pilot with one participant and the learning switched on, the watch data and the questions worked every day (a heart rate for 99% of the hours, 33 of 41 questions answered) and 15 of 21 queues fit the moment. The personal estimate reached an AUROC of 0.76 against 0.58 for the shared model, the direction the simulation predicts, but with 28 labelled answers the interval of the difference still touches zero.
 
 **Index Terms —** music recommendation, wearable data, on-device learning, personalization, multi-armed bandit, Spotify, Core ML
 
@@ -108,7 +108,7 @@ Each milestone ends with a demo to the customer; these dates replace those of Su
 - **M3:** queue building, playback, feedback, explanation and data-control screens.
 - **M4, Nov. 26 to Dec. 4:** pilot (Nov. 26 to Dec. 2), evaluation, final report and demo.
 
-**Status on Dec. 2, 2026.** M1 to M3 are built and tested; the self-learning was added just before the pilot, which ran from Nov. 26 to Dec. 2 (Section VII-F). Every pull request is reviewed by another member.
+**Status on Dec. 2, 2026.** M1 to M3 are built and tested; the self-learning was switched on during the pilot, which ran from Nov. 23 to Dec. 2 (Section VII-F). Every pull request is reviewed by another member.
 
 **Changes since Submission A.** EmoPhone replaces UC Irvine and PMData (larger, in-the-moment labels, Korean students); heart-rate variability only feeds the explanation, since EmoPhone lacks it; sleep is estimated for training (Section IV-D); the weather is removed, as locations are anonymised; NFR9 is new.
 
@@ -490,7 +490,7 @@ Each requirement group is described with its goal, implementation and pseudo-cod
 
 ## V. Architecture Design and Implementation
 
-This section describes the system as built on Nov. 26, 2026, the first day of the pilot; Section V-M lists the differences with the plan.
+This section describes the system as built on Nov. 26, 2026, when the pilot switched to active mode; Section V-M lists the differences with the plan.
 
 ### A. Overall Architecture
 
@@ -787,7 +787,7 @@ Since no shared model can know what is usual for *this* person, Harmony learns i
 
 *Fig. 8. The personal layer at work on a made-up user, computed with the code of the app. Top: chance that the person is above their usual, from the watch alone and with the answers. Bottom: the answers.*
 
-The app also has a *shadow mode*, in which the personal estimate is computed and saved but does not change the queue, and the bandit always uses the gradual way. The pilot was planned in this mode; we switched it to active mode on its first evening, so that the app improves during the week (Section VII-F). Both estimates are still saved before each answer, so the comparison of Fig. 7 was repeated on the pilot’s answers (Fig. 10).
+The app also has a *shadow mode*, in which the personal estimate is computed and saved but does not change the queue, and the bandit always uses the gradual way. The pilot was planned in this mode; we switched it to active mode on the evening of Nov. 26, its fourth day, so that the app improves during the pilot (Section VII-F). Both estimates are still saved before each answer, so the comparison of Fig. 7 was repeated on the pilot’s answers (Fig. 10).
 
 ### D. Song Scores
 
@@ -803,37 +803,37 @@ On the iPhone 16, a queue is on screen 0.28 to 0.37 s after the tap (median of 1
 
 ### F. Pilot
 
-The pilot followed a protocol written before any data (`docs/pilot-protocol.md`): one participant, Cyprien, from Nov. 26 to Dec. 2, 2026, with an iPhone and an Apple Watch. A dated amendment, made on the first evening before any analysis, switched both loops to active mode and raised the questions to four a day for the pilot only; a second one let a later build be installed on day 6, as an update over the pilot app. On day 7 the phone exported one anonymous file (no song name, health value or date): for each queue, its context, way of moving, start point, song origins and feedback; for each energy answer, the shared and personal estimates computed just before it. Table IX gives the measures fixed in the protocol, with 95% intervals from 2,000 bootstrap resamples of the days.
+The pilot followed a protocol written before any analysis (`docs/pilot-protocol.md`): one participant, Cyprien, with an iPhone and an Apple Watch, for one week planned from Nov. 26. Cyprien started three days early, on Nov. 23, and kept going until the export on Dec. 2: ten days, all analysed. A dated amendment, made on Nov. 26 (day 4) before any analysis, switched both loops to active mode and raised the questions to four a day for the pilot only; a second one let a later build be installed on day 9 (Dec. 1), as an update over the pilot app. On day 10 the phone exported one anonymous file (no song name, health value or date): for each queue, its context, way of moving, start point, song origins and feedback; for each energy answer, the shared and personal estimates computed just before it. Table IX gives the measures fixed in the protocol, with 95% intervals from 2,000 bootstrap resamples of the days; the protocol’s whole week becomes the whole pilot.
 
-**Table IX — Pilot Results: One Participant, Nov. 26 to Dec. 2, 2026 (95% Intervals, Days Resampled)**
+**Table IX — Pilot Results: One Participant, Nov. 23 to Dec. 2, 2026 (95% Intervals, Days Resampled)**
 
 | **Measure** | **Value** |
 |---|---:|
-| Queues (days with a queue) | 15 (7 of 7) |
-| Skipped before 30 s, of 58 songs skipped or finished | 0.21 [0.10, 0.31] |
-| “Did it fit?” answered; “Yes” | 15 of 15; 0.67 [0.42, 0.87] |
-| Queues with a MuSe suggestion | 0 of 15 |
-| Nights with known sleep; hours with a heart rate | 6 of 7; 152 of 154 |
-| Queues from the time of day only | 0 of 15 |
-| Questions sent: answered / ignored / declined | 26: 20 / 6 / 0 |
-| Energy answers; with a label (above the usual) | 20; 15 (6) |
+| Queues (days with a queue) | 21 (10 of 10) |
+| Skipped before 30 s, of 80 songs skipped or finished | 0.20 [0.12, 0.28] |
+| “Did it fit?” answered; “Yes” | 21 of 21; 0.71 [0.53, 0.89] |
+| Queues with a MuSe suggestion | 0 of 21 |
+| Nights with known sleep; hours with a heart rate | 9 of 10; 217 of 220 |
+| Queues from the time of day only | 0 of 21 |
+| Questions sent: answered / ignored / declined | 41: 33 / 8 / 0 |
+| Energy answers; with a label (above the usual) | 33; 28 (12) |
 | **AUROC, shared vs personal** (labelled answers): days 1–3 (4) | 1.00 vs 0.75 |
-| Days 4–7 (11) | 0.71 [0.44, 1.00] vs 0.79 [0.25, 1.00] |
-| Whole week (15) | 0.74 [0.48, 1.00] vs 0.76 [0.40, 0.96] |
-| Personal − shared, whole week | +0.02 [−0.58, 0.30] |
-| Mean reward: gradual / half-way / longer (queues) | 0.64 / 0.68 / 0.84 (5 / 5 / 5) |
+| Days 4–7 (12) | 0.72 [0.44, 1.00] vs 0.81 [0.40, 1.00] |
+| Whole pilot (28) | 0.58 [0.41, 0.80] vs 0.76 [0.61, 0.88] |
+| Personal − shared, whole pilot | +0.18 [−0.03, 0.38] |
+| Mean reward: gradual / half-way / longer (queues) | 0.60 / 0.77 / 0.89 (7 / 7 / 7) |
 
 ![AUROC of the shared model and the personal layer on the pilot, by days of use](figures/pilot-m1.svg)
 
 *Fig. 10. Pilot: AUROC of the shared model and of the personal layer for the energy answers, each predicted from the earlier ones only, by days of use, with 95% intervals (days of use resampled). Dashed: the simulation of Fig. 7 (EmoPhone, two answers a day); n: labelled answers.*
 
-**The watch data and the questions worked.** Sleep was known for 6 of the 7 nights and a heart rate for 152 of the 154 hours, so no queue fell back to the time of day. Of the 26 questions sent, 20 were answered, 6 were ignored and none was declined; 15 of the 20 answers have a label, each with the two estimates computed before it. The chronological log thus ran end to end on a real Apple Watch user.
+**The watch data and the questions worked.** Sleep was known for 9 of the 10 nights and a heart rate for 217 of the 220 hours, so no queue fell back to the time of day. Of the 41 questions sent, 33 were answered, 8 were ignored and none was declined; 28 of the 33 answers have a label, each with the two estimates computed before it. The chronological log thus ran end to end on a real Apple Watch user.
 
-**Use was regular, and most queues fit.** The 15 queues came on all 7 days, one to four a day, and covered the four moments. Of the 58 songs skipped or played to the end, 12 were skipped before 30 s (0.21 [0.10, 0.31]), and 14 songs got a like. “Did it fit?” was answered for every queue: 10 of the 15 got a “Yes” (0.67 [0.42, 0.87]). No queue needed a MuSe suggestion. With no comparison queue, these rates say how well Harmony’s queues suited this one participant, not whether they beat another way of choosing songs.
+**Use was regular, and most queues fit.** The 21 queues came on all 10 days, one to four a day, and covered the four moments. Of the 80 songs skipped or played to the end, 16 were skipped before 30 s (0.20 [0.12, 0.28]), and 18 songs got a like. “Did it fit?” was answered for every queue: 15 of the 21 got a “Yes” (0.71 [0.53, 0.89]). No queue needed a MuSe suggestion. With no comparison queue, these rates say how well Harmony’s queues suited this one participant, not whether they beat another way of choosing songs.
 
-**Personal against shared estimate** (Fig. 10). On days 4–7 the personal estimate reached an AUROC of 0.79 against 0.71 for the shared model; over the week, 0.76 against 0.74, a difference of +0.02 [−0.58, 0.30]. On days 1–3 there are only 4 labelled answers: the shared model ranked them all correctly (1.00), the personal estimate 0.75. With 15 labelled answers the intervals are wide: the pilot neither shows a gain nor rules out the simulated one (0.736 on days 4–7 lies inside the interval). Pleasantness was not measured, since the export keeps the energy answers only.
+**Personal against shared estimate** (Fig. 10). Over the ten days the shared model reached an AUROC of 0.58, its level offline (0.57–0.60), and the personal estimate 0.76, a difference of +0.18 [−0.03, 0.38]. On days 4–7 the two were 0.72 and 0.81; days 1–3 have only 4 labelled answers. The gain goes the way the simulation predicts (0.736 on days 4–7), but with 28 labelled answers its interval still touches zero: a signal, not a proof. Pleasantness was not measured, since the export keeps the energy answers only.
 
-**Bandit and exploratory comparisons.** The mean reward was 0.64 for the gradual way, 0.68 for half-way and 0.84 for staying longer, with 5 queues each: far too few queues to rank the ways, and the intervals overlap. As planned, the other comparisons stay exploratory: queues that started from the personal estimate got a higher mean reward (0.83, 6 queues) than those that started from the person’s rank (0.64, 9), but they all came on days 4–7 and the others on days 1–3, so they differ in time as well as in learning.
+**Bandit and exploratory comparisons.** The mean reward was 0.60 for the gradual way, 0.77 for half-way and 0.89 for staying longer, with 7 queues each: too few to rank the ways, and the intervals overlap. As planned, the other comparisons stay exploratory: queues that started from the personal estimate got a higher mean reward (0.83, 12 queues) than those that started from the person’s rank (0.64, 9), but they all came after the switch to active mode on day 4 and the others before it, so they differ in time as well as in learning.
 
 ### G. Limitations
 
@@ -841,11 +841,11 @@ The pilot followed a protocol written before any data (`docs/pilot-protocol.md`)
 - **Transfer.** The model is trained on Fitbit data of Korean students and does not transfer to UC Irvine.
 - **Sleep unknown.** This input has one of the largest weights; it reflects EmoPhone participants not wearing the watch at night, not the body.
 - **Self-learning.** Its gain is simulated on EmoPhone and depends on the user answering; the bandit has only a few queues per situation to learn from.
-- **Pilot.** One participant for one week, who is also a member of the team, and no comparison queue: a demonstration, not a proof. Before and after the switch differ in time as well as in learning, so that comparison stays exploratory. Use was regular but small: 15 queues and 15 labelled answers, and no mid-pilot point. Only energy answers are exported, so pleasantness was not measured on a real user.
+- **Pilot.** One participant, who is also a member of the team, for ten days instead of the planned seven, and no comparison queue: a demonstration, not a proof. Before and after the switch differ in time as well as in learning, so that comparison stays exploratory. Use was regular but small: 21 queues and 28 labelled answers, and no mid-pilot point. Only energy answers are exported, so pleasantness was not measured on a real user.
 
 ### H. Discussion
 
-More watch inputs or larger models barely change the shared model. What changes the result is learning the person. In simulation, two one-tap answers a day lift the AUROC from 0.51 to about 0.82 after a week, on the phone, without sending anything. The design follows: the watch gives a reasonable first day, and the answers, skips and likes make Harmony personal. The pilot, with both loops switched on, checked the machinery on a real user, not the gain: the watch data, the questions and the chronological log all worked for a week, and 10 of 15 queues fit the moment, but 15 labelled answers give an AUROC of 0.76 against 0.74, with an interval that holds both no gain and the simulated one. Measuring the gain needs more people, more weeks and a comparison queue.
+More watch inputs or larger models barely change the shared model. What changes the result is learning the person. In simulation, two one-tap answers a day lift the AUROC from 0.51 to about 0.82 after a week, on the phone, without sending anything. The design follows: the watch gives a reasonable first day, and the answers, skips and likes make Harmony personal. The pilot, with both loops switched on, checked the machinery on a real user: the watch data, the questions and the chronological log all worked for ten days, and 15 of 21 queues fit the moment. On 28 labelled answers the personal estimate reached an AUROC of 0.76 against 0.58 for the shared model, the direction the simulation predicts, but the interval of the difference still touches zero. Measuring the gain needs more people, more weeks and a comparison queue.
 
 ## References
 
