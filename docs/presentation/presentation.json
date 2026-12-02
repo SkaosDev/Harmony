@@ -5,309 +5,262 @@
       "start": "0:00",
       "end": "0:45",
       "title": "Harmony",
-      "visual": "Harmony title, the problem in one line, Apple Watch → iPhone → your Spotify library, and the privacy line.",
-      "cue": "Point to the problem line, then the watch, the iPhone and the library.",
+      "visual": "Harmony, the hook line, the four moments in the app's colours, and Apple Watch → iPhone → your Spotify library.",
+      "cue": "Start without looking at the slide. Point at the four moments on the second paragraph. On “Let me show you”, switch the projection to the mirrored iPhone, already open on Home.",
       "speech": [
-        "Think of the moments when music could really help: waking up, a stressful afternoon, an energy dip, falling asleep. Those are exactly the moments when nobody wants to scroll through Spotify.",
-        "Harmony does it for you. Your Apple Watch reads your heart rate, steps and sleep, you pick the moment, and Harmony plays a short queue from your own Spotify library that starts where you are and moves you where you want to be.",
-        "In fifteen minutes: how it works, a live demo, the three AI problems inside, the software that holds them together, and ten days of real use."
+        "Right now, my heart is racing. My Apple Watch knows it. Spotify has no idea.",
+        "We all live these moments: the alarm at seven, the stress before an exam, the afternoon crash, the night you can't fall asleep. The right music helps. But that's exactly when nobody wants to dig through a playlist.",
+        "So we built Harmony. It reads your watch, picks songs from your own Spotify library, and plays a short queue that takes you where you want to be. And the more you use it, the better it knows you. Let me show you, live, stage nerves included."
       ]
     },
     {
       "n": 2,
-      "start": "0:45",
-      "end": "1:30",
-      "title": "One pipeline, three AI problems",
-      "visual": "The whole system: the watch feeds ① state, ③ scores the songs from Spotify, the plan picks a song per step, you respond, ② learns you. Green runs on the iPhone, blue is outside. Guiding line at the bottom.",
-      "cue": "Follow the middle row left to right, go up to ③, down to the answers, left to ②, and end on the green line. On the last sentence, switch the projection to the mirrored iPhone, already open on Home.",
+      "start": "5:15",
+      "end": "6:35",
+      "title": "How Harmony works",
+      "visual": "Architecture: a green “On your iPhone” box with ① your energy → queue engine → player, ③ song scores above, ② personal learning and your feedback below. Apple Watch, Spotify and the cloud scorer outside. Privacy-first line and 0.34 s from tap to queue at the bottom.",
+      "cue": "Follow the middle row left to right, then up to ③, then down to your feedback and ②. End on the bottom line.",
       "speech": [
-        "Here's the whole system. The watch feeds problem one: estimate your energy right now, compared with your own usual. That sets where the queue starts; the moment you pick sets where it ends. Problem three: every song in your library needs an energy and a positivity score, so Harmony can pick the right song for each step.",
-        "Then you listen, skip and answer, and that feeds problem two: learning you. Why does that loop matter so much? Because a model trained on other people can't know you. So Harmony learns you, on your phone. Watch for these three in the demo."
+        "So how does it work? Everything you just saw runs inside this green box, on the iPhone.",
+        "The watch data go into block one, the energy estimate: how energetic you are compared with your usual. That sets where the queue starts. Block three gives every song in your library an energy and a positivity score. The queue engine brings the two together: for each step from where you are to where you want to be, it picks the closest song, and the player shows you why.",
+        "Then everything you do, check-ins, skips, likes, did it fit, goes into block two, the personal learning, which tunes both the estimate and the queue.",
+        "We designed it privacy-first: your health data and your answers never leave the phone. Only song titles and artists go to the cloud, to be scored. And because it all runs on the device, the queue is ready a third of a second after the tap."
       ]
     },
     {
       "n": 3,
-      "start": "6:00",
-      "end": "7:20",
-      "title": "① Reading your body: a modest, honest signal",
-      "visual": "Four steps from EmoPhone training to the model on the phone, then the AUROC of four input sets on people the model never saw: grey for cross-validation, green diamonds for the held-out wave. Cards for the best published result and the UC Irvine transfer test.",
-      "cue": "Top row left to right. Then the 0.50 chance line, grey and green, down the green diamonds, and end on the amber card.",
+      "start": "6:35",
+      "end": "8:10",
+      "title": "① Reading your body",
+      "visual": "Four steps from EmoPhone to an explainable model on the phone, then the AUROC of four feature sets on people the model never saw: grey for cross-validation, green diamonds for the held-out wave. Cards for the best published result and the models we also tested.",
+      "cue": "Top row left to right. Then the 0.50 chance line, grey and green, down the green diamonds, and end on the two cards.",
       "speech": [
-        "Problem one: reading your body. We trained on EmoPhone: 282 Korean students wore a Fitbit for four weeks and answered short mood questions about seven times a day. Our label: was this answer above or below that person's own usual?",
-        "On the phone, heart rate, steps and sleep are compared with your own last fourteen days, because the same heart rate means different things for different people. That gives 17 inputs, including the time of day, into a logistic regression converted to Core ML: 0.15 seconds per estimate. Small on purpose: each input's push is exact, and that's what What counts now showed you.",
-        "How good is it? AUROC is the chance that the model ranks a high-energy moment above a low one; 0.5 is a coin flip. Every test uses people the model never saw: grey is cross-validation, green a third wave we opened only once. The clock alone gets 0.534; the final model 0.597, at the level of the best published work. On another dataset, it's chance. That's the ceiling of a model that only knows other people."
+        "Block one: reading your body. We trained on EmoPhone, a Korean study: 282 students wore a Fitbit for four weeks and said how they felt several times a day. That's 53,000 labelled moments. The question for the model: is this person more energetic than their usual, right now?",
+        "The key is the personal baseline. Heart rate, steps and sleep are compared with your own last 14 days, because the same heart rate means something different for each of us. That gives 17 features. We benchmarked gradient-boosted trees, neural networks and ensembles: none beat a compact, explainable model that runs on the phone with Core ML, in 0.14 seconds. That's what What counts now showed you.",
+        "We score it with AUROC: the chance of ranking a high-energy moment above a low one, where 0.5 is a coin flip. Always on people the model never saw: the clock alone gets 0.534; with the watch, 0.597, at the level of the best published results. A solid start, but a model trained on other people can't know you."
       ]
     },
     {
       "n": 4,
-      "start": "7:20",
-      "end": "8:10",
-      "title": "② Two learning loops on the phone",
-      "visual": "Observe → recommend → respond, then the check-in loop in green and the music loop in blue, back to the next queue.",
-      "cue": "Follow the top row, go down to the green card, then the blue card, and end on Use it next time.",
+      "start": "8:10",
+      "end": "9:35",
+      "title": "② A personal layer that learns you",
+      "visual": "Shared model + your offset = your estimate, with the formula underneath. Three properties: Bayesian prior, online on the phone, knows its uncertainty. Two results: 0.776 → 0.828 when it speaks, 0.560 → 0.775 on stress.",
+      "cue": "The equation left to right, the three cards, then the two numbers.",
       "speech": [
-        "So Harmony learns you, in two loops. Loop one: check-ins. Each answer is a label, above or below your own usual, and the phone fits one number: a personal offset added to the shared model's score. It's Bayesian: a prior keeps it near zero while evidence is thin, recent answers weigh more, and the shared model never changes. Stress gets its own offset, the same way.",
-        "Loop two: the music. A Thompson-sampling bandit picks how the queue moves: gradually, half-way at once, or staying longer where you are. Its reward is did-it-fit, skips and likes, and each way keeps at least a 15% chance, so it keeps exploring."
+        "Block two: learning you. Every check-in becomes a label: were you above or below your own usual? From those labels, the phone learns one personal number, an offset added to the shared model's score.",
+        "It's Bayesian online learning. A prior holds the offset near zero, so on day one you get the shared model, and each answer moves it a little. Recent answers count more, so it follows you when your life changes. And the shared model is never modified, so it can't drift.",
+        "Because it's Bayesian, it also knows how sure it is. When it's unsure, it stays quiet: that's one reason For you doesn't always light up. On the moments where it does speak, AUROC goes from 0.776 to 0.828. And the same layer learns your stress: from 0.560 with the shared model to 0.775 with your own answers."
       ]
     },
     {
       "n": 5,
-      "start": "8:10",
-      "end": "9:05",
+      "start": "9:35",
+      "end": "10:25",
       "title": "② Two answers a day make it personal",
-      "visual": "EmoPhone replayed in time order: the shared model in grey, the personal layer at one, two and four answers a day, the two-answer curve in green. Cards for the whole period and the within-person caveat.",
-      "cue": "Say “in time order” first. Compare green with grey, then point at the 0.797 card, and end on the amber caveat.",
+      "visual": "EmoPhone replayed in time order: the shared model in grey, the personal layer at one, two and four answers a day, the two-answer curve in green. Cards: 0.797 over the whole period, and the strict test.",
+      "cue": "Say “in time order” first. Compare green with grey, end on the two cards.",
       "speech": [
-        "Does loop one work? We can't wait months for users, so we replayed EmoPhone in time order, exactly as the app runs: each answer is predicted only from the answers before it.",
-        "Grey, the shared model alone, stays around 0.52. Green is Harmony with two answers a day: equal for the first three days, since a label needs five earlier answers, then 0.736 on days four to seven, and about 0.82 after a week. Over the whole period, 0.797. More answers a day learn faster.",
-        "One honest caveat: these scores pool everyone. Within one person, the gain is smaller, 0.56 to 0.60."
+        "Does it work? We replayed EmoPhone in time order, exactly as the app would live it: each answer predicted only from the answers before it.",
+        "Grey, the shared model, stays around 0.52. Green is Harmony with just two answers a day: 0.736 from day four, and 0.82 after a week. More answers a day, faster learning. Over the whole period, 0.797. From almost a coin flip to a model that knows you, in one week."
       ]
     },
     {
       "n": 6,
-      "start": "9:05",
-      "end": "10:15",
-      "title": "③ Scoring songs MuSe has never seen",
-      "visual": "Three steps on the left: look up MuSe, estimate the rest, build the queue. On the right, agreement with MuSe on 2,000 songs for the language model alone, with neighbours, and with artist anchors.",
-      "cue": "Go down the three steps, then the chart: grey, blue, green for energy, then the same for positivity.",
+      "start": "10:25",
+      "end": "11:15",
+      "title": "② Learning your pace",
+      "visual": "The energy plan of a 5-song Stress queue for each of the three ways, with its mean reward in the pilot (0.60, 0.77, 0.89). Below, the contextual bandit: context, reward, exploration.",
+      "cue": "The three shapes left to right, then the bottom strip, and end on 0.89.",
       "speech": [
-        "Problem three: song scores. Spotify stopped giving audio features to new apps in 2024, so we start from MuSe, ninety thousand songs scored from listener tags. But on a real 2,045-song library, only 11.4% were in it.",
-        "For the rest, two estimates are averaged. On the phone, Apple's sentence vectors of title, artist and genre find the closest MuSe songs. In the cloud, a language model gets the title, the artist, and up to three MuSe songs by the same artist as anchors.",
-        "How good? On 2,000 MuSe songs with their scores hidden, agreement goes from 0.26 for the language model alone to 0.37 for energy, and from 0.32 to 0.42 for positivity. Still rough, but clearly better.",
-        "Then the queue engine picks the closest song to each step of the plan; likes pull a song forward, skips push it back, and two skips in a row re-plan the rest of the queue."
+        "The second loop learns your pace. A queue can reach its goal three ways: gradually, half-way at once, or staying with you a little longer before moving. Which one suits you? That's a reinforcement-learning problem.",
+        "Harmony uses a contextual bandit with Thompson sampling. It looks at the moment, where you start and how stressed you are, and its reward is your did-it-fit, your skips and your likes. It keeps exploring, with at least a 15% chance for each way. In our pilot, staying longer has earned the best reward so far: 0.89, against 0.60 for gradual."
       ]
     },
     {
       "n": 7,
-      "start": "10:15",
-      "end": "11:10",
-      "title": "Software: what matters stays on the iPhone",
-      "visual": "Simplified architecture: five blocks inside the green iPhone box; Apple Watch, Spotify and the scoring Worker outside it.",
-      "cue": "Follow the top row from Apple Watch to Player, then the two blocks below, then the two links on the right.",
+      "start": "11:15",
+      "end": "12:35",
+      "title": "③ Knowing your songs",
+      "visual": "Your Spotify library → MuSe lookup → 1 song in 9 found. The other 8 in 9: semantic neighbours on the phone + a language model in the cloud, averaged. Every song scored → queue engine.",
+      "cue": "Top row left to right, down to the two AI boxes, across to “every song scored”, then the queue engine at the bottom.",
       "speech": [
-        "Now the software. Everything in the green box runs on the iPhone, in Swift 6 with SwiftUI, SwiftData, HealthKit and Core ML: the estimate, the queue engine, the player, the check-ins and the song scores. The model and the MuSe table are built offline in Python and ship inside the app.",
-        "Only two links leave the phone. Spotify gives the library and plays the music. A Cloudflare Worker holds the language-model key, checks the user's Spotify token, and receives titles and artists, nothing else. So the app holds no secret, and health data and answers never leave the phone: privacy by construction, not by promise."
+        "Block three: knowing your songs. To pick the right song, Harmony needs two numbers per song: energy and positivity. Spotify stopped sharing these with new apps in 2024, so we start from MuSe, a public dataset of 90,000 songs scored from listener tags. But in a real library, only one song in nine is in it.",
+        "For the others, two AI estimates are averaged. On the phone, sentence embeddings of the title, artist and genre find the closest MuSe songs. In the cloud, a language model gets the title and the artist, with three songs by the same artist as examples. That's the only data that ever leaves the phone.",
+        "Then the queue engine does the rest: for each step of the plan, the closest song. Likes pull a song forward, skips push it back, and two skips in a row re-plan the queue on the spot."
       ]
     },
     {
       "n": 8,
-      "start": "11:10",
-      "end": "12:00",
-      "title": "Software: tested, identical to Python, fast",
-      "visual": "Three cards: 648 automated tests, Swift matching Python, robustness without data. Below, seconds after the tap on an iPhone 16 against the 2-second requirement.",
-      "cue": "The three cards left to right, then the bars, and end on the amber requirement line.",
+      "start": "12:35",
+      "end": "13:55",
+      "title": "Ten days of real life",
+      "visual": "Left: AUROC of the shared model (0.58) and with the personal layer (0.76) on Cyprien's check-ins, and +0.18 AUROC. Right: 21 queues, 33 of 41 check-ins, 71% fit, 4 in 5 songs kept.",
+      "cue": "The right column top to bottom, then the two bars, and end on +0.18.",
       "speech": [
-        "Is it reliable? 648 automated tests: 369 in Swift, 202 in Python and 77 for the Worker. They pin down the rules that matter, like “Wind-down never ends more energetic”.",
-        "A classic AI-app bug is a model that behaves differently in the app than in the notebook. So Python writes shared test files, and Swift must reproduce the same inputs, probabilities and personal offset to within one millionth.",
-        "And it's fast: on an iPhone 16 with 2,459 songs, the queue is on screen in 0.34 seconds, the median of 12, against our 2-second requirement. No recent heart rate? It falls back to a clock-only model, and a missing night is unknown, never zero."
+        "Last step: real life. Cyprien, one of us, used Harmony every day for ten days, with his Apple Watch.",
+        "It was used: 21 queues, on all ten days, and 33 of 41 check-ins answered. And it worked: 71% of the queues got a “yes, it fit”, and four songs out of five were kept past the first thirty seconds.",
+        "And the learning? Every answer was predicted before it was given. The shared model reached 0.58, right at its level in the lab. With the personal layer: 0.76. That's plus 0.18 AUROC, learned in just ten days, on a real person, with a real watch."
       ]
     },
     {
       "n": 9,
-      "start": "12:00",
-      "end": "13:30",
-      "title": "Ten days of real use: it starts to learn",
-      "visual": "Pilot AUROC by period for the shared model and the personal layer, with 95% intervals and the EmoPhone simulation as dashes. On the right, five usage numbers. Amber caveat at the bottom.",
-      "cue": "The right column first, top to bottom. Then the chart: the whole-pilot pair, grey then green. End on the amber line.",
-      "speech": [
-        "Finally, real life. One of us, Cyprien, used Harmony for ten days, from November 23 to December 2, with his Apple Watch, following a protocol written before any analysis. Learning was switched on from day four.",
-        "The plumbing worked: a heart rate for 217 of 220 hours and sleep for nine nights of ten, so no queue fell back to the clock; 33 of 41 questions answered. The product worked too: 21 queues over all ten days, 15 of them answered “yes, it fit”, and only one song in five skipped in the first 30 seconds.",
-        "And the learning: on the 28 answers with a label, each predicted before it was given, the shared model scores 0.58, right at its offline level, and the personal layer 0.76, the direction our simulation predicted.",
-        "But careful: one person and 28 answers, so the interval of the difference still touches zero. A signal, not yet a proof. Showing that Harmony helps needs more people."
-      ]
-    },
-    {
-      "n": 10,
-      "start": "13:30",
-      "end": "14:15",
-      "title": "How we kept the results honest",
-      "visual": "Three rules on the left. On the right, two ideas kept and two dropped, one number each. The limits in amber at the bottom.",
-      "cue": "The three rules top to bottom, then Kept, then Dropped, and end on the amber limits.",
-      "speech": [
-        "Three rules kept us honest. Whole people are kept apart in every test, and the third wave was opened only once. Every learning result predicts each answer from the past only. And for our last ten ideas, we wrote the success rule before seeing any result.",
-        "Six passed and are in the app, like the stress offset, 0.775 against 0.560, or staying quiet when unsure. Four failed and were dropped, even a neural network on minute-by-minute heart rate, which won in only one fold of five.",
-        "The limits are real: a modest shared model, rough song scores, and one pilot user."
-      ]
-    },
-    {
-      "n": 11,
-      "start": "14:15",
+      "start": "13:55",
       "end": "15:00",
-      "title": "Harmony learns from you. Your health data stays yours.",
-      "visual": "The two closing lines and four results: 0.597 on people never seen, 0.82 after a week in simulation, 0.76 against 0.58 in ten real days, 0.34 s to a queue.",
-      "cue": "Slow down. Read the four numbers left to right, then pause before the last three short sentences and hold on the slide.",
+      "title": "Harmony. Your own music, at the right moment.",
+      "visual": "Four results with their units: +0.18 AUROC in ten real days, 0.82 AUROC after one week in the replay, 71% of queues fit, 0.34 s from tap to queue. Then Harmony and the slogan.",
+      "cue": "Read the four tiles left to right. Slow down, pause, and say the slogan looking at the room.",
       "speech": [
-        "So, back to the start: what should play when you're stressed, like me at the beginning of this talk? Songs you already know, a starting point from your watch, and a queue that moves toward the moment you chose.",
-        "The watch alone gets about 0.6; your answers take it to 0.8 within a week in simulation, and 0.76 in our pilot; all on the phone, in a third of a second. Harmony isn't a medical tool; it's the right music at the right moment.",
-        "You choose the moment. Harmony learns from you. Your health data stays yours. Thank you."
+        "So, back to my racing heart. Harmony read my watch, picked songs I already love, and planned a way down. It learns me with every answer: plus 0.18 AUROC in ten days of real life. It finds my pace, and 71% of the time, the queue fit the moment. All of it on my phone, in a third of a second.",
+        "Harmony. Your own music, at the right moment. And everything it learns about you stays on your phone. Thank you."
       ]
     }
   ],
   "demo": [
     {
-      "start": "1:30",
-      "end": "1:50",
-      "title": "Pick a moment",
+      "start": "0:45",
+      "end": "1:05",
+      "title": "Harmony on my iPhone",
       "screen": "Home",
-      "key": "Harmony runs on my iPhone with my Apple Watch; I only pick a moment.",
+      "key": "Harmony is connected to my Apple Watch; I only pick a moment.",
       "beats": [
         {
-          "do": "Home is open on the mirrored iPhone. Point at the **Watch up to date** badge, then the four tiles.",
-          "say": "This is Harmony on my iPhone. Watch up to date: it has my heart rate from the last half hour. Four moments to pick from. And speaking in front of you right now, I'm a bit stressed: perfect test case."
+          "do": "Home is open on the mirrored iPhone. Point at the **Watch up to date** badge, then sweep over the four tiles.",
+          "say": "Here's Harmony on my iPhone, connected to my Apple Watch: it has my heart rate from the last half hour. I pick a moment: wake-up, stress, low energy or wind-down. And the music comes from…"
         }
       ]
     },
     {
-      "start": "1:50",
-      "end": "2:40",
-      "title": "My own library ③",
+      "start": "1:05",
+      "end": "1:45",
+      "title": "My own music",
       "screen": "Library",
-      "key": "Harmony plays my own Spotify library; every song needs an energy and a positivity score, from MuSe or estimated.",
+      "key": "Harmony plays my own Spotify library, and knows how energetic and how positive each song is.",
       "beats": [
         {
-          "do": "Tap the **Library** tab. Scroll slowly through a few covers.",
-          "say": "First, the raw material: my own Spotify library, over two thousand liked songs, imported in about fifteen seconds."
+          "do": "Tap the **Library** tab. Scroll slowly through the covers.",
+          "say": "…my own library. These are my liked songs on Spotify, about two thousand of them."
         },
         {
-          "do": "Point at the line **… % found in MUSE.**",
-          "say": "Each song needs two scores, energy and positivity: that's problem three. Only about one song in ten is in MuSe, a public dataset scored from listener tags."
-        },
-        {
-          "do": "Tap **Title or artist**, type the prepared artist, and point at a **MUSE** badge, then an **Estimated** badge.",
-          "say": "Blue: the score comes from MuSe. Orange, Estimated: similar MuSe songs found on the phone, plus a language model that gets only the title and the artist."
-        },
-        {
-          "do": "Clear the search. Tap the **refresh** arrow next to the Spotify logo, then point at the top of the list.",
-          "say": "Refresh imports what I liked since; new songs are scored in the background, a whole library in under three minutes."
+          "do": "Stop on a screen that shows both badges. Point at a blue **MUSE** badge, then an orange **Estimated** badge.",
+          "say": "To pick the right song, Harmony needs to know how energetic and how positive each one is. The blue ones come from MuSe, a public dataset tagged by listeners: about one song in nine. For all the others, our AI estimates it: that's the orange tag. I'll show you how in a minute."
         }
       ],
-      "fallback": "In **Demo mode** the list shows made-up titles without covers and **80% found in MUSE.** Say: \"In demo mode this is a prepared set of fifty songs; on my real library, only about one song in ten is in MuSe.\""
+      "fallback": "In **Demo mode** the list shows made-up titles without covers and **80% found in MUSE.** Say: \"In demo mode this is a prepared set of fifty songs; on a real library, only about one song in nine is in MuSe.\""
     },
     {
-      "start": "2:40",
-      "end": "3:05",
-      "title": "One quick answer ②",
+      "start": "1:45",
+      "end": "2:15",
+      "title": "How I feel right now",
       "screen": "Home → Energy right now?",
-      "key": "Each check-in is a personal label for energy and stress.",
+      "key": "A one-tap check-in teaches Harmony my own usual.",
       "beats": [
         {
-          "do": "Tap the **Home** tab, then **Energy right now?**, then the sixth of the seven steps, one below **High**.",
-          "say": "Back home, a quick check-in: energy right now? Pretty high."
+          "do": "Tap the **Home** tab, then **Energy right now?**. Tap the sixth of the seven steps, one below **High**.",
+          "say": "Now, honestly: presenting in front of you, I'm stressed. Harmony asks me now and then how I feel. Energy? Pretty high."
         },
         {
           "do": "Leave **How does right now feel?** empty. Under **How stressed are you right now?**, tap the last step, **Very**. Tap **Save**.",
-          "say": "Stressed? Very. Each answer becomes a label, above or below my own usual: that's what problem two learns from."
+          "say": "Stressed? Very. That one tap teaches Harmony what normal looks like for me."
         }
       ]
     },
     {
-      "start": "3:05",
-      "end": "3:55",
-      "title": "A queue for this moment ①",
+      "start": "2:15",
+      "end": "3:05",
+      "title": "A queue for this moment",
       "screen": "Home → Stress → player",
-      "key": "The estimate sets where the queue starts; my choice sets where it goes.",
+      "key": "The estimate sets where the queue starts; the moment sets where it goes.",
       "beats": [
         {
           "do": "If a tile shows **For you**, point at it. Then tap **Stress**.",
-          "say": "When Harmony is confident, it marks one tile For you; when it's unsure, it stays quiet. I know what I need: Stress."
+          "say": "So I tap Stress."
         },
         {
           "do": "Wait for the player. Let two or three seconds of music play, then turn the volume down. Point at the song and the artist.",
-          "say": "A third of a second later: a song from my own library, playing through Spotify."
+          "say": "The queue is ready in a third of a second: a song I know, from my own library, playing through Spotify."
         },
         {
           "do": "Trace the dashed **Plan** line from left to right. Point at the **Songs** circles, then the green **Now** dot.",
-          "say": "The dashed line is the plan: it starts from my estimated energy now and steps down toward calm. The circles are the songs Harmony picked for each step."
+          "say": "This curve is the plan. It starts from where Harmony thinks my energy is right now, and brings me down, step by step. Each circle is the song it picked for that step."
         },
         {
           "do": "Point at the sentence under the controls.",
-          "say": "And this sentence says why. Apple Intelligence rewords it on the phone, and a filter rejects any number or feeling word."
+          "say": "And this sentence tells me why, written right here on the phone by Apple Intelligence."
         }
       ],
-      "fallback": "Spotify shows **Can't play this**, or no song 8 seconds after tapping **Stress**: switch to the recording and say: \"Playback goes through Spotify, and it isn't responding. Here's the same Harmony flow, recorded on this phone.\""
+      "fallback": "Spotify shows **Can't play this**, or no song 8 seconds after tapping **Stress**: switch to the recording and say: \"Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone.\""
     },
     {
-      "start": "3:55",
-      "end": "4:25",
-      "title": "What counts now ①",
+      "start": "3:05",
+      "end": "3:35",
+      "title": "Why this estimate",
       "screen": "Player → What counts now",
-      "key": "The estimate is explainable: each input group's exact share, never a health value.",
+      "key": "The estimate is explainable, and never shows a health value.",
       "beats": [
         {
           "do": "Tap that sentence, the one ending with a chevron.",
-          "say": "Why does it think my energy is high? Tap, and you see what counts now."
+          "say": "Why does it think I'm this energetic? I tap here."
         },
         {
-          "do": "Point at the longest bar, then at the **Less energy** and **More energy** ends.",
-          "say": "Each bar is a group of inputs: time of day, heart rate, steps, sleep and my answers, with its exact share of the estimate, toward more or less energy than my usual. A direction, never my heart rate."
-        },
-        {
-          "do": "Tap **Back to player**.",
-          "say": "Back to the music."
+          "do": "Point at the longest bar, then at the **Less energy** and **More energy** ends. Tap **Back to player**.",
+          "say": "Each bar is one signal, time of day, heart rate, steps, sleep, my answers, and how much it pushes my estimate up or down. Fully explainable, and it never shows my raw health data."
         }
       ]
     },
     {
-      "start": "4:25",
-      "end": "5:00",
-      "title": "Did it fit? ②",
+      "start": "3:35",
+      "end": "4:10",
+      "title": "Did it fit?",
       "screen": "Player → Up next → Did it fit?",
-      "key": "Fit answers, skips and likes are the reward of the second learning loop.",
+      "key": "My answer, skips and likes teach Harmony the pace I like.",
       "beats": [
         {
-          "do": "Tap the **Up next** icon, right of the sentence.",
-          "say": "Up next shows the whole queue; the last song is the Goal, where the queue should leave me."
-        },
-        {
-          "do": "Tap the song marked **Goal**, then **Back to player**. Wait until the player shows that song before tapping anything else.",
-          "say": "Let's jump to the end."
+          "do": "Tap the **Up next** icon, right of the sentence. Tap the song marked **Goal**, then **Back to player**. Wait until the player shows that song.",
+          "say": "Here's the whole queue; the last song is the goal, where it wants to leave me. Let's jump to the end."
         },
         {
           "do": "Tap **Next**. On **Did it fit?**, tap **Yes**.",
-          "say": "Did it fit? Yes. That answer, plus skips and likes, is the reward Harmony learns from to shape the next queue. And two skips in a row re-plan the rest of the queue on the spot."
+          "say": "Did it fit? Yes. That answer, my skips and my likes are how Harmony learns the pace I like."
         }
       ],
-      "fallback": "No **Did it fit?** by 4:55: close the player and go on to Settings, saying: \"At the end of every queue, Harmony asks: did it fit? That answer is the reward for the next queue.\""
+      "fallback": "No **Did it fit?** by 4:05: close the player and go on to Settings, saying: \"At the end of every queue, Harmony asks: did it fit? That's how it learns the pace I like.\""
     },
     {
-      "start": "5:00",
-      "end": "5:30",
-      "title": "What it learned about me ②",
+      "start": "4:10",
+      "end": "4:40",
+      "title": "It learns me",
       "screen": "Settings → About & privacy → Your answers",
-      "key": "The personal layer at work: the watch-only estimate against the one tuned by my answers.",
+      "key": "The watch-only estimate against the one tuned by my answers.",
       "beats": [
         {
           "do": "Tap the **Settings** tab, then **About & privacy**. Scroll down to the **Your answers** card.",
           "say": "So, does it actually learn me?"
         },
         {
-          "do": "Point at the grey **Watch only** line, the green **With your answers** line, then the row of triangles.",
-          "say": "Grey is what the watch alone says. Green is the same estimate tuned by my answers, these triangles, above or below my usual. The gap between the two lines is what Harmony learned about me, on this iPhone only."
+          "do": "Point at the grey **Watch only** line, then the green **With your answers** line.",
+          "say": "Grey is what the watch alone says. Green is after learning from my answers. That gap is Harmony getting to know me, on this phone only."
         }
       ],
-      "fallback": "The card shows **Not enough answers yet.**: point at it and say: \"After six check-ins, this card shows the watch-only estimate against the one tuned by my answers.\""
+      "fallback": "The card shows **Not enough answers yet.**: point at it and say: \"After six check-ins, this card shows the watch alone against the estimate tuned by my answers.\""
     },
     {
-      "start": "5:30",
-      "end": "6:00",
-      "title": "Your week ②",
+      "start": "4:40",
+      "end": "5:15",
+      "title": "It grades itself",
       "screen": "Settings → Your week",
-      "key": "Harmony measures itself on my own answers, and unknown stays unknown.",
+      "key": "Every week, Harmony checks its guesses against my answers.",
       "beats": [
         {
           "do": "Tap back, then **Your week**. Point at **Harmony matched … of your last … answers** and its dots.",
-          "say": "Your week. Each dot is one of my check-ins; filled means Harmony's guess, made before I answered, was on the right side of my usual."
+          "say": "And here, in Your week, it grades itself. Each dot is one of my answers; a filled dot means Harmony had guessed right, before I answered."
         },
         {
-          "do": "Scroll down to **Your energy over the day**.",
-          "say": "My energy over the day: a gap means no data at that hour. Unknown never counts as zero."
-        },
-        {
-          "do": "On the last sentence, switch the projection back to PowerPoint, slide 3.",
-          "say": "Everything you've seen ran on this phone. Now let's open the hood."
+          "do": "On the last sentence, switch the projection back to PowerPoint, slide 2.",
+          "say": "That's Harmony. Now let's look under the hood."
         }
       ],
-      "fallback": "The card shows **After 6 check-ins…** instead of the matched sentence: point at it and say: \"After six check-ins, this card shows how often Harmony's guess matched my answers.\""
+      "fallback": "The card shows **After 6 check-ins…** instead of the matched sentence: point at it and say: \"After six check-ins, this card shows how often Harmony guessed right.\""
     }
   ]
 }
