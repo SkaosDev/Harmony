@@ -227,26 +227,26 @@ Requirements keep their numbers from Submission~A; ``rev.'' marks a change and `
 FR1 & Sign in with Spotify (OAuth with PKCE); sign out at any time & Must & 5 & UC1 \\ \hline
 FR2 & Import the saved songs, top tracks and recent plays & Must & 5 & UC1, UC6; 2,045 songs in 14.3\,s \\ \hline
 FR3 & Read heart rate, heart-rate variability, steps and sleep from Apple Health, one consent per signal & Must (rev.) & 4 & UC1, UC2; pilot: 217 of 220 hours \\ \hline
-FR4 & Personal baseline: usual values over 7 to 14 days & Must & 3 & UC2; golden files (VII-A) \\ \hline
+FR4 & Personal baseline: usual values over 7 to 14 days & Must & 3 & UC2; golden files (\ref{sec:tests}) \\ \hline
 FR5 & Four one-tap situations; one marked ``For you'' from the detected state & Must & 1, 2 & UC2 \\ \hline
-FR6 & An energy and a positivity score for every song & Must & 6 & UC6; Section VII-D \\ \hline
-FR7 & Estimate whether the person is more or less energetic than usual & Must (rev.) & 3 & UC2, UC3; Section VII-B \\ \hline
+FR6 & An energy and a positivity score for every song & Must & 6 & UC6; Section~\ref{sec:evalsongs} \\ \hline
+FR7 & Estimate whether the person is more or less energetic than usual & Must (rev.) & 3 & UC2, UC3; Section~\ref{sec:evalstate} \\ \hline
 FR8 & A queue of 3 to 5 songs from the current state to the goal & Must & 2 & UC2; queue tests \\ \hline
 FR9 & Play the queue in Spotify, with a fallback to the Spotify app & Must & 5 & UC2 \\ \hline
-FR10 & Record skips, likes and ``Did it fit?''; learn the pace of the queue & Must (rev.) & 2, 3 & UC4; Section VII-C \\ \hline
+FR10 & Record skips, likes and ``Did it fit?''; learn the pace of the queue & Must (rev.) & 2, 3 & UC4; Section~\ref{sec:evalperso} \\ \hline
 FR11 & A one-line reason for each queue, and what counts in the estimate & Should & 2, 3 & UC2, UC3 \\ \hline
 FR12 & Demo mode on recorded data, without a watch & Should & 1, 4, 5 & UC8 \\ \hline
 FR13 & View, export and delete all stored data & Must & 7 & UC8 \\ \hline
 FR14 & Other music services or watches through the same interfaces & Could & 4, 5 & prepared (two Swift protocols) \\ \hline
-FR15 & Optional one-tap check-ins that tune the estimate to the person & Should (new) & 3 & UC5, UC7; Sections VII-C, VII-H \\ \hline
+FR15 & Optional one-tap check-ins that tune the estimate to the person & Should (new) & 3 & UC5, UC7; Sections~\ref{sec:evalperso}, \ref{sec:pilot} \\ \hline
 NFR1 & Health data and answers stay on the phone; only titles and artists reach the LLM & -- & all & UC8; Worker tests \\ \hline
 NFR2 & Tokens in the Keychain; no API key in the app; HTTPS only & -- & 5, 8 & Worker tests \\ \hline
-NFR3 & A queue within 2\,s of the tap; 2,000 songs imported in under 60\,s & -- & 2, 5 & 0.28--0.37\,s; 14.3\,s (VII-G) \\ \hline
+NFR3 & A queue within 2\,s of the tap; 2,000 songs imported in under 60\,s & -- & 2, 5 & 0.28--0.37\,s; 14.3\,s (\ref{sec:perf}) \\ \hline
 NFR4 & Unknown is never zero; the app works without watch data & -- & 3, 4 & ``60\,\% rule'' tests \\ \hline
 NFR5 & At most two taps from launch to music & -- & 1 & UC2 \\ \hline
 NFR6 & Spotify rules: cover art unaltered, logo, link & -- & 1 & UC2 \\ \hline
 NFR7 & No named emotion, no medical claim; the user can always stop or change the music & -- & all & text tests (banned words) \\ \hline
-NFR8 & Core logic covered by automated tests on recorded data & -- & all & 649 tests (VII-A) \\ \hline
+NFR8 & Core logic covered by automated tests on recorded data & -- & all & 649 tests (\ref{sec:tests}) \\ \hline
 NFR9 & EmoPhone data stay on team computers, never in Git or in the app & -- & 9 & \texttt{data/} git-ignored \\ \hline
 \end{tabularx}
 \end{table*}
@@ -756,7 +756,7 @@ Stacking (meta-model on the three) & 0.563 $\pm$ 0.011 \\
 \label{fig:adopted}
 \end{figure*}
 
-\subsection{\texorpdfstring{\blk{3}}{(3)} Song Scores}
+\subsection{\texorpdfstring{\blk{3}}{(3)} Song Scores}\label{sec:evalsongs}
 On a 2,045-song library, \textbf{11.4\,\%} of the songs are in MuSe; the others are estimated in the background (158\,s). To measure the estimate, we gave 2,000 MuSe songs without their scores. The LLM alone ranks them weakly like MuSe (Spearman $\rho$ 0.258 for energy, 0.316 for positivity), partly because MuSe itself is noisy: 65\,\% of its songs have at most three tags. Each addition helps (Fig.~\ref{fig:e3}): averaging with the sentence-embedding neighbours gives 0.346 and 0.392; adding the same-artist examples to the prompt gives \textbf{0.368 and 0.423}. The gain comes mostly from songs whose artist has other songs in MuSe (1,669 of the 2,000).
 
 \begin{figure*}[!t]
@@ -793,7 +793,7 @@ M8 & Core ML model retrained on the phone by gradient steps & $-0.05$ to $-0.10$
 \end{tabularx}
 \end{table*}
 
-\subsection{App Performance}
+\subsection{App Performance}\label{sec:perf}
 On the iPhone 16 with 2,459 songs, a queue is on screen 0.28 to 0.37\,s after the tap (median 0.34\,s over 12 queues), far below the 2\,s of NFR3; one state estimate takes 0.13--0.15\,s. 2,045 songs are imported in 14.3\,s (NFR3: 60\,s). Without a watch, network or the Spotify app, the app says what happens in one sentence and does not crash (NFR4).
 
 \subsection{Pilot: Ten Days of Real Life}\label{sec:pilot}
