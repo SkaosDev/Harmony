@@ -16,7 +16,7 @@ title: "Harmony: Context-Aware Music Companion Using Wearable Health Data"
 - **Lucas Miskulin**, Dept. of Computer Science, Hanyang University, lucas.miskulin@edu.ece.fr
 - **Riad Mekideche**, Dept. of Computer Science, Hanyang University, riad.mekideche@edu.devinci.fr
 
-**Video presentation (Task 2):** the link will be added here with the final version of the blog.
+**Video presentation (Task 2):** [https://youtu.be/-_afVFuvV3Y](https://youtu.be/-_afVFuvV3Y)
 
 **Presentation slides (Dec. 4):** [Harmony.pptx](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/Harmony.pptx) · spoken text: [oral script](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/oral-script.md)
 

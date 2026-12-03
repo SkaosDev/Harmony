@@ -10,6 +10,8 @@ Documentation (course report): [`docs/main.pdf`](https://github.com/SkaosDev/Har
 
 Presentation (slides, Dec. 4): [`docs/presentation/Harmony.pptx`](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/Harmony.pptx) · spoken text: [`docs/presentation/oral-script.md`](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/oral-script.md)
 
+Demo video: [https://youtu.be/-_afVFuvV3Y](https://youtu.be/-_afVFuvV3Y)
+
 Members: Clément Royer, Cyprien Vanden Abeele, Lucas Miskulin, Riad Mekideche.
 
 ## Architecture
