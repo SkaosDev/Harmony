@@ -72,7 +72,7 @@ This curve is the plan. It starts where Harmony thinks my energy is right now, a
 
 And this little sentence explains why. It's written right here on the phone, by Apple Intelligence.
 
-*If it fails — Spotify shows **Can't play this**, or no song 8 seconds after tapping **Stress**: switch to the recording and say: "Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone."*
+*If it fails — Spotify shows **Can't play this**, or no song 12 seconds after tapping **Stress**: switch to the recording and say: "Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone."*
 
 ## Live demo · Why this estimate · 3:25–3:55 · 0:30
 

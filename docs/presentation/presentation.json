@@ -190,7 +190,7 @@
           "say": "And this little sentence explains why. It's written right here on the phone, by Apple Intelligence."
         }
       ],
-      "fallback": "Spotify shows **Can't play this**, or no song 8 seconds after tapping **Stress**: switch to the recording and say: \"Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone.\""
+      "fallback": "Spotify shows **Can't play this**, or no song 12 seconds after tapping **Stress**: switch to the recording and say: \"Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone.\""
     },
     {
       "start": "3:25",

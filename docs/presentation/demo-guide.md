@@ -20,7 +20,7 @@
 |---|---|---|
 | Missing history, expired Spotify session or unreliable Wi-Fi before the talk | Start on **Home** with the bundled **Demo mode** already on. It seeds two weeks of check-ins and a week of listening in a separate store, and replaces Apple Health and Spotify with synthetic input and simulated playback. Its Library is 50 made-up songs without covers. Walk the same route. | "I'm on Harmony's built-in demo profile today. The watch data, songs and earlier answers are prepared, and they go through exactly the same code." |
 | Home shows **Watch not synced** | Say the line, then, in What counts now, explain the time or answers bar instead of the heart-rate bar. | "The watch hasn't synced in the last 30 minutes, so Harmony falls back to its time-of-day model. It still makes the queue." |
-| Spotify shows **Can't play this**, or no song 8 seconds after tapping **Stress** | Switch to the local recording of the rehearsed flow if there is one, otherwise to Demo mode or to backup slide 10. Keep the time cues. | "Playback goes through Spotify, and it isn't responding. Here's the same Harmony flow, recorded on this phone." |
+| Spotify shows **Can't play this**, or no song 12 seconds after tapping **Stress** | Switch to the local recording of the rehearsed flow if there is one, otherwise to Demo mode or to backup slide 10. Keep the time cues. | "Playback goes through Spotify, and it isn't responding. Here's the same Harmony flow, recorded on this phone." |
 | The jump to **Goal** or the **Did it fit?** prompt fails | Stop by 4:30, close the player, tap **Settings**. | "At the end of every queue, Harmony asks: did it fit? That answer is the reward for the next queue." |
 | Mirroring disconnects | Play the recording at the cue. Without one, use Presenter View → See all slides → **10 Demo fallback**, then go straight to slide 2. Rehearse this navigation. | "The mirroring dropped, so here are captures of the app from an earlier build. The answer history is an example." |
 
@@ -67,7 +67,7 @@ For the recording, capture the same eight steps on the final build, with audio o
 | ▶ Trace the dashed **Plan** line from left to right. Point at the **Songs** circles, then the green **Now** dot. | This curve is the plan. It starts where Harmony thinks my energy is right now, and brings me down, step by step. Each circle is the song it picked for that step. |
 | ▶ Point at the sentence under the controls. | And this little sentence explains why. It's written right here on the phone, by Apple Intelligence. |
 
-*If it fails — Spotify shows **Can't play this**, or no song 8 seconds after tapping **Stress**: switch to the recording and say: "Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone."*
+*If it fails — Spotify shows **Can't play this**, or no song 12 seconds after tapping **Stress**: switch to the recording and say: "Playback goes through Spotify, and it isn't responding. Here's the same flow, recorded on this phone."*
 
 ### 3:25–3:55 · 0:30 · Why this estimate
 
