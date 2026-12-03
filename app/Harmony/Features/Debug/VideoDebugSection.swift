@@ -2,7 +2,7 @@
 import SwiftData
 import SwiftUI
 
-/// Debug screen, presentation video: the switch of the scripted Stress queue (`ScriptedStressQueue`)
+/// Debug screen, presentation video and class demo: the switch of the scripted Stress queue (`ScriptedStressQueue`)
 /// and, for each of its songs, its energy against the plan, or "Missing" when the library lacks it,
 /// to check the queue curve before filming.
 struct VideoDebugSection: View {
@@ -13,11 +13,8 @@ struct VideoDebugSection: View {
     var body: some View {
         let titles = Dictionary(tracks.map { ($0.spotifyId, $0.title) }, uniquingKeysWith: { first, _ in first })
         let energies = Dictionary(scores.map { ($0.spotifyId, $0.energy) }, uniquingKeysWith: { first, _ in first })
-        let found = ScriptedStressQueue.spotifyIds.filter { titles[$0] != nil && energies[$0] != nil }
-        let plan = found.first.flatMap { energies[$0] }.map {
-            Dictionary(uniqueKeysWithValues: zip(found, ScriptedStressQueue.targets(e0: $0, goal: Situation.stress.goal,
-                                                                                    count: found.count)))
-        } ?? [:]
+        let plan = Dictionary(ScriptedStressQueue.plan(energies: energies.filter { titles[$0.key] != nil })
+            .map { ($0.spotifyId, $0.target) }, uniquingKeysWith: { first, _ in first })
         Section {
             Toggle("Scripted Stress queue", isOn: $isOn)
             ForEach(ScriptedStressQueue.spotifyIds, id: \.self) { id in
@@ -30,7 +27,7 @@ struct VideoDebugSection: View {
         } header: {
             Text("Video")
         } footer: {
-            Text("Stress plays these library songs in this order (energy / plan). A missing song is left out.")
+            Text("\"For you\" is always Stress, and Stress plays these library songs in this order on the Stress plan (energy / plan), never re-picked. A missing song is left out.")
         }
     }
 }

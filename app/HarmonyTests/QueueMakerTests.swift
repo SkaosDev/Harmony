@@ -70,16 +70,18 @@ struct QueueMakerTests {
         #expect(fallbackRecord.strategy == .s1 && fallbackRecord.e0Source == .raw && fallbackRecord.pCommon == 0.3)
     }
 
-    /// Debug › Video: Stress plays the scripted library songs in their order, a missing one left
-    /// out, the plan going from the first one's energy to the Stress goal; the rest is unchanged.
+    /// Debug › Video (class demo): Stress plays the scripted library songs in their order, on the
+    /// app's own Stress plan (S1) from the first one's energy; a missing song is left out and the
+    /// others keep the target of their place; the rest is unchanged.
     @Test func scriptedStressQueuePlaysItsSongsInOrder() async throws {
         let container = try HarmonyStore.container(inMemory: true)
         let context = container.mainContext
         try addLibrary(context, count: 40)
         let ids = ScriptedStressQueue.spotifyIds
-        let energies = [0.99, 0.60, 0.33]
+        let energies = [0.85, 0.79, 0.65, 0.48, 0.34]
+        #expect(ids.count == energies.count)
         for (index, id) in ids.enumerated() {
-            context.insert(Track(spotifyId: id, title: "Scripted \(index)", artists: ["Band"], coverURL: nil,
+            context.insert(Track(spotifyId: id, title: "Scripted \(index)", artists: ["Band \(index)"], coverURL: nil,
                                  source: .saved, addedAt: now))
             context.insert(SongScore(spotifyId: id, energy: energies[index], positivity: 0.6, origin: .blend))
         }
@@ -87,31 +89,33 @@ struct QueueMakerTests {
         var maker = QueueMaker(context: context, catalog: nil, music: LookUpOnlyProvider(), mode: .shadow)
         maker.scriptsStress = true
 
+        let plan = QueueTargets.targets(e0: 0.85, situation: .stress)
+        #expect(plan.count == 5)
         let queue = try await maker.prepare(.stress, state: state(0.2))
         #expect(queue.entries.map(\.song.spotifyId) == ids)
-        #expect(queue.songs.map(\.title) == ["Scripted 0", "Scripted 1", "Scripted 2"])
-        #expect(queue.e0 == 0.99)
-        #expect(zip(queue.entries.map(\.target), [0.99, 0.645, 0.3]).allSatisfy { abs($0 - $1) < 1e-9 })
+        #expect(queue.songs.map(\.title) == (0..<5).map { "Scripted \($0)" })
+        #expect(queue.e0 == 0.85)
+        #expect(queue.entries.map(\.target) == plan)
+        #expect(queue.isScripted)
         #expect(queue.reason.hasPrefix("Short night"))
-        // The plan of three songs is the S1 plan of a Stress queue of three.
-        #expect(ScriptedStressQueue.targets(e0: 0.55, goal: Situation.stress.goal, count: 3)
-                == QueueTargets.targets(e0: 0.55, situation: .stress))
 
-        // A song missing from the library is left out.
+        // A song missing from the library is left out; the others keep their place's target.
         for score in try context.fetch(FetchDescriptor<SongScore>()) where score.spotifyId == ids[1] {
             context.delete(score)
         }
         try context.save()
         let shorter = try await maker.prepare(.stress, state: state(0.2))
-        #expect(shorter.entries.map(\.song.spotifyId) == [ids[0], ids[2]])
-        #expect(shorter.entries.map(\.target) == [0.99, 0.3])
+        #expect(shorter.entries.map(\.song.spotifyId) == [ids[0], ids[2], ids[3], ids[4]])
+        #expect(shorter.entries.map(\.target) == [plan[0], plan[2], plan[3], plan[4]])
 
         // Other situations, and Stress without the switch, are computed as usual.
         let wakeUp = try await maker.prepare(.wakeUp, state: state(0.2))
         #expect(wakeUp.entries.map(\.target) == QueueTargets.targets(e0: 0.2, situation: .wakeUp))
+        #expect(!wakeUp.isScripted)
         maker.scriptsStress = false
         let stress = try await maker.prepare(.stress, state: state(0.8))
         #expect(stress.entries.map(\.target) == QueueTargets.targets(e0: 0.8, situation: .stress))
+        #expect(!stress.isScripted)
     }
 
     @Test func museOnlyQueueUsesCheckedSuggestions() async throws {
