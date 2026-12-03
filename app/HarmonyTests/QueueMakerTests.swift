@@ -118,6 +118,20 @@ struct QueueMakerTests {
         #expect(!stress.isScripted)
     }
 
+    /// A library with none of the scripted songs (Demo mode's made-up songs) gets the usual Stress
+    /// queue, not an empty one.
+    @Test func scriptedStressWithoutItsSongsIsComputed() async throws {
+        let container = try HarmonyStore.container(inMemory: true)
+        let context = container.mainContext
+        try addLibrary(context, count: 40)
+        var maker = QueueMaker(context: context, catalog: nil, music: LookUpOnlyProvider(), mode: .shadow)
+        maker.scriptsStress = true
+
+        let stress = try await maker.prepare(.stress, state: state(0.8))
+        #expect(stress.entries.map(\.target) == QueueTargets.targets(e0: 0.8, situation: .stress))
+        #expect(!stress.isScripted)
+    }
+
     @Test func museOnlyQueueUsesCheckedSuggestions() async throws {
         let container = try HarmonyStore.container(inMemory: true)
         let rows = (0..<10).map { index in

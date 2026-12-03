@@ -44,7 +44,7 @@ struct QueueMaker {
     /// The queue for a situation, from the library (at most two MuSe suggestions).
     func prepare(_ situation: Situation, state: CurrentState) async throws -> PreparedQueue {
         #if DEBUG
-        if situation == .stress, scriptsStress { return try scriptedStress(state: state) }
+        if situation == .stress, scriptsStress, let scripted = try scriptedStress(state: state) { return scripted }
         #endif
         let tracks = try context.fetch(FetchDescriptor<Track>())
         let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
@@ -190,8 +190,9 @@ struct QueueMaker {
     #if DEBUG
     /// The songs of `ScriptedStressQueue` that the library has with a score, in their order (the
     /// others are left out), on the Stress plan from the first one's energy, so the curve starts
-    /// where the music starts; the reason is written as for any queue.
-    private func scriptedStress(state: CurrentState) throws -> PreparedQueue {
+    /// where the music starts; the reason is written as for any queue. Nil when the library has
+    /// none of them (Demo mode's songs): Stress is then computed as usual.
+    private func scriptedStress(state: CurrentState) throws -> PreparedQueue? {
         let tracks = Dictionary(try context.fetch(FetchDescriptor<Track>()).map { ($0.spotifyId, $0) },
                                 uniquingKeysWith: { first, _ in first })
         let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
@@ -202,10 +203,8 @@ struct QueueMaker {
                 scores[place.spotifyId].map { (track: track, score: $0, target: place.target) }
             }
         }
+        guard let e0 = found.first?.score.energy else { return nil }
         let start = try QueueStart.make(state: state, context: context, mode: mode)
-        guard let e0 = found.first?.score.energy else {
-            return PreparedQueue(situation: .stress, e0: start.e0, reason: "", entries: [], songs: [])
-        }
         let entries = found.map { song in
             QueueEntry(song: QueueCandidate(spotifyId: song.track.spotifyId, title: song.track.title,
                                             artists: song.track.artists, energy: song.score.energy,

@@ -16,7 +16,10 @@ own library so that its energy falls along the app's real Stress plan while its 
   energy, so each song's circle sits on its step.
 - The queue cannot change during the demo: no re-pick after two skips (A2, TODO 7.14).
 - Spotify gets more time to start the first song: 10 s per try instead of 5 (3 tries), for
-  every queue. No silent fallback (Clément's call): if it still fails, the usual "Can't play this".
+  every queue. No silent fallback (Clément's call). As before, "Can't play this" appears only
+  when Spotify cannot connect or refuses a command; a first song that never starts is only logged.
+- With the switch on but none of the five songs in the library (Demo mode's made-up songs),
+  Stress is computed as usual instead of failing.
 
 ## Non-goals
 
