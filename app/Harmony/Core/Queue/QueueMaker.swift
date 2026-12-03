@@ -22,6 +22,8 @@ struct PreparedQueue: Equatable {
     var banditStress: Double? = nil
     /// What moved the energy guess (E1, TODO 7.10): "What counts now", opened from the reason.
     var contributions: StateContributions? = nil
+    /// The Debug scripted Stress queue (`ScriptedStressQueue`): never re-picked after skips.
+    var isScripted = false
 }
 
 /// Builds a queue from what is stored on the phone (TODO 3.2–3.8): library songs with a score,
@@ -42,7 +44,7 @@ struct QueueMaker {
     /// The queue for a situation, from the library (at most two MuSe suggestions).
     func prepare(_ situation: Situation, state: CurrentState) async throws -> PreparedQueue {
         #if DEBUG
-        if situation == .stress, scriptsStress { return try scriptedStress(state: state) }
+        if situation == .stress, scriptsStress, let scripted = try scriptedStress(state: state) { return scripted }
         #endif
         let tracks = try context.fetch(FetchDescriptor<Track>())
         let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
@@ -187,26 +189,27 @@ struct QueueMaker {
 
     #if DEBUG
     /// The songs of `ScriptedStressQueue` that the library has with a score, in their order (the
-    /// others are left out). The plan goes from the first one's energy to the Stress goal, so the
-    /// curve starts where the music starts; the reason is written as for any queue.
-    private func scriptedStress(state: CurrentState) throws -> PreparedQueue {
+    /// others are left out), on the Stress plan from the first one's energy, so the curve starts
+    /// where the music starts; the reason is written as for any queue. Nil when the library has
+    /// none of them (Demo mode's songs): Stress is then computed as usual.
+    private func scriptedStress(state: CurrentState) throws -> PreparedQueue? {
         let tracks = Dictionary(try context.fetch(FetchDescriptor<Track>()).map { ($0.spotifyId, $0) },
                                 uniquingKeysWith: { first, _ in first })
         let scores = Dictionary(try context.fetch(FetchDescriptor<SongScore>()).map { ($0.spotifyId, $0) },
                                 uniquingKeysWith: { first, _ in first })
-        let found = ScriptedStressQueue.spotifyIds.compactMap { id in
-            tracks[id].flatMap { track in scores[id].map { (track: track, score: $0) } }
+        let energies = scores.filter { tracks[$0.key] != nil }.mapValues(\.energy)
+        let found = ScriptedStressQueue.plan(energies: energies).compactMap { place in
+            tracks[place.spotifyId].flatMap { track in
+                scores[place.spotifyId].map { (track: track, score: $0, target: place.target) }
+            }
         }
+        guard let e0 = found.first?.score.energy else { return nil }
         let start = try QueueStart.make(state: state, context: context, mode: mode)
-        guard let e0 = found.first?.score.energy else {
-            return PreparedQueue(situation: .stress, e0: start.e0, reason: "", entries: [], songs: [])
-        }
-        let targets = ScriptedStressQueue.targets(e0: e0, goal: Situation.stress.goal, count: found.count)
-        let entries = zip(found, targets).map { song, target in
+        let entries = found.map { song in
             QueueEntry(song: QueueCandidate(spotifyId: song.track.spotifyId, title: song.track.title,
                                             artists: song.track.artists, energy: song.score.energy,
                                             positivity: song.score.positivity, origin: song.score.origin),
-                       target: target, info: nil)
+                       target: song.target, info: nil)
         }
         let explained = Explainer.Context(date: state.date, mode: state.estimate.mode,
                                           zSleep: state.features["z_sleep_min"] ?? nil,
@@ -218,7 +221,8 @@ struct QueueMaker {
                              songs: found.map { TrackInfo(spotifyId: $0.track.spotifyId, title: $0.track.title,
                                                           artists: $0.track.artists, coverURL: $0.track.coverURL) },
                              stateMode: state.estimate.mode,
-                             contributions: StateContributions.forQueue(state: state, offset: start.energyOffset))
+                             contributions: StateContributions.forQueue(state: state, offset: start.energyOffset),
+                             isScripted: true)
     }
     #endif
 

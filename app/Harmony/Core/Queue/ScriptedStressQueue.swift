@@ -1,10 +1,11 @@
 #if DEBUG
 import Foundation
 
-/// Debug builds only, for the presentation video: with Debug › Video › "Scripted Stress queue" on,
-/// Stress plays these library songs in this order instead of a computed queue. Picked from the
-/// library export of 1 Dec 2026 so that their energy follows the Stress plan (0.99 → 0.30) and
-/// their positivity stays at 0.5 or more. Three songs, so the video stays short.
+/// Debug builds only, for the presentation video and the class demo: with Debug › Video ›
+/// "Scripted Stress queue" on, "For you" is always Stress, and Stress plays these library songs
+/// in this order instead of a computed queue, never re-picked after skips. Picked with Clément
+/// from the library export of 2 Dec 2026 so that their energy follows the app's own Stress plan
+/// (S1 from 0.85 down to 0.30) and the queue goes from K-pop to a calm end.
 enum ScriptedStressQueue {
     /// `UserDefaults` key of the Debug switch.
     static let key = "scriptedStressQueue"
@@ -13,17 +14,21 @@ enum ScriptedStressQueue {
 
     /// Spotify IDs, in queue order (energy and positivity in the export).
     static let spotifyIds = [
-        "4HeCFqiB1rBqGqvE10rF1a", // Side To Side – Ariana Grande, Nicki Minaj (0.99, 0.91)
-        "2WBL9IOMvkG1D2auywV5Og", // DIFFERENT – LE SSERAFIM (0.60, 0.67)
-        "4O2vmdmZlmBitzo5adyUrZ", // Fix You – Coldplay (0.33, 0.51)
+        "2N9miXnewVmUrgl6JSK1FI", // SPAGHETTI – LE SSERAFIM, j-hope (0.85, 0.71)
+        "4Z5KKoBGxpJo8YbDcGQXd5", // Secondhand – Don Toliver, Rema (0.79, 0.60)
+        "1iRIdATb1I276VdKK7JVAB", // F.T.S. – JENNIE (0.65, 0.66)
+        "6HszFW6X5wM8DKX1SO0LaK", // Flying High – Travis Scott, Toro y Moi (0.48, 0.69)
+        "69hA2PT4SxQp4UMulVkwet", // Speed of Sound – Coldplay (0.34, 0.71)
     ]
 
-    /// The plan of `count` songs, as strategy S1: the first place at `e0`, then even steps down to
-    /// `goal`, the last one at it.
-    static func targets(e0: Double, goal: Double, count: Int) -> [Double] {
-        [e0] + (0..<max(count - 1, 0)).map { step in
-            let t = Double(step + 1) / Double(count - 1)
-            return e0 * (1 - t) + goal * t
+    /// The script songs that `energies` has, in order, each with the target of its place in the
+    /// Stress plan (`QueueTargets.targets`, S1) from the first one's energy. A missing song is
+    /// left out; the others keep their place's target.
+    static func plan(energies: [String: Double]) -> [(spotifyId: String, target: Double)] {
+        guard let e0 = spotifyIds.lazy.compactMap({ energies[$0] }).first else { return [] }
+        let targets = QueueTargets.targets(e0: e0, situation: .stress)
+        return spotifyIds.enumerated().compactMap { place, id in
+            energies[id] != nil && place < targets.count ? (id, targets[place]) : nil
         }
     }
 }

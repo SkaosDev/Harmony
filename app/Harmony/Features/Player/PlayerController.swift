@@ -269,9 +269,10 @@ final class PlayerController {
 
     /// A2 (TODO 7.14): once per queue, the songs from the one now playing are picked again for
     /// targets that start from the energy of the last song heard to its end (else `e0`), and the
-    /// music app plays them from there. On failure the queue goes on as it was.
+    /// music app plays them from there. On failure the queue goes on as it was. Never for the
+    /// Debug scripted Stress queue.
     private func adjust() async {
-        guard adjustsAfterSkips, !isAdjusted, phase == .playing, let queue, let playback, let context, let music,
+        guard adjustsAfterSkips, !isAdjusted, phase == .playing, let queue, !queue.isScripted, let playback, let context, let music,
               let id = state?.spotifyId, let position = queue.entries.firstIndex(where: { $0.song.spotifyId == id })
         else { return }
         isAdjusted = true

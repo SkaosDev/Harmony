@@ -8,6 +8,10 @@ import SwiftUI
 /// TODO 6.9); the pilot's Home stays `V2-Accueil`.
 struct HomeView: View {
     @AppStorage(DemoMode.key) private var demoMode = false
+    #if DEBUG
+    /// Debug › Video (class demo): "For you" is always Stress.
+    @AppStorage(ScriptedStressQueue.key) private var scriptsStress = false
+    #endif
     @Environment(\.modelContext) private var context
     @Environment(PlayerController.self) private var player
     @Environment(LibrarySync.self) private var library
@@ -144,6 +148,9 @@ struct HomeView: View {
     /// and pleasantness the queue would start from (the valence rank without answers) and the stress
     /// from the answers (TODO 7.2), else the stress rank.
     private var suggestion: Situation? {
+        #if DEBUG
+        if scriptsStress { return .stress }
+        #endif
         guard let state, let queueStart else { return nil }
         return SituationSuggester.suggestion(hoursSinceWake: state.features["hours_since_wake"] ?? nil,
                                              energy: queueStart.e0, pleasantness: queueStart.v0 ?? state.valenceRank,

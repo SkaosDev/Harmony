@@ -150,4 +150,19 @@ struct QueueAdjustmentTests {
         #expect(playback.commands == ["start q0,q1,q2,q3,q4"])
         #expect(try record().adjustedAt == nil)
     }
+
+    /// The Debug scripted Stress queue (class demo) keeps its songs whatever is skipped.
+    @Test func scriptedQueueIsNeverAdjusted() async throws {
+        var scripted = windDown()
+        scripted.isScripted = true
+        await controller.play(scripted, playback: playback, music: SavingProvider(), context: context)
+        send("q0", at: 0)
+        send("q1", at: 5)
+        send("q2", at: 10)
+        await controller.adjusting?.value
+
+        #expect(controller.queue?.entries.map(\.song.spotifyId) == ["q0", "q1", "q2", "q3", "q4"])
+        #expect(playback.commands == ["start q0,q1,q2,q3,q4"])
+        #expect(try record().adjustedAt == nil)
+    }
 }
