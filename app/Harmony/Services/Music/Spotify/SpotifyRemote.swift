@@ -30,7 +30,7 @@ final class SpotifyRemote: NSObject, Playback {
     /// After `play`, a state must show the queue's first song within `firstSongTimeout` (the
     /// states of the song playing before may come first), else `play` is sent again, up to
     /// `playTries` times, 1 s apart.
-    static let firstSongTimeout: Duration = .seconds(5)
+    static let firstSongTimeout: Duration = .seconds(10)
     static let playTries = 3
 
     var onChange: ((PlaybackState) -> Void)?
