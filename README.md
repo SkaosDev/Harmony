@@ -8,6 +8,8 @@ Repository: https://github.com/SkaosDev/Harmony
 
 Documentation (course report): [`docs/main.pdf`](https://github.com/SkaosDev/Harmony/blob/main/docs/main.pdf) · [`docs/main.tex`](https://github.com/SkaosDev/Harmony/blob/main/docs/main.tex)
 
+Presentation (slides, Dec. 4): [`docs/presentation/Harmony.pptx`](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/Harmony.pptx)
+
 Members: Clément Royer, Cyprien Vanden Abeele, Lucas Miskulin, Riad Mekideche.
 
 ## Architecture
