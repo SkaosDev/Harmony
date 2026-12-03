@@ -18,7 +18,7 @@ title: "Harmony: Context-Aware Music Companion Using Wearable Health Data"
 
 **Video presentation (Task 2):** the link will be added here with the final version of the blog.
 
-**Presentation slides (Dec. 4):** [Harmony.pptx](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/Harmony.pptx)
+**Presentation slides (Dec. 4):** [Harmony.pptx](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/Harmony.pptx) · spoken text: [oral script](https://github.com/SkaosDev/Harmony/blob/main/docs/presentation/oral-script.md)
 
 ---
 
