@@ -101,7 +101,7 @@ The pilot ran for ten days (Nov. 23 – Dec. 2, 2026) with one participant, both
 
 | Folder | Content |
 |---|---|
-| `docs/` | LaTeX sources of the documents (IEEE template). `main.tex` holds Submissions A and B (revised) and Submissions C and D (architecture, use cases, tests). `Submission-C.tex`, `.pdf` and `.md` are the version handed in for C and D, with the pilot results added on Dec. 2; `Submission-B.md` is a Markdown version of B. `submission-A.pdf` is the version handed in for A. |
+| `docs/` | LaTeX sources of the documents (IEEE template). `main.tex` holds Submissions A and B (revised) and Submissions C and D (architecture, use cases, tests). `Submission-C.tex`, `.pdf` and `.md` are the final paper handed in for C and D on Dec. 4 (a copy of `main.tex`); `Submission-B.md` is a Markdown version of B. `submission-A.pdf` is the version handed in for A. |
 | `docs/design/` | The app's screens (copy of the design canvas): to reproduce exactly, see its `README.md` |
 | `app/` | iPhone app (Swift, SwiftUI) — from the implementation phase |
 | `ml/` | Python code for the song scores, the state model and the personal layer (`explore_d1.py` reproduces Table VII of Submission B; `make_figures.py` draws the charts of `docs/figures/`) |
