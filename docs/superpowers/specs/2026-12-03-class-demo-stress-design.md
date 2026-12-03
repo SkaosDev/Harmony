@@ -15,8 +15,8 @@ own library so that its energy falls along the app's real Stress plan while its 
   (`QueueTargets.targets`, five songs since |e0 − 0.30| > 0.3), starting at the first song's
   energy, so each song's circle sits on its step.
 - The queue cannot change during the demo: no re-pick after two skips (A2, TODO 7.14).
-- If Spotify fails to start the queue, the same queue goes on in simulated playback (no sound,
-  same screens) instead of "Can't play this".
+- Spotify gets more time to start the first song: 10 s per try instead of 5 (3 tries), for
+  every queue. No silent fallback (Clément's call): if it still fails, the usual "Can't play this".
 
 ## Non-goals
 
@@ -51,7 +51,8 @@ every step; positivity dips after the opener, then rises back to 0.71.
   and not his library. Rejected: the demo plays on Spotify.
 - **B. Real app, scripted Stress, real Spotify** (picked), extending the existing Debug ›
   Video › "Scripted Stress queue" switch.
-- **C. B with a fallback to simulated playback** when Spotify fails (picked as part of B).
+- **C. B with a fallback to simulated playback** when Spotify fails: dropped by Clément, who
+  preferred giving Spotify more time (`SpotifyRemote.firstSongTimeout` 5 s → 10 s).
 
 ## Design
 
@@ -60,9 +61,7 @@ every step; positivity dips after the opener, then rises back to 0.71.
   out and the others keep the target of their place.
 - Home: with the switch on, the suggestion is Stress.
 - `PlayerController`: no adjustment for a scripted queue.
-- Playback: with the switch on, Stress plays through a wrapper that starts Spotify and, if the
-  start throws, plays the same songs in `DemoPlayback` from then on (Spotify's own timeouts
-  bound the wait). Spotify's later updates are ignored.
+- Playback: unchanged, except `SpotifyRemote.firstSongTimeout` 5 s → 10 s.
 - Debug › Video lists the five songs with their place in the plan, and whether the library has
   them (the preflight check).
 - Docs: the demo guide and preflight say to switch it on.

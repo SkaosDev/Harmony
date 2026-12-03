@@ -2,13 +2,13 @@
 
 ## Prepare the device and the story
 
-- Install the final build. In **Debug › Video**, turn **Scripted Stress queue** off: the demo shows the normal recommendation path. Leave the app on **Home**, with no queue playing.
+- Install the final Debug build. In **Debug › Video**, turn **Scripted Stress queue** on and check that its five songs (SPAGHETTI, Secondhand, F.T.S., Flying High, Speed of Sound) each show an energy, none **Missing**. With it on, **For you** is always on **Stress**, and Stress always plays these five songs on the Stress plan, never re-picked. Leave the app on **Home**, with no queue playing.
 - Watch paired and worn, phone unlocked. Home shows **Watch up to date** and the **Energy right now?** row; that row only appears when learning is active.
 - No queue in the hour before the talk: an answer given during a queue or in the hour after is not used for learning. Rehearse the check-in before the queue, as in the script.
 - **Library:** note the share on the **… % found in MUSE.** line; if it is far from one in nine, change "about one song in nine" to match. If the library is far from two thousand songs, change "about two thousand of them" too. Rehearse the scroll: know where a blue **MUSE** badge and an orange **Estimated** badge are on screen together, and stop there. No search and no refresh during the talk.
 - **About & privacy** shows the two-curve **Your answers** card, and **Your week** shows **Harmony matched … of your last … answers**, only after 6 check-ins in the last 14 days. Otherwise, use the fallback lines of those steps.
 - Apple Intelligence on, in English, with its model downloaded. Without it, the player's reason and the **Your week** summary keep their fixed sentences, and the script still holds.
-- Spotify Premium logged in on Harmony and on the Spotify app; network and audio checked; Spotify **Autoplay** off, so nothing plays after the queue. Rehearse one **Stress** queue: at least three playable songs, and a **Goal** song in Up next.
+- Spotify Premium logged in on Harmony and on the Spotify app; network and audio checked; Spotify **Autoplay** off, so nothing plays after the queue. Rehearse the **Stress** queue: SPAGHETTI plays first and **Speed of Sound** is the **Goal** in Up next. Spotify gets 10 seconds per try to start the first song.
 - Focus mode on (no notifications on the projector), volume low until the first song, text size small enough for the whole screen to fit, mirroring tested both ways.
 - Use the presenter's own account and history, or a demo profile. The new check-in and the **Yes** are demonstration events: keep them out of the pilot data.
 

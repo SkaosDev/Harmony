@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** With Debug › Video › "Scripted Stress queue" on, "For you" is always Stress and Stress always plays the same five library songs on the real Stress plan, never re-picked, falling back to simulated playback if Spotify fails.
+**Goal:** With Debug › Video › "Scripted Stress queue" on, "For you" is always Stress and Stress always plays the same five library songs on the real Stress plan, never re-picked; Spotify gets 10 s per try to start.
 
-**Architecture:** Extends the existing Debug-only `ScriptedStressQueue` path (`QueueMaker.scriptedStress`). The plan comes from `QueueTargets.targets` (the app's own S1). A `PreparedQueue.isScripted` flag turns off A2 in `PlayerController`. A new `FallbackPlayback` wraps the Spotify playback for the scripted queue.
+**Architecture:** Extends the existing Debug-only `ScriptedStressQueue` path (`QueueMaker.scriptedStress`). The plan comes from `QueueTargets.targets` (the app's own S1). A `PreparedQueue.isScripted` flag turns off A2 in `PlayerController`. `SpotifyRemote.firstSongTimeout` goes from 5 s to 10 s.
 
 **Tech Stack:** Swift 6, SwiftUI, SwiftData, Swift Testing.
 
@@ -20,8 +20,6 @@
 ## Review Focus
 
 - A script song missing from the library (re-import): the others keep the target of their place, not a shifted one → Task 1 test.
-- Spotify throws at start → the queue plays in the fallback, the player never shows "Can't play this" → Task 3 test.
-- Spotify sends a late update after the fallback took over → ignored → Task 3 test.
 - Two skips in a row on the scripted queue (jump to the Goal, then Next) → no re-pick → Task 2 test.
 - Switch off → Stress is computed as before → Task 1 test (existing assertions kept).
 
@@ -56,27 +54,19 @@
 - [ ] **Step 4: Run, expect PASS** (whole `QueueAdjustmentTests`).
 - [ ] **Step 5: Commit** "Scripted Stress: never re-picked after skips".
 
-### Task 3: FallbackPlayback
+### Task 3: More time for Spotify (replaces the fallback, Clément's call)
+
+**Files:** Modify `app/Harmony/Services/Music/Spotify/SpotifyRemote.swift` (`firstSongTimeout` 5 s → 10 s). No test references it.
+
+- [ ] **Step 1: Change the constant; full suite passes.**
+- [ ] **Step 2: Commit** "Spotify: 10 s for the first song to start, per try".
+
+### Task 4: Home — For you on Stress
 
 **Files:**
-- Create: `app/Harmony/Services/Music/FallbackPlayback.swift`
-- Test: `app/HarmonyTests/FallbackPlaybackTests.swift` (uses `FakePlayback` of `PlayerControllerTests.swift`)
+- Modify: `app/Harmony/Features/Home/HomeView.swift` (`suggestion`)
 
-**Interfaces:**
-- Produces: `final class FallbackPlayback: Playback { init(primary: any Playback, fallback: any Playback); private(set) var usesFallback: Bool }`. `start` tries the primary; if it throws, the primary's `onChange` is cleared and it is paused (errors ignored), and the fallback starts the same IDs and receives every later call. `onChange` is forwarded to the playback in use.
-
-- [ ] **Step 1: Write tests** — `primaryPlaysWhenItStarts` (commands go to the primary, fallback untouched, `usesFallback == false`); `fallbackPlaysWhenThePrimaryFails` (primary `fails = true` → fallback gets `start a,b`, `next` goes to the fallback, `usesFallback == true`); `lateUpdatesOfThePrimaryAreIgnored` (after the switch, a state sent by the primary does not reach `onChange`; one sent by the fallback does).
-- [ ] **Step 2: Run, expect FAIL** (type missing).
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run, expect PASS.**
-- [ ] **Step 5: Commit** "Scripted Stress: simulated playback when Spotify fails".
-
-### Task 4: Home — For you on Stress, fallback playback
-
-**Files:**
-- Modify: `app/Harmony/Features/Home/HomeView.swift` (`suggestion`, `start`)
-
-- [ ] **Step 1: Implement** — Debug-only `@AppStorage(ScriptedStressQueue.key)` in `HomeView`; `suggestion` returns `.stress` when on; in `start`, for Stress with the switch on (not MuSe-only), play through `FallbackPlayback(primary: DemoMode.playback(demoMode), fallback: DemoPlayback())`.
+- [ ] **Step 1: Implement** — Debug-only `@AppStorage(ScriptedStressQueue.key)` in `HomeView`; `suggestion` returns `.stress` when on.
 - [ ] **Step 2: Verify** — full test suite passes; build and run on the 26.5 simulator in Demo mode with the switch on: the "For you" badge is on Stress (screenshot).
 - [ ] **Step 3: Commit** "Scripted Stress: For you is Stress".
 
@@ -85,5 +75,5 @@
 **Files:**
 - Modify: `docs/presentation/demo-preflight.txt`, `docs/presentation/demo-guide.md` (same text, generated from the preflight; do not run `build.py`: the deck was edited by hand after the last build)
 
-- [ ] **Step 1:** Preflight: turn **Scripted Stress queue** on; check Debug › Video shows the five songs with no "Missing"; wear the watch (the badge needs heart rate from the last 30 minutes). Guide's Spotify-failure row: with the switch on the queue goes on without sound.
+- [ ] **Step 1:** Preflight: turn **Scripted Stress queue** on; check Debug › Video shows the five songs with no "Missing"; wear the watch (the badge needs heart rate from the last 30 minutes). Rehearsal line: SPAGHETTI first, Speed of Sound as the Goal, 10 s per try for Spotify.
 - [ ] **Step 2: Commit** "Demo guide: scripted Stress queue on".
