@@ -20,7 +20,7 @@ Everything runs on the iPhone. The only cloud piece is a Cloudflare Worker that 
 Details: `docs/PROJECT.md` §4.
 
 <p align="center">
-  <img src="docs/architecture.svg" alt="Harmony architecture" width="100%">
+  <img src="docs/figures/app-architecture.svg" alt="Harmony app architecture: each module with the technology it uses" width="100%">
 </p>
 
 ### Where things run

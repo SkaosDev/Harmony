@@ -217,7 +217,7 @@ Harmony answers with three AI blocks and a planner (Fig.~\ref{fig:overview}).
 \label{fig:icc}
 \end{figure}
 
-\textbf{\blk{3} Knowing your songs.} Spotify removed its audio features for new apps in 2024~\cite{spotify2024}, so every song gets an energy and a positivity score from MuSe~\cite{muse}, a public set of 90,408 songs, or, for the songs MuSe lacks, from on-device sentence embeddings and a language model (LLM).
+\textbf{\blk{3} Knowing your songs.} Spotify removed its audio features for new apps in 2024~\cite{spotify2024}, so every song gets an energy and a positivity score from MuSe~\cite{muse}, a public set of 90,001 songs, or, for the songs MuSe lacks, from on-device sentence embeddings and a language model (LLM).
 
 \textbf{Queue engine.} It plans 3 to 5 target energies from where the person is to the goal of the moment, following the \emph{iso principle} of music therapy~\cite{iso}: start at the listener's level, then move step by step. It picks one library song per step.
 
@@ -340,7 +340,7 @@ Hardware and software tools & already owned or free \\ \hline
 
 \subsection{Software in Use}
 \begin{itemize}
-\item \textbf{MuSe}~\cite{muse}: valence and arousal for 90,408 songs, built from Last.fm tags (CC~BY~4.0); our song scores start from it.
+\item \textbf{MuSe}~\cite{muse}: valence and arousal for 90,001 songs, built from Last.fm tags (CC~BY~4.0); our song scores start from it.
 \item \textbf{EmoPhone and its benchmark}~\cite{emophone}: three waves (2020--2022) of Korean students, our training data, and its evaluation method (people or whole waves kept apart). Its best models reach an AUROC of about 0.58 for energy on unseen people, with thousands of phone and watch features.
 \item \textbf{WatchAnxiety}~\cite{watchanxiety}: 60.4\,\% balanced accuracy from smartwatch heart rate; shared models stay modest.
 \item \textbf{Algorithms}: Thompson sampling~\cite{thompson} and its linear contextual form~\cite{lints}; split-conformal calibration~\cite{conformal}; the iso principle~\cite{iso}.
