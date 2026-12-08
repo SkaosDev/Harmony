@@ -200,10 +200,10 @@ MuSe mostly covers older Western songs. On the 2,045 songs of a team member's li
 ### A. How the Whole System Works
 
 <p align="center">
-  <img src="docs/figures/architecture.svg" width="760" alt="Architecture of Harmony: nine modules, eight on the iPhone or in the cloud, one offline">
+  <img src="docs/figures/app-architecture.svg" width="760" alt="Architecture of the Harmony app: its modules on the iPhone, each with the technology it uses, plus the cloud proxy and the offline training">
 </p>
 
-*Fig. 4. Architecture. Each box is a module, with its folder, what it does and its main classes. Everything in the green box runs on the iPhone; grey boxes are outside services; arrows say what passes from one module to another. The dashed box runs offline on our computers: it trains the model and builds the tables shipped in the app.*
+*Fig. 4. Architecture of the app. Each box is a module, with a simple name and the technology or language it uses. Everything in the green box runs on the iPhone; grey boxes are outside services; blue boxes are the cloud, which sees only song titles and artists. The model and the song table are built once, offline, and shipped in the app.*
 
 1. **Once, on our computers.** We build the inputs from EmoPhone, train the state model in Python with scikit-learn, evaluate it and convert it to Core ML; we also build the MuSe table and its sentence vectors, and the test files that Swift must reproduce. All of this ships inside the app.
 2. **At the first launch.** The user signs in with Spotify (OAuth with PKCE; tokens in the iOS Keychain), chooses which Apple Health data the app may read, and allows the two daily questions or not. Harmony imports the saved, top and recent songs (2,045 songs in 14.3 s) and scores each one for energy and positivity, in the background.

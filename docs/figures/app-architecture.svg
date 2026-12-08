@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 994 462" width="994" height="462" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-label="Harmony app architecture">
+<defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5157"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f8a4c"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b4fa8"/></marker>
+</defs>
+<rect width="994" height="462" fill="#ffffff"/>
+<rect x="180" y="14" width="796" height="304" rx="16" fill="#f1f8f3" stroke="#1f8a4c" stroke-width="2"/>
+<text x="198" y="40" font-size="16" fill="#1f8a4c"><tspan font-weight="bold">iPhone app</tspan><tspan dx="6" fill="#3d6b50">· Swift 6 · health data never leave the phone</tspan></text>
+<rect x="198" y="52" width="760" height="40" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="526.0" y="77" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Local storage</text>
+<rect x="590.0" y="62" width="84" height="20" rx="10" fill="#e2f2e8"/>
+<text x="632.0" y="76" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">SwiftData</text>
+<rect x="198" y="116" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="284.0" y="145" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Health reader</text>
+<rect x="248.1" y="156" width="71.8" height="20" rx="10" fill="#e2f2e8"/>
+<text x="284.0" y="170" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">HealthKit</text>
+<rect x="394" y="116" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="480.0" y="145" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">State model</text>
+<rect x="450.3" y="156" width="59.4" height="20" rx="10" fill="#e2f2e8"/>
+<text x="480.0" y="170" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">Core ML</text>
+<rect x="590" y="116" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="676.0" y="145" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Personal learning</text>
+<rect x="652.5" y="156" width="47.0" height="20" rx="10" fill="#e2f2e8"/>
+<text x="676.0" y="170" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">Swift</text>
+<rect x="786" y="116" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="872.0" y="145" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Screens</text>
+<rect x="842.3" y="156" width="59.4" height="20" rx="10" fill="#e2f2e8"/>
+<text x="872.0" y="170" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">SwiftUI</text>
+<rect x="198" y="228" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="284.0" y="257" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Library import</text>
+<rect x="229.5" y="268" width="109.0" height="20" rx="10" fill="#e2f2e8"/>
+<text x="284.0" y="282" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">Spotify Web API</text>
+<rect x="394" y="228" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="480.0" y="257" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Song scores</text>
+<rect x="397.6" y="268" width="164.8" height="20" rx="10" fill="#e2f2e8"/>
+<text x="480.0" y="282" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">SQLite + NaturalLanguage</text>
+<rect x="590" y="228" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="676.0" y="257" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Queue builder</text>
+<rect x="652.5" y="268" width="47.0" height="20" rx="10" fill="#e2f2e8"/>
+<text x="676.0" y="282" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">Swift</text>
+<rect x="786" y="228" width="172" height="68" rx="10" fill="#ffffff" stroke="#1f8a4c" stroke-width="1.6"/>
+<text x="872.0" y="257" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Player</text>
+<rect x="817.5" y="268" width="109.0" height="20" rx="10" fill="#e2f2e8"/>
+<text x="872.0" y="282" font-size="12" font-weight="600" fill="#17663a" text-anchor="middle">Spotify iOS SDK</text>
+<rect x="16" y="116" width="140" height="68" rx="10" fill="#f3f4f6" stroke="#9aa1a9" stroke-width="1.6"/>
+<text x="86.0" y="145" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Apple Watch</text>
+<text x="86.0" y="168" font-size="12.5" font-weight="normal" fill="#555c63" text-anchor="middle">heart rate, steps, sleep</text>
+<rect x="16" y="228" width="140" height="68" rx="10" fill="#f3f4f6" stroke="#9aa1a9" stroke-width="1.6"/>
+<text x="86.0" y="257" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Spotify library</text>
+<text x="86.0" y="280" font-size="12.5" font-weight="normal" fill="#555c63" text-anchor="middle">your saved songs</text>
+<rect x="198" y="356" width="172" height="68" rx="10" fill="#ffffff" stroke="#7b4fa8" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="284.0" y="385" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Model training</text>
+<rect x="210.9" y="396" width="146.2" height="20" rx="10" fill="#ede4f6"/>
+<text x="284.0" y="410" font-size="12" font-weight="600" fill="#5d3587" text-anchor="middle">Python + scikit-learn</text>
+<rect x="394" y="356" width="172" height="68" rx="10" fill="#ffffff" stroke="#2f6db5" stroke-width="1.6"/>
+<text x="480.0" y="385" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Cloud proxy</text>
+<rect x="400.7" y="396" width="158.6" height="20" rx="10" fill="#e1ecf8"/>
+<text x="480.0" y="410" font-size="12" font-weight="600" fill="#1f5596" text-anchor="middle">TypeScript · Cloudflare</text>
+<rect x="590" y="356" width="172" height="68" rx="10" fill="#ffffff" stroke="#2f6db5" stroke-width="1.6"/>
+<text x="676.0" y="385" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Language model</text>
+<rect x="618.4" y="396" width="115.2" height="20" rx="10" fill="#e1ecf8"/>
+<text x="676.0" y="410" font-size="12" font-weight="600" fill="#1f5596" text-anchor="middle">Claude Haiku 5.5</text>
+<rect x="786" y="356" width="172" height="68" rx="10" fill="#f3f4f6" stroke="#9aa1a9" stroke-width="1.6"/>
+<text x="872.0" y="385" font-size="16" font-weight="bold" fill="#1c2421" text-anchor="middle">Spotify app</text>
+<text x="872.0" y="408" font-size="12.5" font-weight="normal" fill="#555c63" text-anchor="middle">plays the queue</text>
+<text x="284.0" y="446" font-size="12.5" font-weight="normal" fill="#5d3587" text-anchor="middle" font-style="italic">offline, once, on our computers</text>
+<text x="578.0" y="446" font-size="12.5" font-weight="normal" fill="#1f5596" text-anchor="middle" font-style="italic">cloud: song titles and artists only</text>
+<path d="M156,150.0 L196,150.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M156,262.0 L196,262.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M370,150.0 L392,150.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M566,150.0 L588,150.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M370,262.0 L392,262.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M566,262.0 L588,262.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M762,262.0 L784,262.0" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<path d="M786,150.0 L764,150.0" fill="none" stroke="#1f8a4c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#g)"/>
+<text x="774.0" y="107" font-size="12" font-weight="normal" fill="#1f8a4c" text-anchor="middle">answers, skips, likes</text>
+<path d="M676.0,184 L676.0,226" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<text x="684.0" y="210.0" font-size="12" font-weight="normal" fill="#4b5157" text-anchor="start">energy now, pace</text>
+<path d="M480.0,298 L480.0,354" fill="none" stroke="#2f6db5" stroke-width="1.6" marker-start="url(#b)" marker-end="url(#b)"/>
+<path d="M566,390.0 L588,390.0" fill="none" stroke="#2f6db5" stroke-width="1.6" marker-end="url(#b)"/>
+<path d="M872.0,296 L872.0,354" fill="none" stroke="#4b5157" stroke-width="1.6" marker-end="url(#k)"/>
+<text x="880.0" y="330.0" font-size="12" font-weight="normal" fill="#4b5157" text-anchor="start">play</text>
+<path d="M284.0,356 L284.0,320" fill="none" stroke="#7b4fa8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p)"/>
+<text x="292.0" y="341.0" font-size="12" font-weight="normal" fill="#5d3587" text-anchor="start">model + song table</text>
+</svg>
