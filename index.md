@@ -200,10 +200,10 @@ MuSe mostly covers older Western songs. On the 2,045 songs of a team member's li
 ### A. How the Whole System Works
 
 <p align="center">
-  <a href="https://github.com/SkaosDev/Harmony/blob/main/docs/figures/app-architecture.svg"><img src="docs/figures/app-architecture.svg" width="760" alt="Architecture of the Harmony app: its modules on the iPhone, each with the technology it uses, plus Spotify, the cloud and the offline training"></a>
+  <a href="https://github.com/SkaosDev/Harmony/blob/main/docs/figures/app-architecture.svg"><img src="docs/figures/app-architecture.svg" width="760" alt="Architecture of the Harmony app: interface, AI and data layers on the iPhone, each module with its technology, and the outside services around it"></a>
 </p>
 
-*Fig. 4. Architecture of the app (click to enlarge). Each box is a module: its logo, a simple name, the technology it uses (yellow tag) and what it does. Everything in the big box runs on the iPhone, with the AI modules in orange; dashed boxes are outside services, and the cloud sees only song titles and artists. The model and the song table are built once on our computers and shipped in the app.*
+*Fig. 4. Architecture of the app (click to enlarge). Inside the iPhone, three layers: what you see and hear, the AI, and the data. Each card gives a module's simple name, the technology it uses (grey tag) and what it does. Dashed cards are outside the phone, each next to the module it talks to: the cloud sees only song titles and artists, and the model and the song table are built once on our computers. Green dashed arrow: what Harmony learns from you.*
 
 1. **Once, on our computers.** We build the inputs from EmoPhone, train the state model in Python with scikit-learn, evaluate it and convert it to Core ML; we also build the MuSe table and its sentence vectors, and the test files that Swift must reproduce. All of this ships inside the app.
 2. **At the first launch.** The user signs in with Spotify (OAuth with PKCE; tokens in the iOS Keychain), chooses which Apple Health data the app may read, and allows the two daily questions or not. Harmony imports the saved, top and recent songs (2,045 songs in 14.3 s) and scores each one for energy and positivity, in the background.
